@@ -25,7 +25,8 @@ function useMixedSearch(query) {
       };
       // 1) Treffer der allgemeinen Suche (Walk-ons darin werden erkannt und zusammengeführt)
       const ranks = external.map((r) => r.rank || 0).sort((a, b) => a - b);
-      const medianRank = ranks.length ? ranks[Math.floor(ranks.length / 2)] : 0;
+      // Walk-ons ohne eigenen Treffer bekommen eine wechselnde Position zwischen den anderen
+      const placeRank = (id) => (ranks.length ? ranks[(id * 7 + q.length) % ranks.length] - 1 : 0);
       for (const r of external) {
         const song = findWalkon(r.title, r.artist);
         if (song) add(`w${song.id}`, { title: song.title, artist: song.artist, songId: song.id, rank: r.rank || 0 });
@@ -34,7 +35,7 @@ function useMixedSearch(query) {
       // 2) passende Walk-ons sind IMMER dabei (auch bei Tippfehlern)
       const walkons = scoreWalkons(q).slice(0, 4);
       for (const { song } of walkons) {
-        if (!items.has(`w${song.id}`)) add(`w${song.id}`, { title: song.title, artist: song.artist, songId: song.id, rank: medianRank });
+        if (!items.has(`w${song.id}`)) add(`w${song.id}`, { title: song.title, artist: song.artist, songId: song.id, rank: placeRank(song.id) });
       }
       // 3) alle gleich behandeln: nach Passgenauigkeit, dann Bekanntheit
       const all = [...items.values()].map((it) => ({ it, s: scoreText(q, it.title, it.artist) }));
