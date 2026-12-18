@@ -10,6 +10,15 @@ export const norm = (s = '') =>
     .trim();
 
 export const mainArtist = (a = '') => a.split(/ feat\.| vs\.|,| & /i)[0].trim();
+const otherArtists = (a = '') => a.split(/ feat\.| vs\.|,| & /i).slice(1).map((x) => x.trim()).filter(Boolean);
+
+// Interpreten-Vergleich: "&" = "and", "Dr." = "Doctor", "The" egal
+const normArtist = (s = '') =>
+  norm(s.replace(/&/g, ' and '))
+    .replace(/\bdr\b/g, 'doctor')
+    .replace(/\bthe\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 async function search(term, country) {
   const url = `https://itunes.apple.com/search?${new URLSearchParams({
@@ -43,10 +52,19 @@ const VARIANT = /remix|rem\/x|\blive\b|hardstyle|hardcore|acoustic|bootleg|\bmix
 function score(r, title, artist) {
   const ts = titleScore(r, title);
   if (ts === 0) return -Infinity; // Titel muss passen
-  const a = norm(mainArtist(artist));
-  const ra = norm(r.artistName);
-  if (!a || !(ra.includes(a) || a.includes(ra))) return -Infinity; // Interpret muss passen
+  const a = normArtist(mainArtist(artist));
+  const ra = normArtist(r.artistName);
+  if (!ra) {
+    if (ts < 4) return -Infinity; // nicht-lateinischer Interpretname: nur bei klarem Titeltreffer
+  } else if (!a || !(ra.includes(a) || a.includes(ra))) {
+    return -Infinity; // Interpret muss passen
+  }
   let s = ts + 5;
+  const hay = normArtist(`${r.trackName} ${r.artistName}`);
+  for (const o of otherArtists(artist)) {
+    const no = normArtist(o);
+    if (no && hay.includes(no)) s += 4; // z. B. "vs. JXL" -> den JXL-Remix bevorzugen
+  }
   if (/karaoke|tribute|cover|instrumental|made famous|in the style/i.test(`${r.trackName} ${r.artistName} ${r.collectionName}`)) s -= 8;
   if (VARIANT.test(r.trackName) && !VARIANT.test(title)) s -= 3; // Original bevorzugen
   return s;
