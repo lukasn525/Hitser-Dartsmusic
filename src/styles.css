@@ -639,3 +639,9 @@ p {
   letter-spacing: 0.1em;
   font-size: 0.85rem;
 }
+
+.sticky.stack {
+  background: linear-gradient(to bottom, rgba(20, 26, 22, 0), var(--panel) 18px);
+  padding-top: 18px;
+  padding-bottom: 6px;
+}

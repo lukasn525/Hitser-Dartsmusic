@@ -266,8 +266,16 @@ const saveGuess = (room, patch) => {
 };
 
 // Eine Runde aus Spielersicht: 1) Song raten  2) Darts-Spieler raten (eigene 15 s)  3) warten
+// Rundenstart laut Server; bei unplausibler Handy-Uhr lokal ab jetzt zählen
+function roundStartMs(room) {
+  const now = Date.now();
+  const s = Date.parse(room.round_started_at);
+  if (!s || s > now + 3000 || now - s > (room.round_duration + 20) * 1000) return now;
+  return Math.min(s, now);
+}
+
 function Guess({ room, me, self }) {
-  const startRef = useRef(Date.now());
+  const startRef = useRef(roundStartMs(room));
   const songLeft = useCountdown(startRef.current, room.round_duration);
   const songDone = self?.last_answered_round === room.round;
   const playerDone = self?.last_player_round === room.round;
