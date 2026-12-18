@@ -112,18 +112,18 @@ export default function Host() {
       setPrepared({ songId, status: 'loading' });
       const info = await resolveAudio(songId);
       setPrepared((p) => (p?.songId === songId ? info : p));
-      if (info.status === 'ready' && audioRef.current && !playingRef.current) {
-        audioRef.current.src = info.src;
-        audioRef.current.load();
+      // nur vorladen (eigenes Audio-Objekt) – der laufende Song bleibt unangetastet
+      if (info.status === 'ready' && info.source === 'preview') {
+        const pre = new Audio();
+        pre.preload = 'auto';
+        pre.src = info.src;
+        preloadRef.current = pre;
       }
     },
     [resolveAudio]
   );
 
-  const playingRef = useRef(false);
-  useEffect(() => {
-    playingRef.current = playing;
-  }, [playing]);
+  const preloadRef = useRef(null);
 
   const nextSongId = session?.deck?.[session.pos ?? 0];
 
@@ -198,6 +198,8 @@ export default function Host() {
 
     try {
       await rpc('start_round', { p_room: session.roomId, p_secret: session.secret, p_song: songId });
+      // sofort lokal auf "läuft" schalten, damit nicht schon der nächste Song vorbereitet wird
+      setRoom((r) => (r ? { ...r, status: 'playing', round: r.round + 1, revealed_song_id: null } : r));
       setCurrentSongId(songId);
       setRoundStart(Date.now());
       update({ pos: (session.pos ?? 0) + 1, current: songId });
@@ -292,7 +294,7 @@ export default function Host() {
           <p className="muted">
             Dieses Gerät ist der Admin: Es spielt die Walk-on-Songs ab. Alle anderen raten am eigenen Handy.
           </p>
-          <label className="field">
+          <div className="field">
             Runden
             <div className="chips">
               {[5, 10, 15, 20, 30].map((n) => (
@@ -301,8 +303,8 @@ export default function Host() {
                 </button>
               ))}
             </div>
-          </label>
-          <label className="field">
+          </div>
+          <div className="field">
             Zeit pro Song
             <div className="chips">
               {[20, 30, 45, 60].map((n) => (
@@ -311,7 +313,7 @@ export default function Host() {
                 </button>
               ))}
             </div>
-          </label>
+          </div>
           <button className="btn primary big" disabled={busy} onClick={createGame}>
             Raum erstellen
           </button>

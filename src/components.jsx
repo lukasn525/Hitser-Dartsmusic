@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 
 export function useCountdown(startedAtMs, durationSec) {
-  const [now, setNow] = useState(Date.now());
+  const [, setTick] = useState(0);
   useEffect(() => {
     if (!startedAtMs) return;
-    const t = setInterval(() => setNow(Date.now()), 200);
+    const t = setInterval(() => setTick((n) => n + 1), 200);
     return () => clearInterval(t);
   }, [startedAtMs]);
   if (!startedAtMs) return durationSec;
-  return Math.max(0, Math.ceil(durationSec - (now - startedAtMs) / 1000));
+  const left = Math.ceil(durationSec - (Date.now() - startedAtMs) / 1000);
+  return Math.max(0, Math.min(durationSec, left));
 }
 
 export function TimerRing({ left, total, size = 120 }) {
