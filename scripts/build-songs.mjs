@@ -18,7 +18,7 @@ for (const line of lines) {
 const mainArtist = (a) => a.split(/ feat\.| vs\.|,| & /i)[0].trim();
 
 // Bekanntheit (Deezer-Rank, per /api/ranks ermittelt) – nur die bekanntesten kommen ins Spiel
-const ACTIVE_COUNT = 100;
+const ACTIVE_COUNT = 50;
 // zusätzlich immer im Spiel, egal wie bekannt (Titel wie in walkons.txt)
 const ALWAYS_ACTIVE = ["Let's Get Ready to Rhumble"];
 let ranks = {};
