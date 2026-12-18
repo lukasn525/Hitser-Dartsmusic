@@ -65,6 +65,7 @@ function useMixedSearch(query) {
   return state;
 }
 import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-player';
 const load = () => {
@@ -108,6 +109,8 @@ export default function Player() {
     });
   }, [me?.roomId]);
 
+  const outdated = useUpdateCheck(!room || room.status !== 'playing');
+
   if (!me) return <Join initialCode={urlCode} onJoined={(s) => (save(s), setMe(s))} />;
 
   const leave = () => {
@@ -131,6 +134,7 @@ export default function Player() {
 
   return (
     <div className="page player">
+      <UpdateBanner show={outdated} />
       <header className="topbar">
         <Logo small />
         <div className="me">
@@ -296,7 +300,7 @@ function Guess({ room, me, self }) {
       <Waiting
         room={room}
         title={songLeft === 0 && !songDone && !localSongDone ? 'Zeit ist um' : 'Antwort abgegeben'}
-        text="Gleich geht's für alle mit der Spieler-Frage weiter …"
+        text="Gleich startet der Admin die Spieler-Frage …"
       />
     );
   }

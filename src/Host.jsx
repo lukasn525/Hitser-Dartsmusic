@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles } from './songs.js';
 import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
 const PLAYER_SECONDS = 15; // eigene Zeit für die Darts-Spieler-Frage
@@ -302,12 +303,8 @@ export default function Host() {
     }
   }, [session]);
 
-  // Phase 1 endet, wenn alle den Song beantwortet haben oder die Zeit um ist
-  useEffect(() => {
-    if (room?.status !== 'playing' || room?.phase !== 'song' || !roundStart) return;
-    const everyone = players.length > 0 && answered >= players.length;
-    if (songLeft === 0 || everyone) startPlayerPhase();
-  }, [songLeft, answered, players.length, room?.status, room?.phase, roundStart, startPlayerPhase]);
+  // Phase 1 endet NUR per Klick des Admins („Spieler-Frage starten“); bis dahin läuft der Song weiter
+  const songPhaseDone = room?.status === 'playing' && !inPlayerPhase && (songLeft === 0 || (players.length > 0 && answered >= players.length));
 
   // Phase 2 endet, wenn alle den Spieler getippt haben oder die 15 s um sind
   useEffect(() => {
@@ -316,15 +313,22 @@ export default function Host() {
     if (playerLeft === 0 || everyone) reveal();
   }, [inPlayerPhase, playerPhaseStart, playerLeft, finished, players.length, reveal]);
 
+  // neue Version? -> neu laden, sobald keine Runde läuft
+  const outdated = useUpdateCheck(!session || !room || room.status !== 'playing');
+
   // ---------- Render ----------
   const audio = (
+    <>
+    <UpdateBanner show={outdated} />
     <audio
       ref={audioRef}
+      loop={room?.status === 'playing'}
       preload="auto"
       onPlay={() => setPlaying(true)}
       onPause={() => setPlaying(false)}
       onEnded={() => setPlaying(false)}
     />
+    </>
   );
 
   if (!session) {
@@ -438,8 +442,17 @@ export default function Host() {
           <p className="answered">
             {inPlayerPhase
               ? `${finished} / ${players.length} haben den Spieler getippt`
-              : `${answered} / ${players.length} haben den Song getippt`}
+              : songPhaseDone
+                ? songLeft === 0 && answered < players.length
+                  ? `Zeit um – ${answered} / ${players.length} haben den Song getippt`
+                  : 'Alle haben den Song getippt ✓'
+                : `${answered} / ${players.length} haben den Song getippt`}
           </p>
+          {!inPlayerPhase && (
+            <button className={`btn big ${songPhaseDone ? 'primary' : ''}`} onClick={startPlayerPhase}>
+              Spieler-Frage starten ▶
+            </button>
+          )}
           <Equalizer on={playing} />
           {prepared?.songId === currentSongId && prepared?.status === 'none' && !localFiles.get(currentSongId) && (
             <div className="notice">
@@ -474,13 +487,9 @@ export default function Host() {
                 Spotify ↗
               </a>
             )}
-            {inPlayerPhase ? (
+            {inPlayerPhase && (
               <button className="btn" onClick={reveal}>
                 Auflösen
-              </button>
-            ) : (
-              <button className="btn" onClick={startPlayerPhase}>
-                Weiter zur Spieler-Frage
               </button>
             )}
           </div>
