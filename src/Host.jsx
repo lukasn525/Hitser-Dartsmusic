@@ -87,17 +87,21 @@ export default function Host() {
         return { songId, status: 'ready', source: 'local', src: objectUrls.current.get(songId) };
       }
       if (cacheRef.current.has(songId)) return cacheRef.current.get(songId);
-      try {
-        const res = await fetch(`/api/preview?${new URLSearchParams({ title: song.title, artist: song.artist })}`);
-        const data = await res.json();
-        const info = data.previewUrl
-          ? { songId, status: 'ready', source: 'preview', src: data.previewUrl, artwork: data.artworkUrl, appleUrl: data.appleUrl }
-          : { songId, status: 'none' };
-        cacheRef.current.set(songId, info);
-        return info;
-      } catch {
-        return { songId, status: 'none' };
+      const url = `/api/preview?${new URLSearchParams({ title: song.title, artist: song.artist })}`;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const data = await (await fetch(url)).json();
+          if (data.retry) throw new Error('temporär');
+          const info = data.previewUrl
+            ? { songId, status: 'ready', source: 'preview', src: data.previewUrl, artwork: data.artworkUrl, appleUrl: data.appleUrl }
+            : { songId, status: 'none' };
+          cacheRef.current.set(songId, info);
+          return info;
+        } catch {
+          await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        }
       }
+      return { songId, status: 'none' };
     },
     [localFiles]
   );

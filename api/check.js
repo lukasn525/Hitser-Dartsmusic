@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     } catch (e) {
       out.push({ id: s.id, song: s.title, error: String(e) });
     }
+    await new Promise((r) => setTimeout(r, 400));
   }
   res.status(200).json({ total: songs.length, from, results: out });
 }

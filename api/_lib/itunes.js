@@ -19,7 +19,11 @@ async function search(term, country) {
     country,
   })}`;
   const res = await fetch(url, { headers: { 'User-Agent': 'darts-walkon-quiz' } });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    const err = new Error(`iTunes ${res.status}`);
+    err.temporary = true; // z. B. Rate-Limit – nicht cachen
+    throw err;
+  }
   const data = await res.json();
   return (data.results || []).filter((r) => r.previewUrl);
 }
@@ -34,14 +38,17 @@ function titleScore(r, title) {
   return 0;
 }
 
+const VARIANT = /remix|rem\/x|\blive\b|hardstyle|hardcore|acoustic|bootleg|\bmix\b|version|sped up|slowed/i;
+
 function score(r, title, artist) {
   const ts = titleScore(r, title);
   if (ts === 0) return -Infinity; // Titel muss passen
   const a = norm(mainArtist(artist));
   const ra = norm(r.artistName);
-  let s = ts;
-  if (a && (ra.includes(a) || a.includes(ra))) s += 5;
+  if (!a || !(ra.includes(a) || a.includes(ra))) return -Infinity; // Interpret muss passen
+  let s = ts + 5;
   if (/karaoke|tribute|cover|instrumental|made famous|in the style/i.test(`${r.trackName} ${r.artistName} ${r.collectionName}`)) s -= 8;
+  if (VARIANT.test(r.trackName) && !VARIANT.test(title)) s -= 3; // Original bevorzugen
   return s;
 }
 
@@ -62,11 +69,9 @@ export async function findPreview(title, artist) {
     }
   };
   consider(await search(term, 'DE'));
-  if (bestScore < 7) consider(await search(term, 'US'));
-  if (bestScore < 7) consider(await search(title, 'DE'));
+  if (bestScore < 9) consider(await search(term, 'US'));
 
-  // Titel allein reicht nur bei exaktem Treffer, sonst muss auch der Interpret passen
-  if (!best || bestScore < 6) return null;
+  if (!best || bestScore < 4) return null;
   return {
     previewUrl: best.previewUrl,
     artworkUrl: (best.artworkUrl100 || '').replace('100x100', '600x600'),
