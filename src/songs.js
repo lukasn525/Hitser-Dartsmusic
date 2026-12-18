@@ -32,6 +32,30 @@ export function searchSongs(query, limit = 8) {
   return hits.slice(0, limit).map((h) => h.song);
 }
 
+// Prüft, ob ein Treffer der allgemeinen Suche eigentlich ein Walk-on-Song ist.
+const baseTitle = (s = '') => norm(s.replace(/\(.*?\)|\[.*?\]|-\s.*$/g, ' '));
+const artistKey = (s = '') =>
+  norm(s.replace(/&/g, ' and '))
+    .replace(/\bdr\b/g, 'doctor')
+    .replace(/\bthe\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+const walkonKeys = songs.map((s) => ({
+  song: s,
+  title: baseTitle(s.title),
+  artist: artistKey(s.artist.split(/ feat\.| vs\.|,| & /i)[0]),
+}));
+
+export function findWalkon(title, artist) {
+  const t = baseTitle(title);
+  const a = artistKey(artist);
+  for (const k of walkonKeys) {
+    if (k.title !== t) continue;
+    if (!k.artist || !a || a.includes(k.artist) || k.artist.includes(a)) return k.song;
+  }
+  return null;
+}
+
 export function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {

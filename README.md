@@ -6,7 +6,7 @@ Ein Partyspiel im Hitster-Stil: Ein Admin-Gerät (Laptop, TV oder Handy) spielt 
 
 1. **Admin** öffnet `/host`, wählt Rundenzahl und Zeit pro Song und erstellt einen Raum.
 2. **Mitspieler** scannen den QR-Code oder öffnen die Startseite und geben den 4-stelligen Code und ihren Namen ein.
-3. Der Admin startet die Runde: Der Song läuft auf dem Admin-Gerät, die Handys zeigen ein Suchfeld.
+3. Der Admin startet die Runde: Der Song läuft auf dem Admin-Gerät, die Handys zeigen ein Suchfeld. Die Suche schlägt neben den Walk-on-Songs auch beliebige andere Songs vor (`/api/search`, Deezer), damit man nicht nur aus der Walk-on-Liste rät.
 4. Wenn alle geantwortet haben oder die Zeit abgelaufen ist, wird aufgelöst: Song, Interpret, welcher Darts-Profi dazu einläuft, und der Punktestand.
 
 ## Musikquellen auf dem Admin-Gerät

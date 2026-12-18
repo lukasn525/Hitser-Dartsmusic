@@ -1,6 +1,68 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { rpc, watchRoom } from './supabase.js';
-import { searchSongs, songById } from './songs.js';
+import { findWalkon, norm, searchSongs, songById } from './songs.js';
+
+const searchCache = new Map();
+
+// Walk-on-Treffer und allgemeine Suchtreffer gemischt und einheitlich sortiert,
+// damit man den Walk-on-Songs in der Liste nicht ansieht, dass sie welche sind.
+function useMixedSearch(query) {
+  const q = query.trim();
+  const [state, setState] = useState({ q: '', items: [], loading: false });
+
+  useEffect(() => {
+    if (q.length < 3) {
+      setState({ q, items: [], loading: false });
+      return;
+    }
+    let cancelled = false;
+    const build = (external) => {
+      const map = new Map();
+      const add = (title, artist, song) => {
+        const key = song ? `w${song.id}` : `x${norm(title)}|${norm(artist)}`;
+        if (!map.has(key)) map.set(key, { key, title: song ? song.title : title, artist: song ? song.artist : artist, songId: song?.id ?? null });
+      };
+      for (const s of searchSongs(q, 10)) add(s.title, s.artist, s);
+      for (const r of external) add(r.title, r.artist, findWalkon(r.title, r.artist));
+      const nq = norm(q);
+      const rank = (it) => {
+        const t = norm(it.title);
+        if (t.startsWith(nq)) return 0;
+        if (t.includes(nq)) return 1;
+        if (norm(it.artist).includes(nq)) return 2;
+        return 3;
+      };
+      return [...map.values()]
+        .map((it, i) => ({ it, r: rank(it), i }))
+        .sort((a, b) => a.r - b.r || a.i - b.i)
+        .slice(0, 14)
+        .map((x) => x.it);
+    };
+
+    if (searchCache.has(q)) {
+      setState({ q, items: build(searchCache.get(q)), loading: false });
+      return;
+    }
+    setState((s) => ({ ...s, loading: true }));
+    const t = setTimeout(async () => {
+      let external = [];
+      try {
+        const data = await (await fetch(`/api/search?${new URLSearchParams({ q })}`)).json();
+        external = data.results || [];
+        if (!data.error) searchCache.set(q, external);
+      } catch {
+        /* nur Walk-on-Treffer zeigen */
+      }
+      if (!cancelled) setState({ q, items: build(external), loading: false });
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [q]);
+
+  return state;
+}
 import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
 
 const STORE = 'wq-player';
@@ -194,7 +256,8 @@ function Guess({ room, me, answeredAlready }) {
   const [sent, setSent] = useState(answeredAlready ? 'unknown' : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const results = useMemo(() => searchSongs(query), [query]);
+  const search = useMixedSearch(query);
+  const results = search.items;
 
   useEffect(() => {
     if (answeredAlready && !sent) setSent('unknown');
@@ -205,10 +268,14 @@ function Guess({ room, me, answeredAlready }) {
     setBusy(true);
     setError('');
     try {
-      await rpc('submit_answer', { p_player: me.playerId, p_song: picked.id });
+      if (picked.songId) {
+        await rpc('submit_answer', { p_player: me.playerId, p_song: picked.songId });
+      } else {
+        await rpc('submit_other_answer', { p_player: me.playerId, p_label: `${picked.title} – ${picked.artist}` });
+      }
       setSent(picked);
       try {
-        sessionStorage.setItem(`wq-guess-${room.id}-${room.round}`, String(picked.id));
+        sessionStorage.setItem(`wq-guess-${room.id}-${room.round}`, JSON.stringify({ title: picked.title, artist: picked.artist }));
       } catch {
         /* ignore */
       }
@@ -223,8 +290,11 @@ function Guess({ room, me, answeredAlready }) {
   if (sent) {
     let guess = sent !== 'unknown' ? sent : null;
     if (!guess) {
-      const id = Number(sessionStorage.getItem(`wq-guess-${room.id}-${room.round}`));
-      guess = songById.get(id) || null;
+      try {
+        guess = JSON.parse(sessionStorage.getItem(`wq-guess-${room.id}-${room.round}`)) || null;
+      } catch {
+        guess = null;
+      }
     }
     return (
       <div className="card center">
@@ -265,14 +335,18 @@ function Guess({ room, me, answeredAlready }) {
       />
       <ul className="results">
         {results.map((s) => (
-          <li key={s.id}>
-            <button className={picked?.id === s.id ? 'result on' : 'result'} onClick={() => setPicked(s)}>
+          <li key={s.key}>
+            <button className={picked?.key === s.key ? 'result on' : 'result'} onClick={() => setPicked(s)}>
               <strong>{s.title}</strong>
               <span>{s.artist}</span>
             </button>
           </li>
         ))}
-        {query.trim().length >= 2 && results.length === 0 && <li className="muted small">Nichts gefunden – anders schreiben?</li>}
+        {query.trim().length > 0 && query.trim().length < 3 && <li className="muted small">Mindestens 3 Zeichen eingeben …</li>}
+        {search.loading && results.length === 0 && <li className="muted small">Suche …</li>}
+        {!search.loading && query.trim().length >= 3 && results.length === 0 && (
+          <li className="muted small">Nichts gefunden – anders schreiben?</li>
+        )}
       </ul>
       <button className="btn primary big sticky" disabled={!picked || busy || left === 0} onClick={submit}>
         {picked ? `„${picked.title}“ abschicken` : 'Song auswählen'}
