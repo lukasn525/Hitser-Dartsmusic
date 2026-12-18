@@ -5,6 +5,7 @@ import { songs, songById, shuffle, matchLocalFiles } from './songs.js';
 import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
 
 const STORE = 'wq-host';
+const PLAYER_SECONDS = 15; // eigene Zeit für die Darts-Spieler-Frage
 const loadSession = () => {
   try {
     return JSON.parse(localStorage.getItem(STORE)) || null;
@@ -263,15 +264,19 @@ export default function Host() {
   }
 
   // ---------- Runde: Timer & Auto-Auflösung ----------
+  // Ablauf: Song-Zeit, danach noch 15 s für die Spieler-Frage
   const duration_ = room?.round_duration ?? duration;
-  const left = useCountdown(room?.status === 'playing' ? roundStart : null, duration_);
+  const totalLeft = useCountdown(room?.status === 'playing' ? roundStart : null, duration_ + PLAYER_SECONDS);
+  const inPlayerPhase = totalLeft <= PLAYER_SECONDS;
+  const phaseLeft = inPlayerPhase ? totalLeft : totalLeft - PLAYER_SECONDS;
   const answered = room ? players.filter((p) => p.last_answered_round === room.round).length : 0;
+  const finished = room ? players.filter((p) => p.last_player_round === room.round).length : 0;
 
   useEffect(() => {
     if (room?.status !== 'playing' || !roundStart) return;
-    const everyone = players.length > 0 && answered >= players.length;
-    if (left === 0 || everyone) reveal();
-  }, [left, answered, players.length, room?.status, roundStart, reveal]);
+    const everyone = players.length > 0 && finished >= players.length;
+    if (totalLeft === 0 || everyone) reveal();
+  }, [totalLeft, finished, players.length, room?.status, roundStart, reveal]);
 
   // ---------- Render ----------
   const audio = (
@@ -390,9 +395,10 @@ export default function Host() {
 
       {room.status === 'playing' && (
         <div className="card center stage">
-          <TimerRing left={left} total={duration_} size={170} />
+          <p className="phase">{inPlayerPhase ? 'Wer läuft dazu ein?' : 'Welcher Song läuft?'}</p>
+          <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} />
           <p className="answered">
-            {answered} / {players.length} haben geantwortet
+            Song: {answered} / {players.length} · Spieler: {finished} / {players.length}
           </p>
           <Equalizer on={playing} />
           {prepared?.songId === currentSongId && prepared?.status === 'none' && !localFiles.get(currentSongId) && (

@@ -43,8 +43,8 @@ export function Leaderboard({ players, highlightId, showRound = false, limit }) 
           <span className="rank">{i + 1}</span>
           <span className="pname">{p.name}</span>
           {showRound && (
-            <span className={`delta ${p.last_round_correct ? 'ok' : 'no'}`}>
-              {p.last_round_correct ? `+${p.last_round_points}` : '–'}
+            <span className={`delta ${p.last_round_points > 0 ? 'ok' : 'no'}`}>
+              {p.last_round_points > 0 ? `+${p.last_round_points}` : '–'}
             </span>
           )}
           <span className="score">{p.score}</span>

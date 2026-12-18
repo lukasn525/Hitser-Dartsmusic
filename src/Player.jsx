@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, watchRoom } from './supabase.js';
 import { findWalkon, norm, searchSongs, songById } from './songs.js';
 
@@ -153,7 +153,7 @@ export default function Player() {
       )}
 
       {room.status === 'playing' && (
-        <Guess key={room.round} room={room} me={me} answeredAlready={self?.last_answered_round === room.round} />
+        <Guess key={room.round} room={room} me={me} self={self} />
       )}
 
       {room.status === 'reveal' && (
@@ -213,7 +213,7 @@ function Join({ initialCode, onJoined }) {
       <Logo />
       <form className="card" onSubmit={join}>
         <h2>Mitspielen</h2>
-        <p className="muted">Erkenne die Walk-on-Songs der Darts-Profis. Je schneller, desto mehr Punkte.</p>
+        <p className="muted">Erkenne die Walk-on-Songs der Darts-Profis: bis zu 5 Punkte für den Song (je schneller, desto mehr), 2 für den richtigen Spieler.</p>
         <label className="field">
           Raum-Code
           <input
@@ -248,66 +248,68 @@ function Join({ initialCode, onJoined }) {
   );
 }
 
-function Guess({ room, me, answeredAlready }) {
+const PLAYER_SECONDS = 15;
+const guessKey = (room) => `wq-guess-${room.id}-${room.round}`;
+const loadGuess = (room) => {
+  try {
+    return JSON.parse(sessionStorage.getItem(guessKey(room))) || {};
+  } catch {
+    return {};
+  }
+};
+const saveGuess = (room, patch) => {
+  try {
+    sessionStorage.setItem(guessKey(room), JSON.stringify({ ...loadGuess(room), ...patch }));
+  } catch {
+    /* ignore */
+  }
+};
+
+// Eine Runde aus Spielersicht: 1) Song raten  2) Darts-Spieler raten (eigene 15 s)  3) warten
+function Guess({ room, me, self }) {
   const startRef = useRef(Date.now());
-  const left = useCountdown(startRef.current, room.round_duration);
+  const songLeft = useCountdown(startRef.current, room.round_duration);
+  const songDone = self?.last_answered_round === room.round;
+  const playerDone = self?.last_player_round === room.round;
+  const [localSongDone, setLocalSongDone] = useState(false);
+  const [localPlayerDone, setLocalPlayerDone] = useState(false);
+  const finishSong = useCallback(() => setLocalSongDone(true), []);
+  const finishPlayer = useCallback(() => setLocalPlayerDone(true), []);
+
+  if (playerDone || localPlayerDone) return <Waiting room={room} />;
+  if (songDone || localSongDone || songLeft === 0) {
+    return <PlayerQuestion room={room} me={me} jokersLeft={self?.jokers_left ?? 0} onDone={finishPlayer} />;
+  }
+  return <SongQuestion room={room} me={me} left={songLeft} onDone={finishSong} />;
+}
+
+function SongQuestion({ room, me, left, onDone }) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(null);
-  const [sent, setSent] = useState(answeredAlready ? 'unknown' : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const search = useMixedSearch(query);
   const results = search.items;
 
-  useEffect(() => {
-    if (answeredAlready && !sent) setSent('unknown');
-  }, [answeredAlready, sent]);
-
-  async function submit() {
-    if (!picked) return;
+  async function send(item) {
     setBusy(true);
     setError('');
     try {
-      if (picked.songId) {
-        await rpc('submit_answer', { p_player: me.playerId, p_song: picked.songId });
+      if (item?.songId) {
+        await rpc('submit_answer', { p_player: me.playerId, p_song: item.songId });
+      } else if (item) {
+        await rpc('submit_other_answer', { p_player: me.playerId, p_label: `${item.title} – ${item.artist}` });
       } else {
-        await rpc('submit_other_answer', { p_player: me.playerId, p_label: `${picked.title} – ${picked.artist}` });
+        await rpc('submit_other_answer', { p_player: me.playerId, p_label: '(übersprungen)' });
       }
-      setSent(picked);
-      try {
-        sessionStorage.setItem(`wq-guess-${room.id}-${room.round}`, JSON.stringify({ title: picked.title, artist: picked.artist }));
-      } catch {
-        /* ignore */
-      }
+      saveGuess(room, { song: item ? { title: item.title, artist: item.artist } : null });
+      onDone();
     } catch (e) {
-      setError(e.message);
-      if (/schon geantwortet/i.test(e.message)) setSent('unknown');
+      if (/schon geantwortet|abgelaufen/i.test(e.message)) onDone();
+      else setError(e.message);
     } finally {
       setBusy(false);
     }
-  }
-
-  if (sent) {
-    let guess = sent !== 'unknown' ? sent : null;
-    if (!guess) {
-      try {
-        guess = JSON.parse(sessionStorage.getItem(`wq-guess-${room.id}-${room.round}`)) || null;
-      } catch {
-        guess = null;
-      }
-    }
-    return (
-      <div className="card center">
-        <TimerRing left={left} total={room.round_duration} size={100} />
-        <h2>Antwort abgegeben</h2>
-        {guess && (
-          <p className="guess">
-            „{guess.title}“ <span className="muted">– {guess.artist}</span>
-          </p>
-        )}
-        <p className="muted">Warte auf die Auflösung …</p>
-      </div>
-    );
   }
 
   return (
@@ -348,21 +350,162 @@ function Guess({ room, me, answeredAlready }) {
           <li className="muted small">Nichts gefunden – anders schreiben?</li>
         )}
       </ul>
-      <button className="btn primary big sticky" disabled={!picked || busy || left === 0} onClick={submit}>
-        {picked ? `„${picked.title}“ abschicken` : 'Song auswählen'}
-      </button>
+      <div className="sticky stack">
+        <button className="btn primary big" disabled={!picked || busy || left === 0} onClick={() => send(picked)}>
+          {picked ? `„${picked.title}“ abschicken` : 'Song auswählen'}
+        </button>
+        <button className="linkbtn center-self" disabled={busy} onClick={() => send(null)}>
+          Weiß ich nicht – weiter zur Spieler-Frage
+        </button>
+      </div>
       {error && <p className="error">{error}</p>}
+    </div>
+  );
+}
+
+function PlayerQuestion({ room, me, jokersLeft, onDone }) {
+  const [options, setOptions] = useState(null);
+  const [jokerUsed, setJokerUsed] = useState(false);
+  const [jokers, setJokers] = useState(jokersLeft);
+  const [picked, setPicked] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [startedAt, setStartedAt] = useState(null);
+  const left = useCountdown(startedAt, PLAYER_SECONDS);
+
+  // Optionen holen – kurz nach Ablauf der Song-Zeit evtl. ein paar Versuche nötig (Uhren-Versatz)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      for (let i = 0; i < 8 && !cancelled; i++) {
+        try {
+          const data = await rpc('get_player_options', { p_player: me.playerId });
+          const row = Array.isArray(data) ? data[0] : data;
+          if (cancelled) return;
+          const remaining = Math.ceil((new Date(row.deadline).getTime() - Date.now()) / 1000);
+          // lokale Uhr kann abweichen: Restzeit auf 1–15 s begrenzen
+          const secs = Math.max(1, Math.min(PLAYER_SECONDS, remaining));
+          setStartedAt(Date.now() - (PLAYER_SECONDS - secs) * 1000);
+          setJokers(row.jokers_left);
+          setJokerUsed(row.joker_used);
+          const saved = loadGuess(room).jokerOptions;
+          setOptions(row.joker_used && saved ? saved : row.options);
+          return;
+        } catch (e) {
+          if (!/Erst den Song/i.test(e.message)) {
+            setError(e.message);
+            return;
+          }
+          await new Promise((r) => setTimeout(r, 700));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me.playerId, room.id, room.round]);
+
+  async function joker() {
+    setBusy(true);
+    setError('');
+    try {
+      const remaining = await rpc('use_joker', { p_player: me.playerId });
+      setOptions((opts) => opts.filter((o) => remaining.includes(o)));
+      saveGuess(room, { jokerOptions: remaining });
+      setJokerUsed(true);
+      setJokers((j) => j - 1);
+      if (picked && !remaining.includes(picked)) setPicked(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submit() {
+    if (!picked) return;
+    setBusy(true);
+    setError('');
+    try {
+      await rpc('submit_player_answer', { p_player: me.playerId, p_name: picked });
+      saveGuess(room, { player: picked });
+      onDone();
+    } catch (e) {
+      if (/schon geantwortet|abgelaufen/i.test(e.message)) onDone();
+      else setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (startedAt && left === 0) {
+      const t = setTimeout(onDone, 1500);
+      return () => clearTimeout(t);
+    }
+  }, [left, startedAt, onDone]);
+
+  return (
+    <div className="card guessing">
+      <div className="guess-head">
+        <TimerRing left={startedAt ? left : PLAYER_SECONDS} total={PLAYER_SECONDS} size={72} />
+        <div>
+          <h2>Wer läuft dazu ein?</h2>
+          <p className="muted small">Richtiger Darts-Spieler: +2 Punkte</p>
+        </div>
+      </div>
+      {!options ? (
+        <p className="muted">{error || 'Lade Spieler …'}</p>
+      ) : (
+        <>
+          <div className="options">
+            {options.map((name) => (
+              <button key={name} className={picked === name ? 'option on' : 'option'} onClick={() => setPicked(name)}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <button className="btn joker" disabled={busy || jokerUsed || jokers <= 0 || left === 0} onClick={joker}>
+            50:50-Joker {jokerUsed ? '(eingesetzt)' : `(${jokers} übrig)`}
+          </button>
+          <button className="btn primary big" disabled={!picked || busy || left === 0} onClick={submit}>
+            {picked ? `${picked} abschicken` : 'Spieler auswählen'}
+          </button>
+        </>
+      )}
+      {options && error && <p className="error">{error}</p>}
+    </div>
+  );
+}
+
+function Waiting({ room }) {
+  const g = loadGuess(room);
+  return (
+    <div className="card center">
+      <h2>Antworten abgegeben</h2>
+      {g.song && (
+        <p className="guess">
+          🎵 „{g.song.title}“ <span className="muted">– {g.song.artist}</span>
+        </p>
+      )}
+      {g.player && <p className="guess">🎯 {g.player}</p>}
+      <p className="muted">Warte auf die Auflösung …</p>
     </div>
   );
 }
 
 function RoundResult({ room, self, rank, players, me }) {
   const song = room.revealed_song_id ? songById.get(room.revealed_song_id) : null;
-  const correct = self?.last_round_correct;
+  const songOk = self?.last_round_correct;
+  const playerOk = self?.last_round_player_correct;
+  const pts = self?.last_round_points ?? 0;
   return (
     <div className="card center">
-      <div className={`verdict ${correct ? 'ok' : 'no'}`}>
-        {correct ? `Richtig! +${self.last_round_points}` : correct === false ? 'Leider falsch' : 'Keine Antwort'}
+      <div className={`verdict ${pts > 0 ? 'ok' : 'no'}`}>{pts > 0 ? `+${pts} Punkte` : 'Keine Punkte'}</div>
+      <div className="checks">
+        <span className={songOk ? 'ok' : 'no'}>{songOk ? '✓' : '✗'} Song</span>
+        <span className={playerOk ? 'ok' : 'no'}>{playerOk ? '✓' : '✗'} Spieler</span>
       </div>
       {song && (
         <div className="reveal small">
