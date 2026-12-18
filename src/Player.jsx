@@ -34,7 +34,8 @@ function useMixedSearch(query) {
       };
       return [...map.values()]
         .map((it, i) => ({ it, r: rank(it), i }))
-        .sort((a, b) => a.r - b.r || a.i - b.i)
+        // gleich gute Treffer alphabetisch, damit der Walk-on nicht immer oben steht
+        .sort((a, b) => a.r - b.r || a.it.title.localeCompare(b.it.title, 'de') || a.i - b.i)
         .slice(0, 14)
         .map((x) => x.it);
     };
