@@ -1,0 +1,1158 @@
+[
+  {
+    "id": 1,
+    "title": "Greenlight",
+    "artist": "Pitbull feat. Flo Rida & LunchMoney Lewis",
+    "players": [
+      "Luke Littler"
+    ],
+    "search_term": "Greenlight Pitbull",
+    "spotify_url": "https://open.spotify.com/search/Greenlight%20Pitbull"
+  },
+  {
+    "id": 2,
+    "title": "Astronomia",
+    "artist": "Vicetone & Tony Igy",
+    "players": [
+      "Gian van Veen"
+    ],
+    "search_term": "Astronomia Vicetone",
+    "spotify_url": "https://open.spotify.com/search/Astronomia%20Vicetone"
+  },
+  {
+    "id": 3,
+    "title": "Ice Ice Baby",
+    "artist": "Vanilla Ice",
+    "players": [
+      "Gerwyn Price"
+    ],
+    "search_term": "Ice Ice Baby Vanilla Ice",
+    "spotify_url": "https://open.spotify.com/search/Ice%20Ice%20Baby%20Vanilla%20Ice"
+  },
+  {
+    "id": 4,
+    "title": "I Predict a Riot",
+    "artist": "Kaiser Chiefs",
+    "players": [
+      "Luke Humphries"
+    ],
+    "search_term": "I Predict a Riot Kaiser Chiefs",
+    "spotify_url": "https://open.spotify.com/search/I%20Predict%20a%20Riot%20Kaiser%20Chiefs"
+  },
+  {
+    "id": 5,
+    "title": "Johnny B. Goode",
+    "artist": "Chuck Berry",
+    "players": [
+      "Jonny Clayton"
+    ],
+    "search_term": "Johnny B. Goode Chuck Berry",
+    "spotify_url": "https://open.spotify.com/search/Johnny%20B.%20Goode%20Chuck%20Berry"
+  },
+  {
+    "id": 6,
+    "title": "Seven Nation Army",
+    "artist": "The White Stripes",
+    "players": [
+      "Michael van Gerwen"
+    ],
+    "search_term": "Seven Nation Army The White Stripes",
+    "spotify_url": "https://open.spotify.com/search/Seven%20Nation%20Army%20The%20White%20Stripes"
+  },
+  {
+    "id": 7,
+    "title": "Go Your Own Way",
+    "artist": "Fleetwood Mac",
+    "players": [
+      "Ross Smith"
+    ],
+    "search_term": "Go Your Own Way Fleetwood Mac",
+    "spotify_url": "https://open.spotify.com/search/Go%20Your%20Own%20Way%20Fleetwood%20Mac"
+  },
+  {
+    "id": 8,
+    "title": "I'm Still Standing",
+    "artist": "Elton John",
+    "players": [
+      "James Wade"
+    ],
+    "search_term": "I'm Still Standing Elton John",
+    "spotify_url": "https://open.spotify.com/search/I'm%20Still%20Standing%20Elton%20John"
+  },
+  {
+    "id": 9,
+    "title": "Mr. Brightside",
+    "artist": "The Killers",
+    "players": [
+      "Nathan Aspinall"
+    ],
+    "search_term": "Mr. Brightside The Killers",
+    "spotify_url": "https://open.spotify.com/search/Mr.%20Brightside%20The%20Killers"
+  },
+  {
+    "id": 10,
+    "title": "Titanium",
+    "artist": "David Guetta feat. Sia",
+    "players": [
+      "Stephen Bunting"
+    ],
+    "search_term": "Titanium David Guetta",
+    "spotify_url": "https://open.spotify.com/search/Titanium%20David%20Guetta"
+  },
+  {
+    "id": 11,
+    "title": "Summer of '69",
+    "artist": "Bryan Adams",
+    "players": [
+      "Wessel Nijman"
+    ],
+    "search_term": "Summer of '69 Bryan Adams",
+    "spotify_url": "https://open.spotify.com/search/Summer%20of%20'69%20Bryan%20Adams"
+  },
+  {
+    "id": 12,
+    "title": "In the End",
+    "artist": "Linkin Park",
+    "players": [
+      "Martin Schindler"
+    ],
+    "search_term": "In the End Linkin Park",
+    "spotify_url": "https://open.spotify.com/search/In%20the%20End%20Linkin%20Park"
+  },
+  {
+    "id": 13,
+    "title": "Welcome to the Party",
+    "artist": "DJ Krissy",
+    "players": [
+      "Josh Rock"
+    ],
+    "search_term": "Welcome to the Party DJ Krissy",
+    "spotify_url": "https://open.spotify.com/search/Welcome%20to%20the%20Party%20DJ%20Krissy"
+  },
+  {
+    "id": 14,
+    "title": "Paranoid",
+    "artist": "Black Sabbath",
+    "players": [
+      "Ryan Searle"
+    ],
+    "search_term": "Paranoid Black Sabbath",
+    "spotify_url": "https://open.spotify.com/search/Paranoid%20Black%20Sabbath"
+  },
+  {
+    "id": 15,
+    "title": "High Hopes",
+    "artist": "Panic! at the Disco",
+    "players": [
+      "Danny Noppert"
+    ],
+    "search_term": "High Hopes Panic! at the Disco",
+    "spotify_url": "https://open.spotify.com/search/High%20Hopes%20Panic!%20at%20the%20Disco"
+  },
+  {
+    "id": 16,
+    "title": "Hey Jude",
+    "artist": "The Beatles",
+    "players": [
+      "Chris Dobey"
+    ],
+    "search_term": "Hey Jude The Beatles",
+    "spotify_url": "https://open.spotify.com/search/Hey%20Jude%20The%20Beatles"
+  },
+  {
+    "id": 17,
+    "title": "You Give Love a Bad Name",
+    "artist": "Bon Jovi",
+    "players": [
+      "Kevin Doets"
+    ],
+    "search_term": "You Give Love a Bad Name Bon Jovi",
+    "spotify_url": "https://open.spotify.com/search/You%20Give%20Love%20a%20Bad%20Name%20Bon%20Jovi"
+  },
+  {
+    "id": 18,
+    "title": "Jump Around",
+    "artist": "House of Pain",
+    "players": [
+      "Gary Anderson"
+    ],
+    "search_term": "Jump Around House of Pain",
+    "spotify_url": "https://open.spotify.com/search/Jump%20Around%20House%20of%20Pain"
+  },
+  {
+    "id": 19,
+    "title": "C'est la vie",
+    "artist": "Stereophonics",
+    "players": [
+      "Luke Woodhouse"
+    ],
+    "search_term": "C'est la vie Stereophonics",
+    "spotify_url": "https://open.spotify.com/search/C'est%20la%20vie%20Stereophonics"
+  },
+  {
+    "id": 20,
+    "title": "Bella Ciao",
+    "artist": "Hardwell & Gunz for Hire",
+    "players": [
+      "Jermaine Wattimena"
+    ],
+    "search_term": "Bella Ciao Hardwell",
+    "spotify_url": "https://open.spotify.com/search/Bella%20Ciao%20Hardwell"
+  },
+  {
+    "id": 21,
+    "title": "Whatever You Want",
+    "artist": "Status Quo",
+    "players": [
+      "Krzysztof Ratajski"
+    ],
+    "search_term": "Whatever You Want Status Quo",
+    "spotify_url": "https://open.spotify.com/search/Whatever%20You%20Want%20Status%20Quo"
+  },
+  {
+    "id": 22,
+    "title": "Dancing in the Dark",
+    "artist": "Bruce Springsteen",
+    "players": [
+      "Damon Heta"
+    ],
+    "search_term": "Dancing in the Dark Bruce Springsteen",
+    "spotify_url": "https://open.spotify.com/search/Dancing%20in%20the%20Dark%20Bruce%20Springsteen"
+  },
+  {
+    "id": 23,
+    "title": "Just Like You",
+    "artist": "Radical Redemption",
+    "players": [
+      "Dirk van Duijvenbode"
+    ],
+    "search_term": "Just Like You Radical Redemption",
+    "spotify_url": "https://open.spotify.com/search/Just%20Like%20You%20Radical%20Redemption"
+  },
+  {
+    "id": 24,
+    "title": "Movin' to the Sun",
+    "artist": "HUGEL, IAMELIA & Ultra Naté",
+    "players": [
+      "Rob Cross"
+    ],
+    "search_term": "Movin' to the Sun HUGEL",
+    "spotify_url": "https://open.spotify.com/search/Movin'%20to%20the%20Sun%20HUGEL"
+  },
+  {
+    "id": 25,
+    "title": "The Glen",
+    "artist": "Beluga Lagoon",
+    "players": [
+      "Cameron Menzies"
+    ],
+    "search_term": "The Glen Beluga Lagoon",
+    "spotify_url": "https://open.spotify.com/search/The%20Glen%20Beluga%20Lagoon"
+  },
+  {
+    "id": 26,
+    "title": "The Nights",
+    "artist": "Avicii",
+    "players": [
+      "Niels Zonneveld"
+    ],
+    "search_term": "The Nights Avicii",
+    "spotify_url": "https://open.spotify.com/search/The%20Nights%20Avicii"
+  },
+  {
+    "id": 27,
+    "title": "Tetris",
+    "artist": "Dr. Spin",
+    "players": [
+      "Ryan Joyce"
+    ],
+    "search_term": "Tetris Dr. Spin",
+    "spotify_url": "https://open.spotify.com/search/Tetris%20Dr.%20Spin"
+  },
+  {
+    "id": 28,
+    "title": "Gold",
+    "artist": "Spandau Ballet",
+    "players": [
+      "Andrew Gilding"
+    ],
+    "search_term": "Gold Spandau Ballet",
+    "spotify_url": "https://open.spotify.com/search/Gold%20Spandau%20Ballet"
+  },
+  {
+    "id": 29,
+    "title": "Zombie",
+    "artist": "The Cranberries",
+    "players": [
+      "William O'Connor"
+    ],
+    "search_term": "Zombie The Cranberries",
+    "spotify_url": "https://open.spotify.com/search/Zombie%20The%20Cranberries"
+  },
+  {
+    "id": 30,
+    "title": "Legendary",
+    "artist": "Welshly Arms",
+    "players": [
+      "Niko Springer"
+    ],
+    "search_term": "Legendary Welshly Arms",
+    "spotify_url": "https://open.spotify.com/search/Legendary%20Welshly%20Arms"
+  },
+  {
+    "id": 31,
+    "title": "Sweet Caroline",
+    "artist": "Neil Diamond",
+    "players": [
+      "Daryl Gurney"
+    ],
+    "search_term": "Sweet Caroline Neil Diamond",
+    "spotify_url": "https://open.spotify.com/search/Sweet%20Caroline%20Neil%20Diamond"
+  },
+  {
+    "id": 32,
+    "title": "Don't Look Back in Anger",
+    "artist": "Oasis",
+    "players": [
+      "Joe Cullen"
+    ],
+    "search_term": "Don't Look Back in Anger Oasis",
+    "spotify_url": "https://open.spotify.com/search/Don't%20Look%20Back%20in%20Anger%20Oasis"
+  },
+  {
+    "id": 33,
+    "title": "Dizzy",
+    "artist": "Vic Reeves & The Wonder Stuff",
+    "players": [
+      "Dave Chisnall"
+    ],
+    "search_term": "Dizzy Vic Reeves",
+    "spotify_url": "https://open.spotify.com/search/Dizzy%20Vic%20Reeves"
+  },
+  {
+    "id": 34,
+    "title": "Pokémon Theme",
+    "artist": "Jason Paige",
+    "players": [
+      "Ricardo Pietreczko"
+    ],
+    "search_term": "Pokémon Theme Jason Paige",
+    "spotify_url": "https://open.spotify.com/search/Pok%C3%A9mon%20Theme%20Jason%20Paige"
+  },
+  {
+    "id": 35,
+    "title": "Three Little Birds",
+    "artist": "Bob Marley & The Wailers",
+    "players": [
+      "Mike De Decker"
+    ],
+    "search_term": "Three Little Birds Bob Marley",
+    "spotify_url": "https://open.spotify.com/search/Three%20Little%20Birds%20Bob%20Marley"
+  },
+  {
+    "id": 36,
+    "title": "Don't Stop the Party",
+    "artist": "Pitbull feat. TJR",
+    "players": [
+      "Peter Wright"
+    ],
+    "search_term": "Don't Stop the Party Pitbull",
+    "spotify_url": "https://open.spotify.com/search/Don't%20Stop%20the%20Party%20Pitbull"
+  },
+  {
+    "id": 37,
+    "title": "Shut Up and Dance",
+    "artist": "Walk the Moon",
+    "players": [
+      "Michael Smith"
+    ],
+    "search_term": "Shut Up and Dance Walk the Moon",
+    "spotify_url": "https://open.spotify.com/search/Shut%20Up%20and%20Dance%20Walk%20the%20Moon"
+  },
+  {
+    "id": 38,
+    "title": "The Final Countdown",
+    "artist": "Europe",
+    "players": [
+      "Karel Sedláček"
+    ],
+    "search_term": "The Final Countdown Europe",
+    "spotify_url": "https://open.spotify.com/search/The%20Final%20Countdown%20Europe"
+  },
+  {
+    "id": 39,
+    "title": "All the Small Things",
+    "artist": "blink-182",
+    "players": [
+      "Justin Hood"
+    ],
+    "search_term": "All the Small Things blink-182",
+    "spotify_url": "https://open.spotify.com/search/All%20the%20Small%20Things%20blink-182"
+  },
+  {
+    "id": 40,
+    "title": "Hooked on a Feeling",
+    "artist": "Blue Swede",
+    "players": [
+      "Jeffrey de Graaf"
+    ],
+    "search_term": "Hooked on a Feeling Blue Swede",
+    "spotify_url": "https://open.spotify.com/search/Hooked%20on%20a%20Feeling%20Blue%20Swede"
+  },
+  {
+    "id": 41,
+    "title": "Freaks",
+    "artist": "Timmy Trumpet & Savage",
+    "players": [
+      "Sebastian Białecki"
+    ],
+    "search_term": "Freaks Timmy Trumpet",
+    "spotify_url": "https://open.spotify.com/search/Freaks%20Timmy%20Trumpet"
+  },
+  {
+    "id": 42,
+    "title": "Hypersonic Missiles",
+    "artist": "Sam Fender",
+    "players": [
+      "Callan Rydz"
+    ],
+    "search_term": "Hypersonic Missiles Sam Fender",
+    "spotify_url": "https://open.spotify.com/search/Hypersonic%20Missiles%20Sam%20Fender"
+  },
+  {
+    "id": 43,
+    "title": "Wonderwall",
+    "artist": "Oasis",
+    "players": [
+      "Gabriel Clemens"
+    ],
+    "search_term": "Wonderwall Oasis",
+    "spotify_url": "https://open.spotify.com/search/Wonderwall%20Oasis"
+  },
+  {
+    "id": 44,
+    "title": "Rock You Like a Hurricane",
+    "artist": "Scorpions",
+    "players": [
+      "Kim Huybrechts"
+    ],
+    "search_term": "Rock You Like a Hurricane Scorpions",
+    "spotify_url": "https://open.spotify.com/search/Rock%20You%20Like%20a%20Hurricane%20Scorpions"
+  },
+  {
+    "id": 45,
+    "title": "Hillbilly Rock Hillbilly Roll",
+    "artist": "The Woolpackers",
+    "players": [
+      "James Hurrell"
+    ],
+    "search_term": "Hillbilly Rock Hillbilly Roll The Woolpackers",
+    "spotify_url": "https://open.spotify.com/search/Hillbilly%20Rock%20Hillbilly%20Roll%20The%20Woolpackers"
+  },
+  {
+    "id": 46,
+    "title": "Merry Christmas Everyone",
+    "artist": "Shakin' Stevens",
+    "players": [
+      "Ricky Evans"
+    ],
+    "search_term": "Merry Christmas Everyone Shakin' Stevens",
+    "spotify_url": "https://open.spotify.com/search/Merry%20Christmas%20Everyone%20Shakin'%20Stevens"
+  },
+  {
+    "id": 47,
+    "title": "I'm Shipping Up to Boston",
+    "artist": "Dropkick Murphys",
+    "players": [
+      "Brendan Dolan"
+    ],
+    "search_term": "I'm Shipping Up to Boston Dropkick Murphys",
+    "spotify_url": "https://open.spotify.com/search/I'm%20Shipping%20Up%20to%20Boston%20Dropkick%20Murphys"
+  },
+  {
+    "id": 48,
+    "title": "Maniac 2000",
+    "artist": "Mark McCabe",
+    "players": [
+      "Mickey Mansell"
+    ],
+    "search_term": "Maniac 2000 Mark McCabe",
+    "spotify_url": "https://open.spotify.com/search/Maniac%202000%20Mark%20McCabe"
+  },
+  {
+    "id": 49,
+    "title": "Livin' on a Prayer",
+    "artist": "Bon Jovi",
+    "players": [
+      "Madars Razma"
+    ],
+    "search_term": "Livin' on a Prayer Bon Jovi",
+    "spotify_url": "https://open.spotify.com/search/Livin'%20on%20a%20Prayer%20Bon%20Jovi"
+  },
+  {
+    "id": 50,
+    "title": "Eye of the Tiger",
+    "artist": "Survivor",
+    "players": [
+      "Raymond van Barneveld"
+    ],
+    "search_term": "Eye of the Tiger Survivor",
+    "spotify_url": "https://open.spotify.com/search/Eye%20of%20the%20Tiger%20Survivor"
+  },
+  {
+    "id": 51,
+    "title": "Golden",
+    "artist": "HUNTR/X",
+    "players": [
+      "Scott Williams"
+    ],
+    "search_term": "Golden HUNTR/X",
+    "spotify_url": "https://open.spotify.com/search/Golden%20HUNTR%2FX"
+  },
+  {
+    "id": 52,
+    "title": "Booyah",
+    "artist": "Showtek",
+    "players": [
+      "Bradley Brooks"
+    ],
+    "search_term": "Booyah Showtek",
+    "spotify_url": "https://open.spotify.com/search/Booyah%20Showtek"
+  },
+  {
+    "id": 53,
+    "title": "The Best",
+    "artist": "Tina Turner",
+    "players": [
+      "Mensur Suljović",
+      "Gary Mawson"
+    ],
+    "search_term": "The Best Tina Turner",
+    "spotify_url": "https://open.spotify.com/search/The%20Best%20Tina%20Turner"
+  },
+  {
+    "id": 54,
+    "title": "T.N.T.",
+    "artist": "AC/DC",
+    "players": [
+      "Keane Barry"
+    ],
+    "search_term": "T.N.T. AC/DC",
+    "spotify_url": "https://open.spotify.com/search/T.N.T.%20AC%2FDC"
+  },
+  {
+    "id": 55,
+    "title": "Welcome to the Jungle",
+    "artist": "Guns N' Roses",
+    "players": [
+      "Connor Scutt"
+    ],
+    "search_term": "Welcome to the Jungle Guns N' Roses",
+    "spotify_url": "https://open.spotify.com/search/Welcome%20to%20the%20Jungle%20Guns%20N'%20Roses"
+  },
+  {
+    "id": 56,
+    "title": "Freed from Desire",
+    "artist": "Gala",
+    "players": [
+      "Alan Soutar",
+      "Joe Hunt"
+    ],
+    "search_term": "Freed from Desire Gala",
+    "spotify_url": "https://open.spotify.com/search/Freed%20from%20Desire%20Gala"
+  },
+  {
+    "id": 57,
+    "title": "Maria (I Like It Loud)",
+    "artist": "Scooter",
+    "players": [
+      "Richard Veenstra"
+    ],
+    "search_term": "Maria (I Like It Loud) Scooter",
+    "spotify_url": "https://open.spotify.com/search/Maria%20(I%20Like%20It%20Loud)%20Scooter"
+  },
+  {
+    "id": 58,
+    "title": "Our House",
+    "artist": "Madness",
+    "players": [
+      "Ritchie Edhouse"
+    ],
+    "search_term": "Our House Madness",
+    "spotify_url": "https://open.spotify.com/search/Our%20House%20Madness"
+  },
+  {
+    "id": 59,
+    "title": "Play That Funky Music",
+    "artist": "Wild Cherry",
+    "players": [
+      "Ian White"
+    ],
+    "search_term": "Play That Funky Music Wild Cherry",
+    "spotify_url": "https://open.spotify.com/search/Play%20That%20Funky%20Music%20Wild%20Cherry"
+  },
+  {
+    "id": 60,
+    "title": "Jumping All Over the World",
+    "artist": "Scooter",
+    "players": [
+      "Rob Owen",
+      "Tommy Morris",
+      "Derek Coulson"
+    ],
+    "search_term": "Jumping All Over the World Scooter",
+    "spotify_url": "https://open.spotify.com/search/Jumping%20All%20Over%20the%20World%20Scooter"
+  },
+  {
+    "id": 61,
+    "title": "N-R-G",
+    "artist": "G-Spott",
+    "players": [
+      "Maik Kuivenhoven"
+    ],
+    "search_term": "N-R-G G-Spott",
+    "spotify_url": "https://open.spotify.com/search/N-R-G%20G-Spott"
+  },
+  {
+    "id": 62,
+    "title": "Hall of Fame",
+    "artist": "The Script feat. will.i.am",
+    "players": [
+      "Cristo Reyes"
+    ],
+    "search_term": "Hall of Fame The Script",
+    "spotify_url": "https://open.spotify.com/search/Hall%20of%20Fame%20The%20Script"
+  },
+  {
+    "id": 63,
+    "title": "Hey Baby",
+    "artist": "DJ Ötzi",
+    "players": [
+      "Max Hopp"
+    ],
+    "search_term": "Hey Baby DJ Ötzi",
+    "spotify_url": "https://open.spotify.com/search/Hey%20Baby%20DJ%20%C3%96tzi"
+  },
+  {
+    "id": 64,
+    "title": "Tanzneid",
+    "artist": "Electric Callboy",
+    "players": [
+      "Lukas Wenig"
+    ],
+    "search_term": "Tanzneid Electric Callboy",
+    "spotify_url": "https://open.spotify.com/search/Tanzneid%20Electric%20Callboy"
+  },
+  {
+    "id": 65,
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "players": [
+      "Cam Crabtree"
+    ],
+    "search_term": "Blinding Lights The Weeknd",
+    "spotify_url": "https://open.spotify.com/search/Blinding%20Lights%20The%20Weeknd"
+  },
+  {
+    "id": 66,
+    "title": "The One and Only",
+    "artist": "Chesney Hawkes",
+    "players": [
+      "Mario Vandenbogaerde"
+    ],
+    "search_term": "The One and Only Chesney Hawkes",
+    "spotify_url": "https://open.spotify.com/search/The%20One%20and%20Only%20Chesney%20Hawkes"
+  },
+  {
+    "id": 67,
+    "title": "Bitter Sweet Symphony",
+    "artist": "The Verve",
+    "players": [
+      "Beau Greaves"
+    ],
+    "search_term": "Bitter Sweet Symphony The Verve",
+    "spotify_url": "https://open.spotify.com/search/Bitter%20Sweet%20Symphony%20The%20Verve"
+  },
+  {
+    "id": 68,
+    "title": "Yeah 3x",
+    "artist": "Chris Brown",
+    "players": [
+      "Tom Sykes"
+    ],
+    "search_term": "Yeah 3x Chris Brown",
+    "spotify_url": "https://open.spotify.com/search/Yeah%203x%20Chris%20Brown"
+  },
+  {
+    "id": 69,
+    "title": "Show Me Love",
+    "artist": "Robin S.",
+    "players": [
+      "Tom Bissell",
+      "Gemma Hayter"
+    ],
+    "search_term": "Show Me Love Robin S.",
+    "spotify_url": "https://open.spotify.com/search/Show%20Me%20Love%20Robin%20S."
+  },
+  {
+    "id": 70,
+    "title": "Champagne Supernova",
+    "artist": "Oasis",
+    "players": [
+      "Charlie Manby"
+    ],
+    "search_term": "Champagne Supernova Oasis",
+    "spotify_url": "https://open.spotify.com/search/Champagne%20Supernova%20Oasis"
+  },
+  {
+    "id": 71,
+    "title": "Glad All Over",
+    "artist": "The Dave Clark Five",
+    "players": [
+      "Darryl Pilgrim"
+    ],
+    "search_term": "Glad All Over The Dave Clark Five",
+    "spotify_url": "https://open.spotify.com/search/Glad%20All%20Over%20The%20Dave%20Clark%20Five"
+  },
+  {
+    "id": 72,
+    "title": "Paradise City",
+    "artist": "Guns N' Roses",
+    "players": [
+      "Cor Dekker"
+    ],
+    "search_term": "Paradise City Guns N' Roses",
+    "spotify_url": "https://open.spotify.com/search/Paradise%20City%20Guns%20N'%20Roses"
+  },
+  {
+    "id": 73,
+    "title": "Heading Up High",
+    "artist": "Armin van Buuren feat. Kensington",
+    "players": [
+      "Christian Kist"
+    ],
+    "search_term": "Heading Up High Armin van Buuren",
+    "spotify_url": "https://open.spotify.com/search/Heading%20Up%20High%20Armin%20van%20Buuren"
+  },
+  {
+    "id": 74,
+    "title": "Centuries",
+    "artist": "Fall Out Boy",
+    "players": [
+      "Henry Coates"
+    ],
+    "search_term": "Centuries Fall Out Boy",
+    "spotify_url": "https://open.spotify.com/search/Centuries%20Fall%20Out%20Boy"
+  },
+  {
+    "id": 75,
+    "title": "Shout",
+    "artist": "The Isley Brothers",
+    "players": [
+      "Jim Long"
+    ],
+    "search_term": "Shout The Isley Brothers",
+    "spotify_url": "https://open.spotify.com/search/Shout%20The%20Isley%20Brothers"
+  },
+  {
+    "id": 76,
+    "title": "Infinity 2008",
+    "artist": "Guru Josh Project",
+    "players": [
+      "Darius Labanauskas"
+    ],
+    "search_term": "Infinity 2008 Guru Josh Project",
+    "spotify_url": "https://open.spotify.com/search/Infinity%202008%20Guru%20Josh%20Project"
+  },
+  {
+    "id": 77,
+    "title": "Thank You (Not So Bad)",
+    "artist": "Dimitri Vegas & Like Mike, Tiësto, Dido & W&W",
+    "players": [
+      "Jimmy van Schie"
+    ],
+    "search_term": "Thank You (Not So Bad) Dimitri Vegas",
+    "spotify_url": "https://open.spotify.com/search/Thank%20You%20(Not%20So%20Bad)%20Dimitri%20Vegas"
+  },
+  {
+    "id": 78,
+    "title": "Happy Together",
+    "artist": "Dimitri Vegas & Like Mike & Bassjackers",
+    "players": [
+      "Alexander Merkx"
+    ],
+    "search_term": "Happy Together Dimitri Vegas",
+    "spotify_url": "https://open.spotify.com/search/Happy%20Together%20Dimitri%20Vegas"
+  },
+  {
+    "id": 79,
+    "title": "Give Me Everything",
+    "artist": "Pitbull feat. Ne-Yo, Afrojack & Nayer",
+    "players": [
+      "Leon Weber",
+      "Christian Perez"
+    ],
+    "search_term": "Give Me Everything Pitbull",
+    "spotify_url": "https://open.spotify.com/search/Give%20Me%20Everything%20Pitbull"
+  },
+  {
+    "id": 80,
+    "title": "Cocoon",
+    "artist": "Catfish and the Bottlemen",
+    "players": [
+      "Owen Bates"
+    ],
+    "search_term": "Cocoon Catfish and the Bottlemen",
+    "spotify_url": "https://open.spotify.com/search/Cocoon%20Catfish%20and%20the%20Bottlemen"
+  },
+  {
+    "id": 81,
+    "title": "Eyes Closed",
+    "artist": "Imagine Dragons",
+    "players": [
+      "Adam Gawlas"
+    ],
+    "search_term": "Eyes Closed Imagine Dragons",
+    "spotify_url": "https://open.spotify.com/search/Eyes%20Closed%20Imagine%20Dragons"
+  },
+  {
+    "id": 82,
+    "title": "Crazy Crazy Nights",
+    "artist": "Kiss",
+    "players": [
+      "Jurjen van der Velde"
+    ],
+    "search_term": "Crazy Crazy Nights Kiss",
+    "spotify_url": "https://open.spotify.com/search/Crazy%20Crazy%20Nights%20Kiss"
+  },
+  {
+    "id": 83,
+    "title": "Played-A-Live",
+    "artist": "Safri Duo",
+    "players": [
+      "Greg Ritchie"
+    ],
+    "search_term": "Played-A-Live Safri Duo",
+    "spotify_url": "https://open.spotify.com/search/Played-A-Live%20Safri%20Duo"
+  },
+  {
+    "id": 84,
+    "title": "Could You Be Loved",
+    "artist": "Bob Marley & The Wailers",
+    "players": [
+      "Jeffrey de Zwaan"
+    ],
+    "search_term": "Could You Be Loved Bob Marley",
+    "spotify_url": "https://open.spotify.com/search/Could%20You%20Be%20Loved%20Bob%20Marley"
+  },
+  {
+    "id": 85,
+    "title": "All I Do Is Win",
+    "artist": "DJ Khaled feat. T-Pain",
+    "players": [
+      "Rusty-Jake Rodriguez"
+    ],
+    "search_term": "All I Do Is Win DJ Khaled",
+    "spotify_url": "https://open.spotify.com/search/All%20I%20Do%20Is%20Win%20DJ%20Khaled"
+  },
+  {
+    "id": 86,
+    "title": "Superstition",
+    "artist": "Stevie Wonder",
+    "players": [
+      "Anton Östlund"
+    ],
+    "search_term": "Superstition Stevie Wonder",
+    "spotify_url": "https://open.spotify.com/search/Superstition%20Stevie%20Wonder"
+  },
+  {
+    "id": 87,
+    "title": "You're the Best",
+    "artist": "Joe Esposito",
+    "players": [
+      "Daniel Klose"
+    ],
+    "search_term": "You're the Best Joe Esposito",
+    "spotify_url": "https://open.spotify.com/search/You're%20the%20Best%20Joe%20Esposito"
+  },
+  {
+    "id": 88,
+    "title": "Warriors of the World United",
+    "artist": "Manowar",
+    "players": [
+      "Paolo Nebrida"
+    ],
+    "search_term": "Warriors of the World United Manowar",
+    "spotify_url": "https://open.spotify.com/search/Warriors%20of%20the%20World%20United%20Manowar"
+  },
+  {
+    "id": 89,
+    "title": "Let Me Entertain You",
+    "artist": "Robbie Williams",
+    "players": [
+      "Paul Krohne"
+    ],
+    "search_term": "Let Me Entertain You Robbie Williams",
+    "spotify_url": "https://open.spotify.com/search/Let%20Me%20Entertain%20You%20Robbie%20Williams"
+  },
+  {
+    "id": 90,
+    "title": "Bigroom Blitz",
+    "artist": "Scooter feat. Wiz Khalifa",
+    "players": [
+      "Archie Self"
+    ],
+    "search_term": "Bigroom Blitz Scooter",
+    "spotify_url": "https://open.spotify.com/search/Bigroom%20Blitz%20Scooter"
+  },
+  {
+    "id": 91,
+    "title": "Hells Bells",
+    "artist": "AC/DC",
+    "players": [
+      "Adam Sevada"
+    ],
+    "search_term": "Hells Bells AC/DC",
+    "spotify_url": "https://open.spotify.com/search/Hells%20Bells%20AC%2FDC"
+  },
+  {
+    "id": 92,
+    "title": "On a Mission",
+    "artist": "Gabriella Cilmi",
+    "players": [
+      "Lisa Ashton"
+    ],
+    "search_term": "On a Mission Gabriella Cilmi",
+    "spotify_url": "https://open.spotify.com/search/On%20a%20Mission%20Gabriella%20Cilmi"
+  },
+  {
+    "id": 93,
+    "title": "Can't Hold Us",
+    "artist": "Macklemore & Ryan Lewis feat. Ray Dalton",
+    "players": [
+      "Raymond Smith"
+    ],
+    "search_term": "Can't Hold Us Macklemore",
+    "spotify_url": "https://open.spotify.com/search/Can't%20Hold%20Us%20Macklemore"
+  },
+  {
+    "id": 94,
+    "title": "Let's Get Ready to Rhumble",
+    "artist": "PJ & Duncan",
+    "players": [
+      "András Borbély"
+    ],
+    "search_term": "Let's Get Ready to Rhumble PJ",
+    "spotify_url": "https://open.spotify.com/search/Let's%20Get%20Ready%20to%20Rhumble%20PJ"
+  },
+  {
+    "id": 95,
+    "title": "Dangerous",
+    "artist": "Royal Deluxe",
+    "players": [
+      "Ben Robb"
+    ],
+    "search_term": "Dangerous Royal Deluxe",
+    "spotify_url": "https://open.spotify.com/search/Dangerous%20Royal%20Deluxe"
+  },
+  {
+    "id": 96,
+    "title": "Loud",
+    "artist": "Tim Hicks",
+    "players": [
+      "Brayden Hall"
+    ],
+    "search_term": "Loud Tim Hicks",
+    "spotify_url": "https://open.spotify.com/search/Loud%20Tim%20Hicks"
+  },
+  {
+    "id": 97,
+    "title": "Crazy Train",
+    "artist": "Ozzy Osbourne",
+    "players": [
+      "Brody Klinge"
+    ],
+    "search_term": "Crazy Train Ozzy Osbourne",
+    "spotify_url": "https://open.spotify.com/search/Crazy%20Train%20Ozzy%20Osbourne"
+  },
+  {
+    "id": 98,
+    "title": "Angels Above Me",
+    "artist": "Stick Figure",
+    "players": [
+      "Carl Wilson"
+    ],
+    "search_term": "Angels Above Me Stick Figure",
+    "spotify_url": "https://open.spotify.com/search/Angels%20Above%20Me%20Stick%20Figure"
+  },
+  {
+    "id": 99,
+    "title": "A Little Less Conversation",
+    "artist": "Elvis Presley vs. JXL",
+    "players": [
+      "Daniel Larsson"
+    ],
+    "search_term": "A Little Less Conversation Elvis Presley",
+    "spotify_url": "https://open.spotify.com/search/A%20Little%20Less%20Conversation%20Elvis%20Presley"
+  },
+  {
+    "id": 100,
+    "title": "Shoot to Thrill",
+    "artist": "AC/DC",
+    "players": [
+      "David Cameron"
+    ],
+    "search_term": "Shoot to Thrill AC/DC",
+    "spotify_url": "https://open.spotify.com/search/Shoot%20to%20Thrill%20AC%2FDC"
+  },
+  {
+    "id": 101,
+    "title": "Na Na Na",
+    "artist": "My Chemical Romance",
+    "players": [
+      "David Fidler"
+    ],
+    "search_term": "Na Na Na My Chemical Romance",
+    "spotify_url": "https://open.spotify.com/search/Na%20Na%20Na%20My%20Chemical%20Romance"
+  },
+  {
+    "id": 102,
+    "title": "Mwaki",
+    "artist": "Zerb & Sofiya Nzau",
+    "players": [
+      "David Munyua"
+    ],
+    "search_term": "Mwaki Zerb",
+    "spotify_url": "https://open.spotify.com/search/Mwaki%20Zerb"
+  },
+  {
+    "id": 103,
+    "title": "Last Friday Night (T.G.I.F.)",
+    "artist": "Katy Perry",
+    "players": [
+      "Fallon Sherrock"
+    ],
+    "search_term": "Last Friday Night (T.G.I.F.) Katy Perry",
+    "spotify_url": "https://open.spotify.com/search/Last%20Friday%20Night%20(T.G.I.F.)%20Katy%20Perry"
+  },
+  {
+    "id": 104,
+    "title": "Enter Sandman",
+    "artist": "Metallica",
+    "players": [
+      "Fred Krueger"
+    ],
+    "search_term": "Enter Sandman Metallica",
+    "spotify_url": "https://open.spotify.com/search/Enter%20Sandman%20Metallica"
+  },
+  {
+    "id": 105,
+    "title": "Proof of a Hero",
+    "artist": "Monster Hunter Soundtrack",
+    "players": [
+      "Haruki Muramatsu"
+    ],
+    "search_term": "Proof of a Hero Monster Hunter Soundtrack",
+    "spotify_url": "https://open.spotify.com/search/Proof%20of%20a%20Hero%20Monster%20Hunter%20Soundtrack"
+  },
+  {
+    "id": 106,
+    "title": "Sex on Fire",
+    "artist": "Kings of Leon",
+    "players": [
+      "Jack Drayton"
+    ],
+    "search_term": "Sex on Fire Kings of Leon",
+    "spotify_url": "https://open.spotify.com/search/Sex%20on%20Fire%20Kings%20of%20Leon"
+  },
+  {
+    "id": 107,
+    "title": "Warriors",
+    "artist": "Imagine Dragons",
+    "players": [
+      "Jamai van den Herik"
+    ],
+    "search_term": "Warriors Imagine Dragons",
+    "spotify_url": "https://open.spotify.com/search/Warriors%20Imagine%20Dragons"
+  },
+  {
+    "id": 108,
+    "title": "Live Is Life",
+    "artist": "Opus",
+    "players": [
+      "Jesús Sálate"
+    ],
+    "search_term": "Live Is Life Opus",
+    "spotify_url": "https://open.spotify.com/search/Live%20Is%20Life%20Opus"
+  },
+  {
+    "id": 109,
+    "title": "Tubthumping",
+    "artist": "Chumbawamba",
+    "players": [
+      "Kaya Baysal"
+    ],
+    "search_term": "Tubthumping Chumbawamba",
+    "spotify_url": "https://open.spotify.com/search/Tubthumping%20Chumbawamba"
+  },
+  {
+    "id": 110,
+    "title": "Immortal Legend",
+    "artist": "Eason Chan",
+    "players": [
+      "Lok Yin Lee"
+    ],
+    "search_term": "Immortal Legend Eason Chan",
+    "spotify_url": "https://open.spotify.com/search/Immortal%20Legend%20Eason%20Chan"
+  },
+  {
+    "id": 111,
+    "title": "Ladies and Gentlemen",
+    "artist": "Saliva",
+    "players": [
+      "Mal Cuming"
+    ],
+    "search_term": "Ladies and Gentlemen Saliva",
+    "spotify_url": "https://open.spotify.com/search/Ladies%20and%20Gentlemen%20Saliva"
+  },
+  {
+    "id": 112,
+    "title": "Let's Fight",
+    "artist": "Ekin Cheng",
+    "players": [
+      "Man Lok Leung"
+    ],
+    "search_term": "Let's Fight Ekin Cheng",
+    "spotify_url": "https://open.spotify.com/search/Let's%20Fight%20Ekin%20Cheng"
+  },
+  {
+    "id": 113,
+    "title": "Ojamajo Carnival!!",
+    "artist": "MAHO-dou",
+    "players": [
+      "Motomu Sakai"
+    ],
+    "search_term": "Ojamajo Carnival!! MAHO-dou",
+    "spotify_url": "https://open.spotify.com/search/Ojamajo%20Carnival!!%20MAHO-dou"
+  },
+  {
+    "id": 114,
+    "title": "Mundian To Bach Ke",
+    "artist": "Panjabi MC",
+    "players": [
+      "Nitin Kumar"
+    ],
+    "search_term": "Mundian To Bach Ke Panjabi MC",
+    "spotify_url": "https://open.spotify.com/search/Mundian%20To%20Bach%20Ke%20Panjabi%20MC"
+  },
+  {
+    "id": 115,
+    "title": "Waterloo",
+    "artist": "ABBA",
+    "players": [
+      "Vicky Pruim"
+    ],
+    "search_term": "Waterloo ABBA",
+    "spotify_url": "https://open.spotify.com/search/Waterloo%20ABBA"
+  }
+]

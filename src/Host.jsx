@@ -1,0 +1,545 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import QRCode from 'qrcode';
+import { rpc, watchRoom } from './supabase.js';
+import { songs, songById, shuffle, matchLocalFiles } from './songs.js';
+import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+
+const STORE = 'wq-host';
+const loadSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem(STORE)) || null;
+  } catch {
+    return null;
+  }
+};
+const saveSession = (s) => {
+  try {
+    if (s) localStorage.setItem(STORE, JSON.stringify(s));
+    else localStorage.removeItem(STORE);
+  } catch {
+    /* privater Modus */
+  }
+};
+
+export default function Host() {
+  const [session, setSession] = useState(loadSession);
+  const [room, setRoom] = useState(null);
+  const [players, setPlayers] = useState([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [rounds, setRounds] = useState(10);
+  const [duration, setDuration] = useState(30);
+
+  const [localFiles, setLocalFiles] = useState(() => new Map());
+  const [prepared, setPrepared] = useState(null); // { songId, status, src, artwork, appleUrl, source }
+  const [currentSongId, setCurrentSongId] = useState(null);
+  const [roundStart, setRoundStart] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const [needsTap, setNeedsTap] = useState(false);
+
+  const audioRef = useRef(null);
+  const cacheRef = useRef(new Map()); // songId -> preview-Info
+  const objectUrls = useRef(new Map());
+  const revealingRef = useRef(false);
+
+  const update = useCallback((patch) => {
+    setSession((s) => {
+      const next = s ? { ...s, ...patch } : null;
+      saveSession(next);
+      return next;
+    });
+  }, []);
+
+  // Raum beobachten
+  useEffect(() => {
+    if (!session?.roomId) return;
+    return watchRoom(session.roomId, {
+      onRoom: (r) => {
+        if (!r) {
+          setError('Der gespeicherte Raum existiert nicht mehr.');
+          return;
+        }
+        setRoom(r);
+      },
+      onPlayers: setPlayers,
+    });
+  }, [session?.roomId]);
+
+  // Nach Reload: laufende Runde wiederherstellen
+  useEffect(() => {
+    if (!room) return;
+    if (room.status === 'playing' && !roundStart && room.round_started_at) {
+      setRoundStart(new Date(room.round_started_at).getTime());
+      if (session?.current) setCurrentSongId(session.current);
+    }
+    if ((room.status === 'reveal' || room.status === 'finished') && !currentSongId && room.revealed_song_id) {
+      setCurrentSongId(room.revealed_song_id);
+    }
+  }, [room, roundStart, currentSongId, session?.current]);
+
+  // ---------- Audio vorbereiten ----------
+  const resolveAudio = useCallback(
+    async (songId) => {
+      const song = songById.get(songId);
+      const file = localFiles.get(songId);
+      if (file) {
+        if (!objectUrls.current.has(songId)) objectUrls.current.set(songId, URL.createObjectURL(file));
+        return { songId, status: 'ready', source: 'local', src: objectUrls.current.get(songId) };
+      }
+      if (cacheRef.current.has(songId)) return cacheRef.current.get(songId);
+      try {
+        const res = await fetch(`/api/preview?${new URLSearchParams({ title: song.title, artist: song.artist })}`);
+        const data = await res.json();
+        const info = data.previewUrl
+          ? { songId, status: 'ready', source: 'preview', src: data.previewUrl, artwork: data.artworkUrl, appleUrl: data.appleUrl }
+          : { songId, status: 'none' };
+        cacheRef.current.set(songId, info);
+        return info;
+      } catch {
+        return { songId, status: 'none' };
+      }
+    },
+    [localFiles]
+  );
+
+  const prepare = useCallback(
+    async (songId) => {
+      if (!songId) return;
+      setPrepared({ songId, status: 'loading' });
+      const info = await resolveAudio(songId);
+      setPrepared((p) => (p?.songId === songId ? info : p));
+      if (info.status === 'ready' && audioRef.current && !playingRef.current) {
+        audioRef.current.src = info.src;
+        audioRef.current.load();
+      }
+    },
+    [resolveAudio]
+  );
+
+  const playingRef = useRef(false);
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  const nextSongId = session?.deck?.[session.pos ?? 0];
+
+  // nächsten Song vorladen, sobald man in Lobby/Auflösung ist
+  useEffect(() => {
+    if (!room || !nextSongId) return;
+    if ((room.status === 'lobby' || room.status === 'reveal') && prepared?.songId !== nextSongId) {
+      prepare(nextSongId);
+    }
+  }, [room?.status, nextSongId, prepare, prepared?.songId, room]);
+
+  // lokale Dateien geändert -> neu vorbereiten
+  useEffect(() => {
+    if (nextSongId && room && room.status !== 'playing') prepare(nextSongId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localFiles]);
+
+  // ---------- Aktionen ----------
+  async function createGame() {
+    setBusy(true);
+    setError('');
+    try {
+      const data = await rpc('create_room', { p_total_rounds: rounds, p_duration: duration });
+      const row = Array.isArray(data) ? data[0] : data;
+      const s = {
+        roomId: row.room_id,
+        code: row.code,
+        secret: row.host_secret,
+        deck: shuffle(songs.map((x) => x.id)),
+        pos: 0,
+      };
+      saveSession(s);
+      setSession(s);
+      setRoom(null);
+      setPlayers([]);
+      setCurrentSongId(null);
+      setRoundStart(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function playAudio() {
+    const a = audioRef.current;
+    if (!a || !a.src) return;
+    try {
+      await a.play();
+      setNeedsTap(false);
+    } catch {
+      setNeedsTap(true);
+    }
+  }
+
+  async function startRound() {
+    if (!session || !nextSongId) return;
+    setBusy(true);
+    setError('');
+    revealingRef.current = false;
+    const songId = nextSongId;
+    let info = prepared?.songId === songId && prepared.status !== 'loading' ? prepared : null;
+
+    const a = audioRef.current;
+    if (info?.status === 'ready') {
+      if (a.src !== info.src) a.src = info.src;
+      a.currentTime = 0;
+      playAudio(); // direkt im Klick starten (Autoplay-Regeln)
+    } else {
+      a.pause();
+    }
+
+    try {
+      await rpc('start_round', { p_room: session.roomId, p_secret: session.secret, p_song: songId });
+      setCurrentSongId(songId);
+      setRoundStart(Date.now());
+      update({ pos: (session.pos ?? 0) + 1, current: songId });
+      if (!info) {
+        info = await resolveAudio(songId);
+        setPrepared(info);
+        if (info.status === 'ready') {
+          a.src = info.src;
+          a.currentTime = 0;
+          playAudio();
+        }
+      }
+    } catch (e) {
+      a.pause();
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const reveal = useCallback(async () => {
+    if (!session || revealingRef.current) return;
+    revealingRef.current = true;
+    try {
+      await rpc('reveal_round', { p_room: session.roomId, p_secret: session.secret });
+    } catch (e) {
+      revealingRef.current = false;
+      setError(e.message);
+    }
+  }, [session]);
+
+  async function finish() {
+    try {
+      audioRef.current?.pause();
+      await rpc('finish_game', { p_room: session.roomId, p_secret: session.secret });
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  function skipNext() {
+    update({ pos: (session.pos ?? 0) + 1 });
+  }
+
+  function newGame() {
+    audioRef.current?.pause();
+    saveSession(null);
+    setSession(null);
+    setRoom(null);
+    setPlayers([]);
+    setPrepared(null);
+    setCurrentSongId(null);
+    setRoundStart(null);
+    setError('');
+  }
+
+  function onFiles(e) {
+    const files = e.target.files;
+    if (!files?.length) return;
+    setLocalFiles(matchLocalFiles(files));
+  }
+
+  // ---------- Runde: Timer & Auto-Auflösung ----------
+  const duration_ = room?.round_duration ?? duration;
+  const left = useCountdown(room?.status === 'playing' ? roundStart : null, duration_);
+  const answered = room ? players.filter((p) => p.last_answered_round === room.round).length : 0;
+
+  useEffect(() => {
+    if (room?.status !== 'playing' || !roundStart) return;
+    const everyone = players.length > 0 && answered >= players.length;
+    if (left === 0 || everyone) reveal();
+  }, [left, answered, players.length, room?.status, roundStart, reveal]);
+
+  // ---------- Render ----------
+  const audio = (
+    <audio
+      ref={audioRef}
+      preload="auto"
+      onPlay={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+      onEnded={() => setPlaying(false)}
+    />
+  );
+
+  if (!session) {
+    return (
+      <div className="page host">
+        {audio}
+        <Logo />
+        <div className="card">
+          <h2>Neues Spiel</h2>
+          <p className="muted">
+            Dieses Gerät ist der Admin: Es spielt die Walk-on-Songs ab. Alle anderen raten am eigenen Handy.
+          </p>
+          <label className="field">
+            Runden
+            <div className="chips">
+              {[5, 10, 15, 20, 30].map((n) => (
+                <button key={n} className={rounds === n ? 'chip on' : 'chip'} onClick={() => setRounds(n)}>
+                  {n}
+                </button>
+              ))}
+            </div>
+          </label>
+          <label className="field">
+            Zeit pro Song
+            <div className="chips">
+              {[20, 30, 45, 60].map((n) => (
+                <button key={n} className={duration === n ? 'chip on' : 'chip'} onClick={() => setDuration(n)}>
+                  {n} s
+                </button>
+              ))}
+            </div>
+          </label>
+          <button className="btn primary big" disabled={busy} onClick={createGame}>
+            Raum erstellen
+          </button>
+          {error && <p className="error">{error}</p>}
+        </div>
+        <p className="muted center small">{songs.length} Walk-on-Songs der Darts-WM 2026/27</p>
+      </div>
+    );
+  }
+
+  if (!room) {
+    return (
+      <div className="page host">
+        {audio}
+        <Logo />
+        <div className="card center">
+          <p>{error || 'Lade Raum …'}</p>
+          {error && (
+            <button className="btn" onClick={newGame}>
+              Neues Spiel
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const song = currentSongId ? songById.get(currentSongId) : null;
+  const joinUrl = `${window.location.origin}/?code=${room.code}`;
+  const isLast = room.round >= room.total_rounds;
+
+  return (
+    <div className="page host wide">
+      {audio}
+      <header className="topbar">
+        <Logo small />
+        <div className="roomcode">
+          Code <strong>{room.code}</strong>
+        </div>
+        <div className="muted">
+          Runde {room.round}/{room.total_rounds}
+        </div>
+      </header>
+
+      {error && <p className="error">{error}</p>}
+
+      {room.status === 'lobby' && (
+        <div className="grid2">
+          <div className="card center">
+            <h2>Beitreten</h2>
+            <JoinQR url={joinUrl} />
+            <p className="muted small">
+              {window.location.host} · Code <strong>{room.code}</strong>
+            </p>
+          </div>
+          <div className="card">
+            <h2>Mitspieler ({players.length})</h2>
+            {players.length === 0 ? (
+              <p className="muted">Noch niemand da …</p>
+            ) : (
+              <ul className="names">
+                {players.map((p) => (
+                  <li key={p.id}>{p.name}</li>
+                ))}
+              </ul>
+            )}
+            <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} />
+            <button className="btn primary big" disabled={busy || players.length === 0} onClick={startRound}>
+              Spiel starten
+            </button>
+          </div>
+        </div>
+      )}
+
+      {room.status === 'playing' && (
+        <div className="card center stage">
+          <TimerRing left={left} total={duration_} size={170} />
+          <p className="answered">
+            {answered} / {players.length} haben geantwortet
+          </p>
+          <Equalizer on={playing} />
+          {prepared?.songId === currentSongId && prepared?.status === 'none' && !localFiles.get(currentSongId) && (
+            <div className="notice">
+              Keine Vorschau gefunden. Spiel den Song über Spotify ab:
+              {song && (
+                <a className="btn spotify" href={song.spotify_url} target="_blank" rel="noreferrer">
+                  In Spotify öffnen
+                </a>
+              )}
+            </div>
+          )}
+          {needsTap && (
+            <button className="btn primary" onClick={playAudio}>
+              ▶ Abspielen
+            </button>
+          )}
+          <div className="row">
+            <button className="btn" onClick={() => (playing ? audioRef.current.pause() : playAudio())}>
+              {playing ? '⏸ Pause' : '▶ Weiter'}
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                audioRef.current.currentTime = 0;
+                playAudio();
+              }}
+            >
+              ⟲ Von vorn
+            </button>
+            {song && (
+              <a className="btn ghost" href={song.spotify_url} target="_blank" rel="noreferrer" title="Zeigt den Titel an!">
+                Spotify ↗
+              </a>
+            )}
+            <button className="btn" onClick={reveal}>
+              Auflösen
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(room.status === 'reveal' || room.status === 'finished') && song && room.status !== 'finished' && (
+        <div className="grid2">
+          <div className="card center">
+            <SongReveal song={song} artwork={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} />
+            <div className="row">
+              <a className="btn spotify" href={song.spotify_url} target="_blank" rel="noreferrer">
+                Ganzen Song in Spotify
+              </a>
+              <button className="btn" onClick={() => (playing ? audioRef.current.pause() : playAudio())}>
+                {playing ? '⏸' : '▶'}
+              </button>
+            </div>
+          </div>
+          <div className="card">
+            <h2>Punktestand</h2>
+            <Leaderboard players={players} showRound />
+            {!isLast && <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} compact />}
+            {isLast ? (
+              <button className="btn primary big" onClick={finish}>
+                Endergebnis zeigen
+              </button>
+            ) : (
+              <button className="btn primary big" disabled={busy} onClick={startRound}>
+                Nächster Song ▶
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {room.status === 'finished' && (
+        <div className="card center">
+          <h2>Endergebnis</h2>
+          <Podium players={players} />
+          <Leaderboard players={players} />
+          <button className="btn primary big" onClick={newGame}>
+            Neues Spiel
+          </button>
+        </div>
+      )}
+
+      {room.status !== 'finished' && (
+        <p className="center small">
+          <button className="linkbtn" onClick={() => confirm('Spiel wirklich beenden?') && finish()}>
+            Spiel beenden
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function JoinQR({ url }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: '#0b0f0c', light: '#f3ead3' } }).then(setSrc);
+  }, [url]);
+  return src ? <img className="qr" src={src} alt="QR-Code zum Beitreten" /> : <div className="qr" />;
+}
+
+function AudioSetup({ prepared, localFiles, onFiles, onSkip, compact }) {
+  const status =
+    !prepared || prepared.status === 'loading'
+      ? 'Nächster Song wird geladen …'
+      : prepared.status === 'ready'
+        ? prepared.source === 'local'
+          ? 'Nächster Song bereit (lokale Datei) ✓'
+          : 'Nächster Song bereit (Vorschau) ✓'
+        : 'Keine Vorschau für den nächsten Song – läuft dann über Spotify';
+  return (
+    <div className="audiosetup">
+      <p className={`small ${prepared?.status === 'none' ? 'warn' : 'muted'}`}>{status}</p>
+      <div className="row">
+        <button className="btn small" onClick={onSkip}>
+          Anderen Song nehmen
+        </button>
+        {!compact && (
+          <label className="btn small">
+            Lokale Musik laden
+            <input type="file" accept="audio/*" multiple hidden onChange={onFiles} />
+          </label>
+        )}
+      </div>
+      {!compact && localFiles.size > 0 && (
+        <p className="small muted">
+          {localFiles.size} von {songs.length} Songs lokal gefunden – die werden statt der Vorschau gespielt.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SongReveal({ song, artwork }) {
+  return (
+    <div className="reveal">
+      {artwork ? <img className="cover" src={artwork} alt="" /> : <div className="cover placeholder">♪</div>}
+      <h1>{song.title}</h1>
+      <p className="artist">{song.artist}</p>
+      <p className="walkers">
+        🎯 Walk-on von <strong>{song.players.join(', ')}</strong>
+      </p>
+    </div>
+  );
+}
+
+function Equalizer({ on }) {
+  return (
+    <div className={`eq ${on ? 'on' : ''}`} aria-hidden="true">
+      {Array.from({ length: 9 }).map((_, i) => (
+        <span key={i} style={{ animationDelay: `${i * 0.11}s` }} />
+      ))}
+    </div>
+  );
+}
