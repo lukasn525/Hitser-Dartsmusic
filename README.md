@@ -2,7 +2,7 @@
 
 Ein Partyspiel im Hitster-Stil: Ein Admin-Gerät (Laptop, TV oder Handy) spielt die Walk-on-Songs der Darts-WM 2026/27, alle anderen raten am eigenen Handy per Suche, welcher Song läuft.
 
-**Punkte pro Runde:** Song richtig = 5 / 4 / 3 Punkte (erstes / zweites / letztes Drittel der Zeit). Danach hat jeder eigene 15 Sekunden für die Frage „Wer läuft dazu ein?“ mit 4 Darts-Spielern zur Auswahl – richtig = 2 Punkte. Pro Spiel hat jeder zwei 50:50-Joker, die zwei falsche Spieler streichen.
+**Punkte pro Runde:** Song richtig = 5 / 4 / 3 Punkte (erstes / zweites / letztes Drittel der Zeit). Wenn alle den Song getippt haben (oder die Zeit um ist), geht es für alle gemeinsam zur Frage „Wer läuft dazu ein?“: 15 Sekunden, der Song läuft dabei nochmal von vorn, 4 Darts-Spieler zur Auswahl – richtig = 2 Punkte. Pro Spiel hat jeder zwei 50:50-Joker, die zwei falsche Spieler streichen.
 
 ## So wird gespielt
 

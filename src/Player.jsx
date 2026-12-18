@@ -284,9 +284,20 @@ function Guess({ room, me, self }) {
   const finishSong = useCallback(() => setLocalSongDone(true), []);
   const finishPlayer = useCallback(() => setLocalPlayerDone(true), []);
 
-  if (playerDone || localPlayerDone) return <Waiting room={room} />;
-  if (songDone || localSongDone || songLeft === 0) {
+  // Phase 2: alle gemeinsam bei der Spieler-Frage
+  if (room.phase === 'player') {
+    if (playerDone || localPlayerDone) return <Waiting room={room} text="Warte auf die Auflösung …" />;
     return <PlayerQuestion room={room} me={me} jokersLeft={self?.jokers_left ?? 0} onDone={finishPlayer} />;
+  }
+  // Phase 1: Song raten, danach auf die anderen warten
+  if (songDone || localSongDone || songLeft === 0) {
+    return (
+      <Waiting
+        room={room}
+        title={songLeft === 0 && !songDone && !localSongDone ? 'Zeit ist um' : 'Antwort abgegeben'}
+        text="Gleich geht's für alle mit der Spieler-Frage weiter …"
+      />
+    );
   }
   return <SongQuestion room={room} me={me} left={songLeft} onDone={finishSong} />;
 }
@@ -363,7 +374,7 @@ function SongQuestion({ room, me, left, onDone }) {
           {picked ? `„${picked.title}“ abschicken` : 'Song auswählen'}
         </button>
         <button className="linkbtn center-self" disabled={busy} onClick={() => send(null)}>
-          Weiß ich nicht – weiter zur Spieler-Frage
+          Weiß ich nicht
         </button>
       </div>
       {error && <p className="error">{error}</p>}
@@ -381,19 +392,19 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
   const [startedAt, setStartedAt] = useState(null);
   const left = useCountdown(startedAt, PLAYER_SECONDS);
 
-  // Optionen holen – kurz nach Ablauf der Song-Zeit evtl. ein paar Versuche nötig (Uhren-Versatz)
+  // Optionen holen; Timer läuft ab Start der gemeinsamen Spieler-Phase
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      for (let i = 0; i < 8 && !cancelled; i++) {
+      for (let i = 0; i < 6 && !cancelled; i++) {
         try {
           const data = await rpc('get_player_options', { p_player: me.playerId });
           const row = Array.isArray(data) ? data[0] : data;
           if (cancelled) return;
-          const remaining = Math.ceil((new Date(row.deadline).getTime() - Date.now()) / 1000);
-          // lokale Uhr kann abweichen: Restzeit auf 1–15 s begrenzen
-          const secs = Math.max(1, Math.min(PLAYER_SECONDS, remaining));
-          setStartedAt(Date.now() - (PLAYER_SECONDS - secs) * 1000);
+          const now = Date.now();
+          const s = Date.parse(room.player_phase_started_at);
+          // Serverzeit nutzen, bei unplausibler Handy-Uhr ab jetzt zählen
+          setStartedAt(s && s <= now + 3000 && now - s < (PLAYER_SECONDS + 5) * 1000 ? Math.min(s, now) : now);
           setJokers(row.jokers_left);
           setJokerUsed(row.joker_used);
           const saved = loadGuess(room).jokerOptions;
@@ -404,7 +415,7 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
             setError(e.message);
             return;
           }
-          await new Promise((r) => setTimeout(r, 700));
+          await new Promise((r) => setTimeout(r, 600));
         }
       }
     })();
@@ -487,18 +498,18 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
   );
 }
 
-function Waiting({ room }) {
+function Waiting({ room, title = 'Antworten abgegeben', text }) {
   const g = loadGuess(room);
   return (
     <div className="card center">
-      <h2>Antworten abgegeben</h2>
+      <h2>{title}</h2>
       {g.song && (
         <p className="guess">
           🎵 „{g.song.title}“ <span className="muted">– {g.song.artist}</span>
         </p>
       )}
       {g.player && <p className="guess">🎯 {g.player}</p>}
-      <p className="muted">Warte auf die Auflösung …</p>
+      <p className="muted">{text}</p>
     </div>
   );
 }

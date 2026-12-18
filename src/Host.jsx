@@ -42,6 +42,8 @@ export default function Host() {
   const cacheRef = useRef(new Map()); // songId -> preview-Info
   const objectUrls = useRef(new Map());
   const revealingRef = useRef(false);
+  const phaseRef = useRef(false);
+  const [playerPhaseStart, setPlayerPhaseStart] = useState(null);
 
   const update = useCallback((patch) => {
     setSession((s) => {
@@ -73,10 +75,14 @@ export default function Host() {
       setRoundStart(new Date(room.round_started_at).getTime());
       if (session?.current) setCurrentSongId(session.current);
     }
+    if (room.status === 'playing' && room.phase === 'player' && !playerPhaseStart && room.player_phase_started_at) {
+      phaseRef.current = true;
+      setPlayerPhaseStart(Math.min(Date.now(), new Date(room.player_phase_started_at).getTime()));
+    }
     if ((room.status === 'reveal' || room.status === 'finished') && !currentSongId && room.revealed_song_id) {
       setCurrentSongId(room.revealed_song_id);
     }
-  }, [room, roundStart, currentSongId, session?.current]);
+  }, [room, roundStart, playerPhaseStart, currentSongId, session?.current]);
 
   // ---------- Audio vorbereiten ----------
   const resolveAudio = useCallback(
@@ -185,6 +191,8 @@ export default function Host() {
     setBusy(true);
     setError('');
     revealingRef.current = false;
+    phaseRef.current = false;
+    setPlayerPhaseStart(null);
     const songId = nextSongId;
     let info = prepared?.songId === songId && prepared.status !== 'loading' ? prepared : null;
 
@@ -200,7 +208,9 @@ export default function Host() {
     try {
       await rpc('start_round', { p_room: session.roomId, p_secret: session.secret, p_song: songId });
       // sofort lokal auf "läuft" schalten, damit nicht schon der nächste Song vorbereitet wird
-      setRoom((r) => (r ? { ...r, status: 'playing', round: r.round + 1, revealed_song_id: null } : r));
+      setRoom((r) =>
+        r ? { ...r, status: 'playing', phase: 'song', player_phase_started_at: null, round: r.round + 1, revealed_song_id: null } : r
+      );
       setCurrentSongId(songId);
       setRoundStart(Date.now());
       update({ pos: (session.pos ?? 0) + 1, current: songId });
@@ -264,19 +274,47 @@ export default function Host() {
   }
 
   // ---------- Runde: Timer & Auto-Auflösung ----------
-  // Ablauf: Song-Zeit, danach noch 15 s für die Spieler-Frage
+  // Ablauf: Phase 1 Song raten (alle), Phase 2 gemeinsam Spieler-Frage (15 s, Song läuft nochmal)
   const duration_ = room?.round_duration ?? duration;
-  const totalLeft = useCountdown(room?.status === 'playing' ? roundStart : null, duration_ + PLAYER_SECONDS);
-  const inPlayerPhase = totalLeft <= PLAYER_SECONDS;
-  const phaseLeft = inPlayerPhase ? totalLeft : totalLeft - PLAYER_SECONDS;
+  const inPlayerPhase = room?.status === 'playing' && room?.phase === 'player';
+  const songLeft = useCountdown(room?.status === 'playing' && !inPlayerPhase ? roundStart : null, duration_);
+  const playerLeft = useCountdown(inPlayerPhase ? playerPhaseStart : null, PLAYER_SECONDS);
+  const phaseLeft = inPlayerPhase ? playerLeft : songLeft;
   const answered = room ? players.filter((p) => p.last_answered_round === room.round).length : 0;
   const finished = room ? players.filter((p) => p.last_player_round === room.round).length : 0;
 
+  const startPlayerPhase = useCallback(async () => {
+    if (!session || phaseRef.current) return;
+    phaseRef.current = true;
+    try {
+      await rpc('start_player_phase', { p_room: session.roomId, p_secret: session.secret });
+      setRoom((r) => (r ? { ...r, phase: 'player', player_phase_started_at: new Date().toISOString() } : r));
+      setPlayerPhaseStart(Date.now());
+      // Song für die Spieler-Frage nochmal von vorn
+      const a = audioRef.current;
+      if (a?.src) {
+        a.currentTime = 0;
+        a.play().catch(() => setNeedsTap(true));
+      }
+    } catch (e) {
+      phaseRef.current = false;
+      setError(e.message);
+    }
+  }, [session]);
+
+  // Phase 1 endet, wenn alle den Song beantwortet haben oder die Zeit um ist
   useEffect(() => {
-    if (room?.status !== 'playing' || !roundStart) return;
+    if (room?.status !== 'playing' || room?.phase !== 'song' || !roundStart) return;
+    const everyone = players.length > 0 && answered >= players.length;
+    if (songLeft === 0 || everyone) startPlayerPhase();
+  }, [songLeft, answered, players.length, room?.status, room?.phase, roundStart, startPlayerPhase]);
+
+  // Phase 2 endet, wenn alle den Spieler getippt haben oder die 15 s um sind
+  useEffect(() => {
+    if (!inPlayerPhase || !playerPhaseStart) return;
     const everyone = players.length > 0 && finished >= players.length;
-    if (totalLeft === 0 || everyone) reveal();
-  }, [totalLeft, finished, players.length, room?.status, roundStart, reveal]);
+    if (playerLeft === 0 || everyone) reveal();
+  }, [inPlayerPhase, playerPhaseStart, playerLeft, finished, players.length, reveal]);
 
   // ---------- Render ----------
   const audio = (
@@ -398,7 +436,9 @@ export default function Host() {
           <p className="phase">{inPlayerPhase ? 'Wer läuft dazu ein?' : 'Welcher Song läuft?'}</p>
           <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} />
           <p className="answered">
-            Song: {answered} / {players.length} · Spieler: {finished} / {players.length}
+            {inPlayerPhase
+              ? `${finished} / ${players.length} haben den Spieler getippt`
+              : `${answered} / ${players.length} haben den Song getippt`}
           </p>
           <Equalizer on={playing} />
           {prepared?.songId === currentSongId && prepared?.status === 'none' && !localFiles.get(currentSongId) && (
@@ -434,9 +474,15 @@ export default function Host() {
                 Spotify ↗
               </a>
             )}
-            <button className="btn" onClick={reveal}>
-              Auflösen
-            </button>
+            {inPlayerPhase ? (
+              <button className="btn" onClick={reveal}>
+                Auflösen
+              </button>
+            ) : (
+              <button className="btn" onClick={startPlayerPhase}>
+                Weiter zur Spieler-Frage
+              </button>
+            )}
           </div>
         </div>
       )}
