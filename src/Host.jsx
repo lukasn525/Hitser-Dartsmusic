@@ -336,7 +336,6 @@ export default function Host() {
     <UpdateBanner show={outdated} />
     <audio
       ref={audioRef}
-      loop={room?.status === 'playing'}
       preload="auto"
       onPlay={() => setPlaying(true)}
       onPause={() => setPlaying(false)}

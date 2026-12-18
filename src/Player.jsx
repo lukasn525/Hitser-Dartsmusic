@@ -233,7 +233,7 @@ function Join({ initialCode, onJoined }) {
       <Logo />
       <form className="card" onSubmit={join}>
         <h2>Mitspielen</h2>
-        <p className="muted">Erkenne die Walk-on-Songs der Darts-Profis: bis zu 5 Punkte für den Song (je schneller, desto mehr), 2 für den richtigen Spieler.</p>
+        <p className="muted">Erkenne die Walk-on-Songs der Darts-Profis. Punkte = Sekunden, die beim richtigen Tipp noch übrig sind – erst für den Song, dann für den Darts-Spieler.</p>
         <label className="field">
           Raum-Code
           <input
@@ -377,7 +377,7 @@ function SongQuestion({ room, me, left, onDone }) {
         <TimerRing left={left} total={room.round_duration} size={72} />
         <div>
           <h2>Welcher Song läuft?</h2>
-          <p className="muted small">Titel oder Interpret eintippen</p>
+          <p className="muted small">Richtig = so viele Punkte wie Sekunden übrig</p>
         </div>
       </div>
       <input
@@ -511,7 +511,7 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
         <TimerRing left={startedAt ? left : PLAYER_SECONDS} total={PLAYER_SECONDS} size={72} />
         <div>
           <h2>Wer läuft dazu ein?</h2>
-          <p className="muted small">Richtiger Darts-Spieler: +2 Punkte</p>
+          <p className="muted small">Richtig = so viele Punkte wie Sekunden übrig</p>
         </div>
       </div>
       {!options ? (
