@@ -308,13 +308,33 @@ function Guess({ room, me, self }) {
     if (playerDone || localPlayerDone) return <Waiting room={room} text="Warte auf die Auflösung …" />;
     return <PlayerQuestion room={room} me={me} jokersLeft={self?.jokers_left ?? 0} onDone={finishPlayer} />;
   }
+  // Zwischenschritt: Song ist aufgelöst, gleich kommt die Spieler-Frage
+  if (room.phase === 'song_reveal') {
+    const song = room.revealed_song_id ? songById.get(room.revealed_song_id) : null;
+    const ok = self?.last_round_correct;
+    return (
+      <div className="card center">
+        <div className={`verdict ${ok ? 'ok' : 'no'}`}>
+          {ok ? `Richtig! +${self.last_round_points}` : ok === false ? 'Leider falsch' : 'Keine Antwort'}
+        </div>
+        {song && (
+          <div className="reveal small">
+            <p className="muted">Der Song war</p>
+            <h1>{song.title}</h1>
+            <p className="artist">{song.artist}</p>
+          </div>
+        )}
+        <p className="muted">Gleich kommt die Frage: Wer läuft dazu ein?</p>
+      </div>
+    );
+  }
   // Phase 1: Song raten, danach auf die anderen warten
   if (songDone || localSongDone || songLeft === 0) {
     return (
       <Waiting
         room={room}
         title={songLeft === 0 && !songDone && !localSongDone ? 'Zeit ist um' : 'Antwort abgegeben'}
-        text="Gleich startet der Admin die Spieler-Frage …"
+        text="Gleich löst der Admin den Song auf …"
       />
     );
   }

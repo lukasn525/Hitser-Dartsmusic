@@ -278,7 +278,9 @@ export default function Host() {
   // Ablauf: Phase 1 Song raten (alle), Phase 2 gemeinsam Spieler-Frage (15 s, Song läuft nochmal)
   const duration_ = room?.round_duration ?? duration;
   const inPlayerPhase = room?.status === 'playing' && room?.phase === 'player';
-  const songLeft = useCountdown(room?.status === 'playing' && !inPlayerPhase ? roundStart : null, duration_);
+  const inSongPhase = room?.status === 'playing' && room?.phase === 'song';
+  const inSongReveal = room?.status === 'playing' && room?.phase === 'song_reveal';
+  const songLeft = useCountdown(inSongPhase ? roundStart : null, duration_);
   const playerLeft = useCountdown(inPlayerPhase ? playerPhaseStart : null, PLAYER_SECONDS);
   const phaseLeft = inPlayerPhase ? playerLeft : songLeft;
   const answered = room ? players.filter((p) => p.last_answered_round === room.round).length : 0;
@@ -304,7 +306,18 @@ export default function Host() {
   }, [session]);
 
   // Phase 1 endet NUR per Klick des Admins („Spieler-Frage starten“); bis dahin läuft der Song weiter
-  const songPhaseDone = room?.status === 'playing' && !inPlayerPhase && (songLeft === 0 || (players.length > 0 && answered >= players.length));
+  const songPhaseDone = inSongPhase && (songLeft === 0 || (players.length > 0 && answered >= players.length));
+
+  // Zwischenschritt: Song auflösen (Darts-Spieler bleibt geheim)
+  const revealSong = useCallback(async () => {
+    if (!session) return;
+    try {
+      await rpc('reveal_song', { p_room: session.roomId, p_secret: session.secret });
+      setRoom((r) => (r ? { ...r, phase: 'song_reveal', revealed_song_id: currentSongId } : r));
+    } catch (e) {
+      setError(e.message);
+    }
+  }, [session, currentSongId]);
 
   // Phase 2 endet, wenn alle den Spieler getippt haben oder die 15 s um sind
   useEffect(() => {
@@ -437,21 +450,41 @@ export default function Host() {
 
       {room.status === 'playing' && (
         <div className="card center stage">
-          <p className="phase">{inPlayerPhase ? 'Wer läuft dazu ein?' : 'Welcher Song läuft?'}</p>
-          <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} />
-          <p className="answered">
-            {inPlayerPhase
-              ? `${finished} / ${players.length} haben den Spieler getippt`
-              : songPhaseDone
-                ? songLeft === 0 && answered < players.length
-                  ? `Zeit um – ${answered} / ${players.length} haben den Song getippt`
-                  : 'Alle haben den Song getippt ✓'
-                : `${answered} / ${players.length} haben den Song getippt`}
-          </p>
-          {!inPlayerPhase && (
-            <button className={`btn big ${songPhaseDone ? 'primary' : ''}`} onClick={startPlayerPhase}>
-              Spieler-Frage starten ▶
-            </button>
+          {inSongReveal && song ? (
+            <>
+              <p className="phase">Der Song war …</p>
+              <SongReveal song={song} artwork={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} showWalkers={false} />
+              <ul className="songresults">
+                {players.map((p) => (
+                  <li key={p.id} className={p.last_round_correct ? 'ok' : 'no'}>
+                    {p.last_round_correct ? '✓' : '✗'} {p.name}
+                    {p.last_round_correct ? <strong> +{p.last_round_points}</strong> : null}
+                  </li>
+                ))}
+              </ul>
+              <button className="btn big primary" onClick={startPlayerPhase}>
+                Spieler-Frage starten ▶
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="phase">{inPlayerPhase ? 'Wer läuft dazu ein?' : 'Welcher Song läuft?'}</p>
+              <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} />
+              <p className="answered">
+                {inPlayerPhase
+                  ? `${finished} / ${players.length} haben den Spieler getippt`
+                  : songPhaseDone
+                    ? songLeft === 0 && answered < players.length
+                      ? `Zeit um – ${answered} / ${players.length} haben den Song getippt`
+                      : 'Alle haben den Song getippt ✓'
+                    : `${answered} / ${players.length} haben den Song getippt`}
+              </p>
+              {inSongPhase && (
+                <button className={`btn big ${songPhaseDone ? 'primary' : ''}`} onClick={revealSong}>
+                  Song auflösen ▶
+                </button>
+              )}
+            </>
           )}
           <Equalizer on={playing} />
           {prepared?.songId === currentSongId && prepared?.status === 'none' && !localFiles.get(currentSongId) && (
@@ -588,15 +621,17 @@ function AudioSetup({ prepared, localFiles, onFiles, onSkip, compact }) {
   );
 }
 
-function SongReveal({ song, artwork }) {
+function SongReveal({ song, artwork, showWalkers = true }) {
   return (
     <div className="reveal">
       {artwork ? <img className="cover" src={artwork} alt="" /> : <div className="cover placeholder">♪</div>}
       <h1>{song.title}</h1>
       <p className="artist">{song.artist}</p>
-      <p className="walkers">
-        🎯 Walk-on von <strong>{song.players.join(', ')}</strong>
-      </p>
+      {showWalkers && (
+        <p className="walkers">
+          🎯 Walk-on von <strong>{song.players.join(', ')}</strong>
+        </p>
+      )}
     </div>
   );
 }
