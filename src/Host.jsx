@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { fetchPlayers, rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles } from './songs.js';
-import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+import { LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
@@ -530,33 +530,42 @@ export default function Host() {
         </div>
       )}
 
-      {(room.status === 'reveal' || room.status === 'finished') && song && room.status !== 'finished' && (
-        <div className="grid2">
-          <div className="card center">
-            <SongReveal song={song} artwork={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} />
+      {room.status === 'reveal' && song && (
+        <div className="card">
+          <div className="songline">
+            {(prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork) ? (
+              <img className="thumb" src={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} alt="" />
+            ) : (
+              <div className="thumb placeholder">♪</div>
+            )}
+            <div className="songline-text">
+              <strong>{song.title}</strong>
+              <span className="muted"> – {song.artist}</span>
+              <div className="walkers">🎯 Walk-on von <strong>{song.players.join(', ')}</strong></div>
+            </div>
             <div className="row">
-              <a className="btn spotify" href={song.spotify_url} target="_blank" rel="noreferrer">
-                Ganzen Song in Spotify
+              <a className="btn spotify small" href={song.spotify_url} target="_blank" rel="noreferrer">
+                Spotify
               </a>
-              <button className="btn" onClick={() => (playing ? audioRef.current.pause() : playAudio())}>
+              <button className="btn small" onClick={() => (playing ? audioRef.current.pause() : playAudio())}>
                 {playing ? '⏸' : '▶'}
               </button>
             </div>
           </div>
-          <div className="card">
-            <h2>Punktestand</h2>
-            <Leaderboard players={players} showRound />
-            {!isLast && <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} compact />}
-            {isLast ? (
-              <button className="btn primary big" onClick={finish}>
-                Endergebnis zeigen
-              </button>
-            ) : (
-              <button className="btn primary big" disabled={busy} onClick={startRound}>
-                Nächster Song ▶
-              </button>
-            )}
-          </div>
+          <h2 className="table-title">
+            Tabelle nach Runde {room.round} von {room.total_rounds}
+          </h2>
+          <LiveTable players={players} />
+          {!isLast && <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} compact />}
+          {isLast ? (
+            <button className="btn primary big" onClick={finish}>
+              Endergebnis zeigen
+            </button>
+          ) : (
+            <button className="btn primary big" disabled={busy} onClick={startRound}>
+              Nächster Song ▶
+            </button>
+          )}
         </div>
       )}
 
@@ -564,7 +573,7 @@ export default function Host() {
         <div className="card center">
           <h2>Endergebnis</h2>
           <Podium players={players} />
-          <Leaderboard players={players} />
+          <LiveTable players={players} showRound={false} />
           <button className="btn primary big" onClick={newGame}>
             Neues Spiel
           </button>

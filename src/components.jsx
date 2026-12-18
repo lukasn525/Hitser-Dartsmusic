@@ -54,6 +54,60 @@ export function Leaderboard({ players, highlightId, showRound = false, limit }) 
   );
 }
 
+// Live-Tabelle zwischen den Runden: Platz (mit Bewegung), Song/Spieler-Treffer, Rundenpunkte, Gesamt, Joker
+export function LiveTable({ players, highlightId, showRound = true, limit }) {
+  const rankOf = (list, key) => {
+    const sorted = [...list].sort((a, b) => key(b) - key(a));
+    const map = new Map();
+    sorted.forEach((p, i) => {
+      const prev = sorted[i - 1];
+      map.set(p.id, prev && key(prev) === key(p) ? map.get(prev.id) : i + 1);
+    });
+    return map;
+  };
+  const now = rankOf(players, (p) => p.score);
+  const before = rankOf(players, (p) => p.score - (showRound ? p.last_round_points || 0 : 0));
+  const rows = [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const list = limit ? rows.slice(0, limit) : rows;
+  const mark = (v) => (v === true ? <span className="ok">✓</span> : v === false ? <span className="no">✗</span> : <span className="no">–</span>);
+  return (
+    <table className="livetable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th className="l">Name</th>
+          {showRound && <th title="Song">🎵</th>}
+          {showRound && <th title="Darts-Spieler">🎯</th>}
+          {showRound && <th>Runde</th>}
+          <th>Gesamt</th>
+          <th title="Joker übrig">🃏</th>
+        </tr>
+      </thead>
+      <tbody>
+        {list.map((p) => {
+          const r = now.get(p.id);
+          const diff = before.get(p.id) - r;
+          return (
+            <tr key={p.id} className={p.id === highlightId ? 'me' : ''}>
+              <td className="rank">
+                {r}
+                {showRound && diff > 0 && <span className="up">▲{diff}</span>}
+                {showRound && diff < 0 && <span className="down">▼{-diff}</span>}
+              </td>
+              <td className="l pname">{p.name}</td>
+              {showRound && <td>{mark(p.last_round_correct)}</td>}
+              {showRound && <td>{mark(p.last_round_player_correct)}</td>}
+              {showRound && <td className={p.last_round_points > 0 ? 'plus' : 'zero'}>{p.last_round_points > 0 ? `+${p.last_round_points}` : '0'}</td>}
+              <td className="total">{p.score}</td>
+              <td className="jok">{p.jokers_left ?? 2}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 export function Podium({ players }) {
   const top = players.slice(0, 3);
   const order = [top[1], top[0], top[2]];

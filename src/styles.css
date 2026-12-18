@@ -686,3 +686,122 @@ p {
 .songresults li.no {
   color: var(--muted);
 }
+
+/* Live-Tabelle */
+.livetable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.livetable th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 8px;
+  text-align: center;
+}
+.livetable td {
+  background: var(--panel-2);
+  padding: 10px 8px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.livetable td:first-child {
+  border-left: 1px solid var(--line);
+  border-radius: 10px 0 0 10px;
+}
+.livetable td:last-child {
+  border-right: 1px solid var(--line);
+  border-radius: 0 10px 10px 0;
+}
+.livetable .l {
+  text-align: left;
+}
+.livetable tr.me td {
+  border-color: var(--gold);
+}
+.livetable .rank {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.livetable .up,
+.livetable .down {
+  font-size: 0.7rem;
+  margin-left: 4px;
+}
+.livetable .up {
+  color: #4ade80;
+}
+.livetable .down {
+  color: #ff6b7d;
+}
+.livetable .pname {
+  font-weight: 700;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.livetable .ok {
+  color: #4ade80;
+  font-weight: 800;
+}
+.livetable .no {
+  color: var(--muted);
+}
+.livetable .plus {
+  color: #4ade80;
+  font-weight: 700;
+}
+.livetable .zero {
+  color: var(--muted);
+}
+.livetable .total {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.livetable .jok {
+  color: var(--gold);
+}
+.page.host .livetable td {
+  padding: 14px 10px;
+  font-size: 1.15rem;
+}
+.page.host .livetable .total {
+  font-size: 1.4rem;
+}
+.table-title {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  text-align: center;
+}
+.songline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.songline-text {
+  flex: 1;
+  min-width: 200px;
+}
+.songline-text strong {
+  font-size: 1.2rem;
+}
+.thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.thumb.placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 1.8rem;
+}

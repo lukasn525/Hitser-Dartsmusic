@@ -79,7 +79,7 @@ function useMixedSearch(query) {
 
   return state;
 }
-import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+import { LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-player';
@@ -187,7 +187,7 @@ export default function Player() {
           <p className="big-rank">
             Du bist <strong>Platz {rank}</strong> mit {self?.score ?? 0} Punkten
           </p>
-          <Leaderboard players={players} highlightId={me.playerId} />
+          <LiveTable players={players} highlightId={me.playerId} showRound={false} />
           <button className="btn" onClick={leave}>
             Neues Spiel beitreten
           </button>
@@ -581,7 +581,8 @@ function RoundResult({ room, self, rank, players, me }) {
       <p className="big-rank">
         Platz <strong>{rank}</strong> von {players.length}
       </p>
-      <Leaderboard players={players} highlightId={me.playerId} showRound limit={10} />
+      <h2 className="table-title">Tabelle nach Runde {room.round}</h2>
+      <LiveTable players={players} highlightId={me.playerId} />
     </div>
   );
 }
