@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, watchRoom } from './supabase.js';
-import { findWalkon, norm, searchSongs, songById } from './songs.js';
+import { findWalkon, norm, scoreText, scoreWalkons, songById } from './songs.js';
 
 const searchCache = new Map();
 
@@ -17,26 +17,40 @@ function useMixedSearch(query) {
     }
     let cancelled = false;
     const build = (external) => {
-      const map = new Map();
-      const add = (title, artist, song) => {
-        const key = song ? `w${song.id}` : `x${norm(title)}|${norm(artist)}`;
-        if (!map.has(key)) map.set(key, { key, title: song ? song.title : title, artist: song ? song.artist : artist, songId: song?.id ?? null });
+      const MAX = 8;
+      const items = new Map();
+      const add = (key, item) => {
+        const prev = items.get(key);
+        if (!prev || item.rank > prev.rank) items.set(key, { ...prev, ...item, key });
       };
-      for (const s of searchSongs(q, 10)) add(s.title, s.artist, s);
-      for (const r of external) add(r.title, r.artist, findWalkon(r.title, r.artist));
-      const nq = norm(q);
-      const rank = (it) => {
-        const t = norm(it.title);
-        if (t.startsWith(nq)) return 0;
-        if (t.includes(nq)) return 1;
-        if (norm(it.artist).includes(nq)) return 2;
-        return 3;
-      };
-      return [...map.values()]
-        .map((it, i) => ({ it, r: rank(it), i }))
-        // gleich gute Treffer alphabetisch, damit der Walk-on nicht immer oben steht
-        .sort((a, b) => a.r - b.r || a.it.title.localeCompare(b.it.title, 'de') || a.i - b.i)
-        .slice(0, 14)
+      // 1) Treffer der allgemeinen Suche (Walk-ons darin werden erkannt und zusammengeführt)
+      const ranks = external.map((r) => r.rank || 0).sort((a, b) => a - b);
+      const medianRank = ranks.length ? ranks[Math.floor(ranks.length / 2)] : 0;
+      for (const r of external) {
+        const song = findWalkon(r.title, r.artist);
+        if (song) add(`w${song.id}`, { title: song.title, artist: song.artist, songId: song.id, rank: r.rank || 0 });
+        else add(`x${norm(r.title)}|${norm(r.artist)}`, { title: r.title, artist: r.artist, songId: null, rank: r.rank || 0 });
+      }
+      // 2) passende Walk-ons sind IMMER dabei (auch bei Tippfehlern)
+      const walkons = scoreWalkons(q).slice(0, 4);
+      for (const { song } of walkons) {
+        if (!items.has(`w${song.id}`)) add(`w${song.id}`, { title: song.title, artist: song.artist, songId: song.id, rank: medianRank });
+      }
+      // 3) alle gleich behandeln: nach Passgenauigkeit, dann Bekanntheit
+      const all = [...items.values()].map((it) => ({ it, s: scoreText(q, it.title, it.artist) }));
+      let scored = all.filter((x) => x.s > 0 || x.it.songId);
+      // bei Tippfehlern passt unsere Wertung evtl. nicht – dann Deezers Treffer trotzdem zeigen,
+      // damit die Walk-ons nicht alleine dastehen
+      if (scored.filter((x) => !x.it.songId).length < 3) {
+        const extra = all.filter((x) => x.s === 0 && !x.it.songId).sort((a, b) => b.it.rank - a.it.rank).slice(0, 4);
+        scored = [...scored, ...extra];
+      }
+      scored.sort((a, b) => b.s - a.s || b.it.rank - a.it.rank);
+      // auf MAX kürzen, ohne passende Walk-ons zu verlieren
+      const keepWalkons = scored.filter((x) => x.it.songId).slice(0, 4);
+      const others = scored.filter((x) => !x.it.songId).slice(0, Math.max(0, MAX - keepWalkons.length));
+      return [...keepWalkons, ...others]
+        .sort((a, b) => b.s - a.s || b.it.rank - a.it.rank)
         .map((x) => x.it);
     };
 

@@ -11,47 +11,107 @@ export const norm = (s = '') =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-const index = songs.map((s) => ({ song: s, title: norm(s.title), artist: norm(s.artist) }));
+// ---------- tippfehler-tolerante Suche über die Walk-on-Songs ----------
+const STOP = new Set(['the', 'a', 'an', 'and', 'of', 'to', 'in', 'on', 'feat', 'vs', 'der', 'die', 'das']);
+const words = (s) => norm(s).split(' ').filter(Boolean);
 
-// Suche für die Spieler: nur Titel und Interpret, ab 2 Zeichen.
-export function searchSongs(query, limit = 8) {
-  const q = norm(query);
-  if (q.length < 2) return [];
-  const words = q.split(' ');
-  const hits = [];
-  for (const it of index) {
-    const hay = `${it.title} ${it.artist}`;
-    if (!words.every((w) => hay.includes(w))) continue;
-    let rank = 3;
-    if (it.title.startsWith(q)) rank = 0;
-    else if (it.title.includes(q)) rank = 1;
-    else if (it.artist.includes(q)) rank = 2;
-    hits.push({ rank, song: it.song });
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      rowMin = Math.min(rowMin, cur[j]);
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
   }
-  hits.sort((a, b) => a.rank - b.rank || a.song.title.localeCompare(b.song.title));
-  return hits.slice(0, limit).map((h) => h.song);
+  return prev[b.length];
 }
 
-// Prüft, ob ein Treffer der allgemeinen Suche eigentlich ein Walk-on-Song ist.
-const baseTitle = (s = '') => norm(s.replace(/\(.*?\)|\[.*?\]|-\s.*$/g, ' '));
-const artistKey = (s = '') =>
-  norm(s.replace(/&/g, ' and '))
-    .replace(/\bdr\b/g, 'doctor')
-    .replace(/\bthe\b/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-const walkonKeys = songs.map((s) => ({
+// Wie gut passt ein getipptes Wort zu einem Wort im Titel/Interpreten? (0 = gar nicht)
+function wordScore(q, w) {
+  if (w === q) return 3;
+  if (w.startsWith(q)) return q.length >= 2 ? 2.5 : 0; // Wortanfang beim Tippen
+  if (q.length >= 4 && w.includes(q)) return 1.5;
+  // Tippfehler: kurze Wörter (4) nur ganz, gleicher Anfangsbuchstabe; längere auch als Wortanfang
+  if (q.length === 4) {
+    return q[0] === w[0] && Math.abs(w.length - 4) <= 1 && lev(q, w, 1) <= 1 ? 1.8 : 0;
+  }
+  if (q.length < 5) return 0;
+  const max = q.length >= 8 ? 2 : 1;
+  if (lev(q, w, max) <= max) return 2;
+  if (w.length > q.length && lev(q, w.slice(0, q.length), max) <= max) return 1.8;
+  return 0;
+}
+
+const index = songs.map((s) => ({
   song: s,
-  title: baseTitle(s.title),
-  artist: artistKey(s.artist.split(/ feat\.| vs\.|,| & /i)[0]),
+  title: norm(s.title),
+  // zusätzlich zusammengeschrieben, damit z. B. "tnt" -> "T.N.T." oder "nrg" -> "N-R-G" passt
+  titleWords: [...words(s.title), norm(s.title).replace(/ /g, '')],
+  artistWords: words(s.artist),
 }));
+
+// Wie gut passt die Suche zu Titel + Interpret? 0 = gar nicht (jedes relevante Suchwort muss passen)
+export function scoreText(query, title, artist) {
+  const qWords = words(query);
+  const relevant = qWords.filter((w) => !STOP.has(w));
+  const need = relevant.length ? relevant : qWords;
+  if (!need.length) return 0;
+  const tWords = [...words(title), norm(title).replace(/ /g, '')];
+  const all = [...tWords, ...words(artist)];
+  let total = 0;
+  for (const q of need) {
+    let best = 0;
+    for (const w of all) best = Math.max(best, wordScore(q, w));
+    if (best === 0) return 0;
+    total += best;
+  }
+  const qn = norm(query);
+  const t = norm(title);
+  if (t.startsWith(qn)) total += 3;
+  else if (t.includes(qn)) total += 1.5;
+  return total;
+}
+
+// Walk-on-Treffer mit Score (höher = besser)
+export function scoreWalkons(query) {
+  const out = [];
+  for (const it of index) {
+    const score = scoreText(query, it.song.title, it.song.artist);
+    if (score > 0) out.push({ song: it.song, score });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+export function searchSongs(query, limit = 8) {
+  if (norm(query).length < 2) return [];
+  return scoreWalkons(query)
+    .slice(0, limit)
+    .map((h) => h.song);
+}
+
+// ---------- Ist ein Treffer der allgemeinen Suche eigentlich ein Walk-on-Song? ----------
+const baseTitle = (s = '') => norm(s.replace(/\(.*?\)|\[.*?\]|\s-\s.*$/g, ' '));
+const artistTokens = (s = '') =>
+  new Set(
+    norm(s.replace(/&/g, ' and '))
+      .replace(/\bdr\b/g, 'doctor')
+      .split(' ')
+      .filter((w) => w.length >= 2 && !STOP.has(w))
+  );
+const walkonKeys = songs.map((s) => ({ song: s, title: baseTitle(s.title), artists: artistTokens(s.artist) }));
 
 export function findWalkon(title, artist) {
   const t = baseTitle(title);
-  const a = artistKey(artist);
+  const a = artistTokens(artist);
   for (const k of walkonKeys) {
     if (k.title !== t) continue;
-    if (!k.artist || !a || a.includes(k.artist) || k.artist.includes(a)) return k.song;
+    // gleicher Titel + mindestens ein gemeinsames Interpreten-Wort (oder kein lateinischer Name)
+    if (!a.size || [...a].some((w) => k.artists.has(w))) return k.song;
   }
   return null;
 }
