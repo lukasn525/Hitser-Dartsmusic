@@ -20,7 +20,21 @@ const mainArtist = (a) => a.split(/ feat\.| vs\.|,| & /i)[0].trim();
 // Bekanntheit (Deezer-Rank, per /api/ranks ermittelt) – nur die bekanntesten kommen ins Spiel
 const ACTIVE_COUNT = 50;
 // zusätzlich immer im Spiel, egal wie bekannt (Titel wie in walkons.txt)
-const ALWAYS_ACTIVE = ["Let's Get Ready to Rhumble", 'Ice Ice Baby', 'Johnny B. Goode', 'I Predict a Riot'];
+const ALWAYS_ACTIVE = [
+  "Let's Get Ready to Rhumble",
+  'Ice Ice Baby',
+  'Johnny B. Goode',
+  'I Predict a Riot',
+  'The Final Countdown',
+  'Blinding Lights',
+  'Hells Bells',
+  'Welcome to the Jungle',
+  'Sex on Fire',
+  'Waterloo',
+  "Can't Hold Us",
+  'Pokémon Theme',
+  'Just Like You',
+];
 // nie im Spiel (international/in DE zu unbekannt, trotz hoher Deezer-Werte)
 const NEVER_ACTIVE = ["Movin' to the Sun", 'Mwaki', 'Golden'];
 let ranks = {};
@@ -80,6 +94,10 @@ const sql =
   '\non conflict (id) do update set title = excluded.title, artist = excluded.artist, players = excluded.players,' +
   ' search_term = excluded.search_term, spotify_url = excluded.spotify_url;\n';
 writeFileSync(new URL('./seed.sql', import.meta.url), sql);
+writeFileSync(
+  new URL('./active.sql', import.meta.url),
+  `update public.songs set active = (id in (${songs.filter((s) => s.active).map((s) => s.id).join(',')}));\n`
+);
 writeFileSync(
   new URL('./famous.sql', import.meta.url),
   'delete from public.famous_players;\ninsert into public.famous_players (name) values\n' +

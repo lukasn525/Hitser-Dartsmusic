@@ -273,7 +273,7 @@
     ],
     "search_term": "Just Like You Radical Redemption",
     "spotify_url": "https://open.spotify.com/search/Just%20Like%20You%20Radical%20Redemption",
-    "active": false
+    "active": true
   },
   {
     "id": 24,
@@ -405,7 +405,7 @@
     ],
     "search_term": "Pokémon Theme Jason Paige",
     "spotify_url": "https://open.spotify.com/search/Pok%C3%A9mon%20Theme%20Jason%20Paige",
-    "active": false
+    "active": true
   },
   {
     "id": 35,
@@ -453,7 +453,7 @@
     ],
     "search_term": "The Final Countdown Europe",
     "spotify_url": "https://open.spotify.com/search/The%20Final%20Countdown%20Europe",
-    "active": false
+    "active": true
   },
   {
     "id": 39,
@@ -658,7 +658,7 @@
     ],
     "search_term": "Welcome to the Jungle Guns N' Roses",
     "spotify_url": "https://open.spotify.com/search/Welcome%20to%20the%20Jungle%20Guns%20N'%20Roses",
-    "active": false
+    "active": true
   },
   {
     "id": 56,
@@ -781,7 +781,7 @@
     ],
     "search_term": "Blinding Lights The Weeknd",
     "spotify_url": "https://open.spotify.com/search/Blinding%20Lights%20The%20Weeknd",
-    "active": false
+    "active": true
   },
   {
     "id": 66,
@@ -1095,7 +1095,7 @@
     ],
     "search_term": "Hells Bells AC/DC",
     "spotify_url": "https://open.spotify.com/search/Hells%20Bells%20AC%2FDC",
-    "active": false
+    "active": true
   },
   {
     "id": 92,
@@ -1119,7 +1119,7 @@
     ],
     "search_term": "Can't Hold Us Macklemore",
     "spotify_url": "https://open.spotify.com/search/Can't%20Hold%20Us%20Macklemore",
-    "active": false
+    "active": true
   },
   {
     "id": 94,
@@ -1275,7 +1275,7 @@
     ],
     "search_term": "Sex on Fire Kings of Leon",
     "spotify_url": "https://open.spotify.com/search/Sex%20on%20Fire%20Kings%20of%20Leon",
-    "active": false
+    "active": true
   },
   {
     "id": 107,
@@ -1383,6 +1383,6 @@
     ],
     "search_term": "Waterloo ABBA",
     "spotify_url": "https://open.spotify.com/search/Waterloo%20ABBA",
-    "active": false
+    "active": true
   }
 ]
