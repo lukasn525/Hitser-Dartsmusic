@@ -25,7 +25,7 @@ Ein Partyspiel im Hitster-Stil: Ein Admin-Gerät (Laptop, TV oder Handy) spielt 
 
 ## Songliste ändern
 
-`scripts/walkons.txt` bearbeiten (`Spieler | Song | Interpret`), dann:
+`scripts/walkons.txt` bearbeiten (`Spieler | Song | Interpret`). Gespielt werden nur die 100 bekanntesten Songs (Deezer-Popularität in `scripts/ranks.json`, neu ermitteln über `/api/ranks?from=0&n=40` usw.). Die Suche schlägt nur Songs vor, die mindestens so bekannt sind wie der unbekannteste Song im Spiel. Danach:
 
 ```bash
 npm run songs        # erzeugt src/songs.json und scripts/seed.sql

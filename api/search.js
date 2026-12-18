@@ -3,6 +3,13 @@
 // Quelle: Deezer (großzügige Limits, Popularität), Ersatz: iTunes.
 // Covers/Karaoke/Remixe raus, pro Titel nur die bekannteste Version.
 
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const songs = require('../src/songs.json');
+// Nur Songs vorschlagen, die mindestens so bekannt sind wie der unbekannteste Walk-on im Spiel
+const MIN_RANK = Math.min(...songs.filter((s) => s.active !== false && s.rank > 0).map((s) => s.rank)) || 250000;
+
 const clean = (s = '') => s.replace(/\s+/g, ' ').trim();
 const norm = (s = '') =>
   s
@@ -70,6 +77,7 @@ export default async function handler(req, res) {
   for (const r of raw) {
     if (!r.title || !r.artist) continue;
     if (JUNK.test(r.fullTitle) || JUNK_ARTIST.test(r.artist)) continue;
+    if (r.rank < MIN_RANK) continue; // zu unbekannt
     const key = norm(r.title);
     if (!key) continue;
     const prev = best.get(key);

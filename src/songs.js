@@ -1,7 +1,9 @@
 import songsData from './songs.json';
 
-export const songs = songsData;
-export const songById = new Map(songs.map((s) => [s.id, s]));
+// Alle Walk-on-Songs (für Auflösung/Anzeige) – gespielt und gesucht werden nur die bekanntesten ("active")
+export const allSongs = songsData;
+export const songs = songsData.filter((s) => s.active !== false);
+export const songById = new Map(allSongs.map((s) => [s.id, s]));
 
 export const norm = (s = '') =>
   s
