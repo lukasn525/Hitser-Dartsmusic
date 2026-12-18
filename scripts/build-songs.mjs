@@ -19,6 +19,8 @@ const mainArtist = (a) => a.split(/ feat\.| vs\.|,| & /i)[0].trim();
 
 // Bekanntheit (Deezer-Rank, per /api/ranks ermittelt) – nur die bekanntesten kommen ins Spiel
 const ACTIVE_COUNT = 100;
+// zusätzlich immer im Spiel, egal wie bekannt (Titel wie in walkons.txt)
+const ALWAYS_ACTIVE = ["Let's Get Ready to Rhumble"];
 let ranks = {};
 try {
   ranks = JSON.parse(readFileSync(new URL('./ranks.json', import.meta.url), 'utf8'));
@@ -42,6 +44,7 @@ let songs = [...byKey.values()].map((s, i) => {
 const activeIds = new Set(
   [...songs].sort((a, b) => b.rank - a.rank).slice(0, Object.keys(ranks).length ? ACTIVE_COUNT : songs.length).map((s) => s.id)
 );
+for (const s of songs) if (ALWAYS_ACTIVE.includes(s.title)) activeIds.add(s.id);
 songs = songs.map((s) => ({ ...s, active: activeIds.has(s.id) }));
 
 writeFileSync(new URL('../src/songs.json', import.meta.url), JSON.stringify(songs, null, 2) + '\n');
