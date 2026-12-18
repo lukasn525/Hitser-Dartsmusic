@@ -9,7 +9,7 @@
     ],
     "search_term": "Greenlight Pitbull",
     "spotify_url": "https://open.spotify.com/search/Greenlight%20Pitbull",
-    "active": false
+    "active": true
   },
   {
     "id": 2,
@@ -21,7 +21,7 @@
     ],
     "search_term": "Astronomia Vicetone",
     "spotify_url": "https://open.spotify.com/search/Astronomia%20Vicetone",
-    "active": false
+    "active": true
   },
   {
     "id": 3,
@@ -33,7 +33,7 @@
     ],
     "search_term": "Ice Ice Baby Vanilla Ice",
     "spotify_url": "https://open.spotify.com/search/Ice%20Ice%20Baby%20Vanilla%20Ice",
-    "active": false
+    "active": true
   },
   {
     "id": 4,
@@ -45,7 +45,7 @@
     ],
     "search_term": "I Predict a Riot Kaiser Chiefs",
     "spotify_url": "https://open.spotify.com/search/I%20Predict%20a%20Riot%20Kaiser%20Chiefs",
-    "active": false
+    "active": true
   },
   {
     "id": 5,
@@ -57,7 +57,7 @@
     ],
     "search_term": "Johnny B. Goode Chuck Berry",
     "spotify_url": "https://open.spotify.com/search/Johnny%20B.%20Goode%20Chuck%20Berry",
-    "active": false
+    "active": true
   },
   {
     "id": 6,
@@ -165,7 +165,7 @@
     ],
     "search_term": "Paranoid Black Sabbath",
     "spotify_url": "https://open.spotify.com/search/Paranoid%20Black%20Sabbath",
-    "active": false
+    "active": true
   },
   {
     "id": 15,
@@ -225,7 +225,7 @@
     ],
     "search_term": "C'est la vie Stereophonics",
     "spotify_url": "https://open.spotify.com/search/C'est%20la%20vie%20Stereophonics",
-    "active": false
+    "active": true
   },
   {
     "id": 20,
@@ -237,7 +237,7 @@
     ],
     "search_term": "Bella Ciao Hardwell",
     "spotify_url": "https://open.spotify.com/search/Bella%20Ciao%20Hardwell",
-    "active": false
+    "active": true
   },
   {
     "id": 21,
@@ -285,7 +285,7 @@
     ],
     "search_term": "Movin' to the Sun HUGEL",
     "spotify_url": "https://open.spotify.com/search/Movin'%20to%20the%20Sun%20HUGEL",
-    "active": true
+    "active": false
   },
   {
     "id": 25,
@@ -297,7 +297,7 @@
     ],
     "search_term": "The Glen Beluga Lagoon",
     "spotify_url": "https://open.spotify.com/search/The%20Glen%20Beluga%20Lagoon",
-    "active": false
+    "active": true
   },
   {
     "id": 26,
@@ -333,7 +333,7 @@
     ],
     "search_term": "Gold Spandau Ballet",
     "spotify_url": "https://open.spotify.com/search/Gold%20Spandau%20Ballet",
-    "active": false
+    "active": true
   },
   {
     "id": 29,
@@ -357,7 +357,7 @@
     ],
     "search_term": "Legendary Welshly Arms",
     "spotify_url": "https://open.spotify.com/search/Legendary%20Welshly%20Arms",
-    "active": false
+    "active": true
   },
   {
     "id": 31,
@@ -429,7 +429,7 @@
     ],
     "search_term": "Don't Stop the Party Pitbull",
     "spotify_url": "https://open.spotify.com/search/Don't%20Stop%20the%20Party%20Pitbull",
-    "active": false
+    "active": true
   },
   {
     "id": 37,
@@ -453,7 +453,7 @@
     ],
     "search_term": "The Final Countdown Europe",
     "spotify_url": "https://open.spotify.com/search/The%20Final%20Countdown%20Europe",
-    "active": true
+    "active": false
   },
   {
     "id": 39,
@@ -465,7 +465,7 @@
     ],
     "search_term": "All the Small Things blink-182",
     "spotify_url": "https://open.spotify.com/search/All%20the%20Small%20Things%20blink-182",
-    "active": true
+    "active": false
   },
   {
     "id": 40,
@@ -477,7 +477,7 @@
     ],
     "search_term": "Hooked on a Feeling Blue Swede",
     "spotify_url": "https://open.spotify.com/search/Hooked%20on%20a%20Feeling%20Blue%20Swede",
-    "active": true
+    "active": false
   },
   {
     "id": 41,
@@ -525,7 +525,7 @@
     ],
     "search_term": "Rock You Like a Hurricane Scorpions",
     "spotify_url": "https://open.spotify.com/search/Rock%20You%20Like%20a%20Hurricane%20Scorpions",
-    "active": false
+    "active": true
   },
   {
     "id": 45,
@@ -561,7 +561,7 @@
     ],
     "search_term": "I'm Shipping Up to Boston Dropkick Murphys",
     "spotify_url": "https://open.spotify.com/search/I'm%20Shipping%20Up%20to%20Boston%20Dropkick%20Murphys",
-    "active": false
+    "active": true
   },
   {
     "id": 48,
@@ -609,7 +609,7 @@
     ],
     "search_term": "Golden HUNTR/X",
     "spotify_url": "https://open.spotify.com/search/Golden%20HUNTR%2FX",
-    "active": true
+    "active": false
   },
   {
     "id": 52,
@@ -658,7 +658,7 @@
     ],
     "search_term": "Welcome to the Jungle Guns N' Roses",
     "spotify_url": "https://open.spotify.com/search/Welcome%20to%20the%20Jungle%20Guns%20N'%20Roses",
-    "active": true
+    "active": false
   },
   {
     "id": 56,
@@ -671,7 +671,7 @@
     ],
     "search_term": "Freed from Desire Gala",
     "spotify_url": "https://open.spotify.com/search/Freed%20from%20Desire%20Gala",
-    "active": true
+    "active": false
   },
   {
     "id": 57,
@@ -745,7 +745,7 @@
     ],
     "search_term": "Hall of Fame The Script",
     "spotify_url": "https://open.spotify.com/search/Hall%20of%20Fame%20The%20Script",
-    "active": true
+    "active": false
   },
   {
     "id": 63,
@@ -757,7 +757,7 @@
     ],
     "search_term": "Hey Baby DJ Ötzi",
     "spotify_url": "https://open.spotify.com/search/Hey%20Baby%20DJ%20%C3%96tzi",
-    "active": false
+    "active": true
   },
   {
     "id": 64,
@@ -781,7 +781,7 @@
     ],
     "search_term": "Blinding Lights The Weeknd",
     "spotify_url": "https://open.spotify.com/search/Blinding%20Lights%20The%20Weeknd",
-    "active": true
+    "active": false
   },
   {
     "id": 66,
@@ -830,7 +830,7 @@
     ],
     "search_term": "Show Me Love Robin S.",
     "spotify_url": "https://open.spotify.com/search/Show%20Me%20Love%20Robin%20S.",
-    "active": true
+    "active": false
   },
   {
     "id": 70,
@@ -866,7 +866,7 @@
     ],
     "search_term": "Paradise City Guns N' Roses",
     "spotify_url": "https://open.spotify.com/search/Paradise%20City%20Guns%20N'%20Roses",
-    "active": true
+    "active": false
   },
   {
     "id": 73,
@@ -890,7 +890,7 @@
     ],
     "search_term": "Centuries Fall Out Boy",
     "spotify_url": "https://open.spotify.com/search/Centuries%20Fall%20Out%20Boy",
-    "active": true
+    "active": false
   },
   {
     "id": 75,
@@ -914,7 +914,7 @@
     ],
     "search_term": "Infinity 2008 Guru Josh Project",
     "spotify_url": "https://open.spotify.com/search/Infinity%202008%20Guru%20Josh%20Project",
-    "active": true
+    "active": false
   },
   {
     "id": 77,
@@ -926,7 +926,7 @@
     ],
     "search_term": "Thank You (Not So Bad) Dimitri Vegas",
     "spotify_url": "https://open.spotify.com/search/Thank%20You%20(Not%20So%20Bad)%20Dimitri%20Vegas",
-    "active": true
+    "active": false
   },
   {
     "id": 78,
@@ -975,7 +975,7 @@
     ],
     "search_term": "Eyes Closed Imagine Dragons",
     "spotify_url": "https://open.spotify.com/search/Eyes%20Closed%20Imagine%20Dragons",
-    "active": true
+    "active": false
   },
   {
     "id": 82,
@@ -1035,7 +1035,7 @@
     ],
     "search_term": "Superstition Stevie Wonder",
     "spotify_url": "https://open.spotify.com/search/Superstition%20Stevie%20Wonder",
-    "active": true
+    "active": false
   },
   {
     "id": 87,
@@ -1095,7 +1095,7 @@
     ],
     "search_term": "Hells Bells AC/DC",
     "spotify_url": "https://open.spotify.com/search/Hells%20Bells%20AC%2FDC",
-    "active": true
+    "active": false
   },
   {
     "id": 92,
@@ -1119,7 +1119,7 @@
     ],
     "search_term": "Can't Hold Us Macklemore",
     "spotify_url": "https://open.spotify.com/search/Can't%20Hold%20Us%20Macklemore",
-    "active": true
+    "active": false
   },
   {
     "id": 94,
@@ -1203,7 +1203,7 @@
     ],
     "search_term": "Shoot to Thrill AC/DC",
     "spotify_url": "https://open.spotify.com/search/Shoot%20to%20Thrill%20AC%2FDC",
-    "active": true
+    "active": false
   },
   {
     "id": 101,
@@ -1227,7 +1227,7 @@
     ],
     "search_term": "Mwaki Zerb",
     "spotify_url": "https://open.spotify.com/search/Mwaki%20Zerb",
-    "active": true
+    "active": false
   },
   {
     "id": 103,
@@ -1275,7 +1275,7 @@
     ],
     "search_term": "Sex on Fire Kings of Leon",
     "spotify_url": "https://open.spotify.com/search/Sex%20on%20Fire%20Kings%20of%20Leon",
-    "active": true
+    "active": false
   },
   {
     "id": 107,
@@ -1287,7 +1287,7 @@
     ],
     "search_term": "Warriors Imagine Dragons",
     "spotify_url": "https://open.spotify.com/search/Warriors%20Imagine%20Dragons",
-    "active": true
+    "active": false
   },
   {
     "id": 108,
@@ -1383,6 +1383,6 @@
     ],
     "search_term": "Waterloo ABBA",
     "spotify_url": "https://open.spotify.com/search/Waterloo%20ABBA",
-    "active": true
+    "active": false
   }
 ]

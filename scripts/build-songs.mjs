@@ -20,7 +20,9 @@ const mainArtist = (a) => a.split(/ feat\.| vs\.|,| & /i)[0].trim();
 // Bekanntheit (Deezer-Rank, per /api/ranks ermittelt) – nur die bekanntesten kommen ins Spiel
 const ACTIVE_COUNT = 50;
 // zusätzlich immer im Spiel, egal wie bekannt (Titel wie in walkons.txt)
-const ALWAYS_ACTIVE = ["Let's Get Ready to Rhumble"];
+const ALWAYS_ACTIVE = ["Let's Get Ready to Rhumble", 'Ice Ice Baby', 'Johnny B. Goode', 'I Predict a Riot'];
+// nie im Spiel (international/in DE zu unbekannt, trotz hoher Deezer-Werte)
+const NEVER_ACTIVE = ["Movin' to the Sun", 'Mwaki', 'Golden'];
 let ranks = {};
 try {
   ranks = JSON.parse(readFileSync(new URL('./ranks.json', import.meta.url), 'utf8'));
@@ -41,10 +43,29 @@ let songs = [...byKey.values()].map((s, i) => {
   };
 });
 
-const activeIds = new Set(
-  [...songs].sort((a, b) => b.rank - a.rank).slice(0, Object.keys(ranks).length ? ACTIVE_COUNT : songs.length).map((s) => s.id)
+// Bekannte Darts-Spieler: nur Songs mit mindestens einem davon kommen ins Spiel
+const famous = new Set(
+  readFileSync(new URL('./famous-players.txt', import.meta.url), 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
 );
-for (const s of songs) if (ALWAYS_ACTIVE.includes(s.title)) activeIds.add(s.id);
+for (const name of famous) {
+  if (!songs.some((s) => s.players.includes(name))) console.warn('Unbekannter Name in famous-players.txt:', name);
+}
+const MIN_SONG_RANK = 380000; // Song muss halbwegs bekannt sein
+const activeIds = new Set(
+  [...songs]
+    .filter((s) => !Object.keys(ranks).length || (s.rank >= MIN_SONG_RANK && s.players.some((p) => famous.has(p))))
+    .filter((s) => !NEVER_ACTIVE.includes(s.title))
+    .sort((a, b) => b.rank - a.rank)
+    .slice(0, Object.keys(ranks).length ? ACTIVE_COUNT : songs.length)
+    .map((s) => s.id)
+);
+for (const s of songs) {
+  if (NEVER_ACTIVE.includes(s.title)) activeIds.delete(s.id);
+  if (ALWAYS_ACTIVE.includes(s.title)) activeIds.add(s.id);
+}
 songs = songs.map((s) => ({ ...s, active: activeIds.has(s.id) }));
 
 writeFileSync(new URL('../src/songs.json', import.meta.url), JSON.stringify(songs, null, 2) + '\n');
@@ -59,6 +80,12 @@ const sql =
   '\non conflict (id) do update set title = excluded.title, artist = excluded.artist, players = excluded.players,' +
   ' search_term = excluded.search_term, spotify_url = excluded.spotify_url;\n';
 writeFileSync(new URL('./seed.sql', import.meta.url), sql);
+writeFileSync(
+  new URL('./famous.sql', import.meta.url),
+  'delete from public.famous_players;\ninsert into public.famous_players (name) values\n' +
+    [...famous].map((n) => `(${q(n)})`).join(',\n') +
+    ';\n'
+);
 
 console.log(`${lines.length} Spieler, ${songs.length} verschiedene Songs, davon ${activeIds.size} im Spiel`);
 console.log('raus:', songs.filter((s) => !s.active).map((s) => s.title).join(', '));

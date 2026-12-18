@@ -1,0 +1,57 @@
+# Bekannte Darts-Spieler (eine Zeile pro Name, Schreibweise wie in walkons.txt)
+# Nur Songs mit mindestens einem dieser Spieler kommen ins Spiel,
+# und die falschen Antworten in der Spieler-Frage stammen nur aus dieser Liste.
+
+# Die 32 Gesetzten der WM 2026/27
+Luke Littler
+Gian van Veen
+Gerwyn Price
+Luke Humphries
+Jonny Clayton
+Michael van Gerwen
+Ross Smith
+James Wade
+Nathan Aspinall
+Stephen Bunting
+Wessel Nijman
+Martin Schindler
+Josh Rock
+Ryan Searle
+Danny Noppert
+Chris Dobey
+Kevin Doets
+Gary Anderson
+Luke Woodhouse
+Jermaine Wattimena
+Krzysztof Ratajski
+Damon Heta
+Dirk van Duijvenbode
+Rob Cross
+Cameron Menzies
+Niels Zonneveld
+Ryan Joyce
+Andrew Gilding
+William O'Connor
+Niko Springer
+Daryl Gurney
+Joe Cullen
+
+# Weitere bekannte Namen
+Dave Chisnall
+Peter Wright
+Michael Smith
+Raymond van Barneveld
+Fallon Sherrock
+Gabriel Clemens
+Ricardo Pietreczko
+Max Hopp
+Mensur Suljović
+Kim Huybrechts
+Ricky Evans
+Brendan Dolan
+Beau Greaves
+Lisa Ashton
+Keane Barry
+Madars Razma
+Mike De Decker
+Jeffrey de Zwaan

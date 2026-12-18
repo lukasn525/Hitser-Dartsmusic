@@ -25,7 +25,7 @@ Ein Partyspiel im Hitster-Stil: Ein Admin-Gerät (Laptop, TV oder Handy) spielt 
 
 ## Songliste ändern
 
-`scripts/walkons.txt` bearbeiten (`Spieler | Song | Interpret`). Gespielt werden nur die 50 bekanntesten Songs (plus Ausnahmen in ALWAYS_ACTIVE) (Deezer-Popularität in `scripts/ranks.json`, neu ermitteln über `/api/ranks?from=0&n=40` usw.). Die Suche schlägt nur Songs vor, die mindestens so bekannt sind wie der unbekannteste Song im Spiel. Danach:
+`scripts/walkons.txt` bearbeiten (`Spieler | Song | Interpret`). Gespielt werden nur bekannte Songs (Deezer-Popularität, max. 50) mit mindestens einem bekannten Darts-Spieler aus `scripts/famous-players.txt` (plus Ausnahmen in ALWAYS_ACTIVE / NEVER_ACTIVE). Die falschen Antworten der Spieler-Frage kommen aus der Tabelle `famous_players` (Inhalt: `scripts/famous.sql`) (Deezer-Popularität in `scripts/ranks.json`, neu ermitteln über `/api/ranks?from=0&n=40` usw.). Die Suche schlägt nur Songs vor, die mindestens so bekannt sind wie der unbekannteste Song im Spiel. Danach:
 
 ```bash
 npm run songs        # erzeugt src/songs.json und scripts/seed.sql
