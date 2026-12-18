@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { rpc, watchRoom } from './supabase.js';
+import { fetchPlayers, rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles } from './songs.js';
 import { Leaderboard, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
@@ -314,6 +314,7 @@ export default function Host() {
     try {
       await rpc('reveal_song', { p_room: session.roomId, p_secret: session.secret });
       setRoom((r) => (r ? { ...r, phase: 'song_reveal', revealed_song_id: currentSongId } : r));
+      setPlayers(await fetchPlayers(session.roomId)); // Ergebnisse sofort zeigen
     } catch (e) {
       setError(e.message);
     }
