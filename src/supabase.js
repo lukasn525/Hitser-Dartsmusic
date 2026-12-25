@@ -26,6 +26,7 @@ export async function fetchPlayers(roomId) {
     .from('players')
     .select('*')
     .eq('room_id', roomId)
+    .is('left_at', null)
     .order('score', { ascending: false })
     .order('created_at', { ascending: true });
   if (error) throw new Error(error.message);

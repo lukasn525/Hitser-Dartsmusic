@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { fetchPlayers, rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles, norm } from './songs.js';
-import { AnsweredStrip, CountUpYear, Dock, Icon, LiveTable, Logo, Podium, SongHead, TimerRing, useCountdown, usePausedStart } from './components.jsx';
+import { AnsweredStrip, BackBar, CountUpYear, Dock, GameMenu, Icon, LiveTable, Logo, Podium, Rules, Sheet, SongHead, TimerRing, useCountdown, usePausedStart } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
@@ -43,7 +43,9 @@ async function buildDeck() {
   return [...fresh, ...old];
 }
 
-export default function Host() {
+export default function Host({ onMenu }) {
+  const [menu, setMenu] = useState(false);
+  const [rules, setRules] = useState(false);
   const [session, setSession] = useState(loadSession);
   const [room, setRoom] = useState(null);
   const [players, setPlayers] = useState([]);
@@ -401,7 +403,7 @@ export default function Host() {
     return (
       <div className="page host">
         {audio}
-        <Logo />
+        <BackBar onBack={onMenu} />
         <div className="card">
           <h2>Neues Spiel</h2>
           <p className="muted">
@@ -479,15 +481,49 @@ export default function Host() {
       {audio}
       <header className="topbar">
         <Logo small />
-        <div className="roomcode" title={room.year_mode === 'exact' ? 'Jahr eintippen' : 'Jahr-Auswahl'}>
-          <strong>{room.code}</strong>
-          {(room.status === 'playing' || room.status === 'reveal') && (
-            <span>
-              {room.round}/{room.total_rounds}
-            </span>
-          )}
+        <div className="topbar-right">
+          <div className="roomcode" title={room.year_mode === 'exact' ? 'Jahr eintippen' : 'Jahr-Auswahl'}>
+            <strong>{room.code}</strong>
+            {(room.status === 'playing' || room.status === 'reveal') && (
+              <span>
+                {room.round}/{room.total_rounds}
+              </span>
+            )}
+          </div>
+          <button className="iconbtn round" onClick={() => setMenu(true)} aria-label="Menü">
+            <Icon name="menu" />
+          </button>
         </div>
       </header>
+
+      <GameMenu
+        open={menu}
+        onClose={() => setMenu(false)}
+        info={`Du bist Admin von Raum ${room.code} · ${players.length} Mitspieler`}
+        onRules={() => (setMenu(false), setRules(true))}
+        onLater={() => {
+          setMenu(false);
+          audioRef.current?.pause();
+          if (room.status === 'finished') newGame();
+          onMenu();
+        }}
+        danger={
+          room.status === 'finished'
+            ? null
+            : {
+                label: 'Spiel für alle beenden',
+                cta: 'Ja, für alle beenden',
+                confirm: 'Die Runde wird abgebrochen und alle sehen sofort das Endergebnis mit dem aktuellen Punktestand.',
+                action: async () => {
+                  await finish();
+                  setMenu(false);
+                },
+              }
+        }
+      />
+      <Sheet open={rules} onClose={() => setRules(false)} title="So geht's">
+        <Rules />
+      </Sheet>
 
       {error && <p className="error">{error}</p>}
 
@@ -657,13 +693,6 @@ export default function Host() {
         </>
       )}
 
-      {room.status !== 'finished' && (
-        <p className="center small">
-          <button className="linkbtn" onClick={() => confirm('Spiel wirklich beenden?') && finish()}>
-            Spiel beenden
-          </button>
-        </p>
-      )}
     </div>
   );
 }

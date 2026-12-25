@@ -82,7 +82,11 @@ function useMixedSearch(query) {
 import {
   AVATARS,
   AnsweredStrip,
+  BackBar,
   CountUpYear,
+  GameMenu,
+  Rules,
+  Sheet,
   Dock,
   Icon,
   LiveTable,
@@ -115,9 +119,12 @@ const save = (s) => {
   }
 };
 
-export default function Player() {
-  const urlCode = new URLSearchParams(window.location.search).get('code') || '';
+export default function Player({ initialCode = '', fresh = false, onMenu }) {
+  const urlCode = initialCode;
+  const [menu, setMenu] = useState(false);
+  const [rules, setRules] = useState(false);
   const [me, setMe] = useState(() => {
+    if (fresh) return null;
     const s = load();
     if (s && urlCode && s.code !== urlCode.toUpperCase()) return null;
     return s;
@@ -142,14 +149,22 @@ export default function Player() {
 
   const outdated = useUpdateCheck(!room || room.status !== 'playing');
 
-  if (!me) return <Join initialCode={urlCode} onJoined={(s) => (save(s), setMe(s))} />;
+  if (!me) return <Join initialCode={urlCode} onBack={onMenu} onJoined={(s) => (save(s), setMe(s))} />;
 
+  // Zurück ins Startmenü und Sitzung vergessen (nach Spielende oder Aussteigen)
   const leave = () => {
     save(null);
-    setMe(null);
-    setRoom(null);
-    window.history.replaceState(null, '', '/');
+    onMenu();
   };
+
+  async function quit() {
+    try {
+      await rpc('leave_room', { p_player: me.playerId });
+    } catch {
+      /* Raum evtl. schon weg – trotzdem raus */
+    }
+    leave();
+  }
 
   if (!room) {
     return (
@@ -168,11 +183,37 @@ export default function Player() {
       <UpdateBanner show={outdated} />
       <header className="topbar">
         <Logo small />
-        <div className="me">
-          {me.name}
-          {self && <strong> · {self.score} P.</strong>}
+        <div className="topbar-right">
+          <div className="me">
+            {me.name}
+            {self && <strong> · {self.score} P.</strong>}
+          </div>
+          <button className="iconbtn round" onClick={() => setMenu(true)} aria-label="Menü">
+            <Icon name="menu" />
+          </button>
         </div>
       </header>
+
+      <GameMenu
+        open={menu}
+        onClose={() => setMenu(false)}
+        info={`Raum ${room.code}${room.status === 'playing' || room.status === 'reveal' ? ` · Runde ${room.round}/${room.total_rounds}` : ''}`}
+        onRules={() => (setMenu(false), setRules(true))}
+        onLater={() => (setMenu(false), onMenu())}
+        danger={
+          room.status === 'finished'
+            ? null
+            : {
+                label: 'Aus dem Spiel aussteigen',
+                cta: 'Ja, aussteigen',
+                confirm: 'Wirklich aussteigen? Du verschwindest aus der Tabelle. Mit demselben Namen kannst du später wieder einsteigen.',
+                action: quit,
+              }
+        }
+      />
+      <Sheet open={rules} onClose={() => setRules(false)} title="So geht's">
+        <Rules />
+      </Sheet>
 
       {room.status === 'lobby' && (
         <div className="card center">
@@ -205,24 +246,21 @@ export default function Player() {
           </p>
           <LiveTable players={players} highlightId={me.playerId} showRound={false} showJokers={room.year_mode !== 'exact'} />
           <button className="btn" onClick={leave}>
-            Neues Spiel beitreten
+            Zum Startmenü
           </button>
         </div>
       )}
 
       {room.status !== 'finished' && (
         <p className="center small muted">
-          Runde {room.round}/{room.total_rounds} · Raum {room.code} ·{' '}
-          <button className="linkbtn" onClick={() => confirm('Raum verlassen?') && leave()}>
-            verlassen
-          </button>
+          {room.status === 'lobby' ? `Raum ${room.code}` : `Runde ${room.round}/${room.total_rounds} · Raum ${room.code}`}
         </p>
       )}
     </div>
   );
 }
 
-function Join({ initialCode, onJoined }) {
+function Join({ initialCode, onBack, onJoined }) {
   const [code, setCode] = useState(initialCode.toUpperCase());
   const [name, setName] = useState(() => localStorage.getItem('wq-name') || '');
   const [avatar, setAvatar] = useState(() => localStorage.getItem('wq-avatar') || AVATARS[0]);
@@ -248,7 +286,7 @@ function Join({ initialCode, onJoined }) {
 
   return (
     <div className="page">
-      <Logo />
+      <BackBar onBack={onBack} />
       <form className="card" onSubmit={join}>
         <h2>Mitspielen</h2>
         <p className="muted">Erkenne die Hits von Hütte bis Charts. Erst den Song raten, dann das Jahr, in dem er erschienen ist – je schneller, desto mehr Punkte.</p>
@@ -295,9 +333,6 @@ function Join({ initialCode, onJoined }) {
         </button>
         {error && <p className="error">{error}</p>}
       </form>
-      <p className="center small muted">
-        Du bist der Admin? <a href="/host">Hier Spiel erstellen</a>
-      </p>
     </div>
   );
 }

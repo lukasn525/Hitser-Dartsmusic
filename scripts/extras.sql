@@ -21,7 +21,7 @@ begin
   if v_player is null then
     insert into players(room_id, name, avatar) values (v_room.id, v_name, v_avatar) returning id into v_player;
   else
-    update players set avatar = v_avatar where id = v_player;
+    update players set avatar = v_avatar, left_at = null where id = v_player;
   end if;
   return query select v_player, v_room.id;
 end $function$;
@@ -63,3 +63,14 @@ alter table public.app_settings enable row level security;
 insert into public.app_settings (key, value) values ('history_reset_at', now()::text)
   on conflict (key) do update set value = excluded.value;
 -- (song_history() filtert zusätzlich: r.created_at > history_reset_at)
+
+-- Aussteigen: Spieler verschwindet aus Tabelle und "Wer hat getippt", Punkte bleiben gespeichert.
+-- Wieder beitreten mit gleichem Namen holt ihn zurück (join_room setzt left_at = null).
+alter table players add column if not exists left_at timestamptz;
+
+create or replace function public.leave_room(p_player uuid)
+returns void language plpgsql security definer set search_path to 'public' as $$
+begin
+  update players set left_at = now() where id = p_player and left_at is null;
+end $$;
+grant execute on function public.leave_room(uuid) to anon, authenticated;

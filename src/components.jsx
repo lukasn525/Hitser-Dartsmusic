@@ -370,6 +370,24 @@ export function Icon({ name, size = 20 }) {
         <path d="M4 4v4.5h4.5" />
       </svg>
     );
+  if (name === 'menu')
+    return (
+      <svg {...p}>
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    );
+  if (name === 'back')
+    return (
+      <svg {...p}>
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    );
+  if (name === 'close')
+    return (
+      <svg {...p}>
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    );
   if (name === 'external')
     return (
       <svg {...p}>
@@ -398,4 +416,139 @@ export function SongHead({ song, cover }) {
 // (backdrop-filter) sonst den Bezugsrahmen für position: fixed bilden.
 export function Dock({ children }) {
   return createPortal(<div className="dock">{children}</div>, document.body);
+}
+
+// Unteres Blatt (Menü, Regeln). Natives <dialog>: Zurück-Geste/Escape schließen es.
+export function Sheet({ open, onClose, title, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className="sheet"
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+    >
+      <div className="sheet-body">
+        <div className="sheet-head">
+          <h2>{title}</h2>
+          <button className="iconbtn round" onClick={onClose} aria-label="Schließen">
+            <Icon name="close" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+export function Rules() {
+  return (
+    <ol className="rules">
+      <li>
+        <strong>Song erraten.</strong> Ein Hit läuft über die Box am Admin-Handy. Such ihn am eigenen Handy – je schneller richtig,
+        desto mehr Punkte (so viele wie Sekunden übrig).
+      </li>
+      <li>
+        <strong>Auflösung.</strong> Der Admin zeigt, welcher Song es war.
+      </li>
+      <li>
+        <strong>Jahr raten.</strong> Alle haben 15 Sekunden: Entweder aus 4 Jahren wählen (Punkte = Restsekunden, zwei
+        50:50-Joker pro Spieler) oder das Jahr eindrehen (exakt 15 Punkte, pro Jahr daneben 3 weniger).
+      </li>
+      <li>
+        <strong>Gewinnen.</strong> Nach der letzten Runde gewinnt, wer die meisten Punkte hat.
+      </li>
+    </ol>
+  );
+}
+
+// Aufgefächerte Jahreskarten fürs Startmenü
+const FAN = [
+  { y: 1976, c: 'deep' },
+  { y: 1989, c: 'ice' },
+  { y: 2003, c: 'gold' },
+  { y: 1996, c: 'snow' },
+  { y: 2013, c: 'deep' },
+];
+export function YearFan() {
+  return (
+    <div className="fan" aria-hidden="true">
+      {FAN.map((f) => (
+        <div key={f.y} className={`fancard ${f.c}`}>
+          <span className="fan-note">♪</span>
+          <strong>{f.y}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function BackBar({ onBack, label = 'Startmenü' }) {
+  return (
+    <header className="topbar">
+      <button className="backbtn" onClick={onBack}>
+        <Icon name="back" size={18} /> {label}
+      </button>
+    </header>
+  );
+}
+
+// Menü im Spiel: Weiterspielen, Regeln, später weiterspielen und eine Aktion mit Rückfrage
+// (Mitspieler: aussteigen, Admin: Spiel für alle beenden)
+export function GameMenu({ open, onClose, info, onRules, onLater, danger }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!open) setConfirming(false);
+  }, [open]);
+  return (
+    <Sheet open={open} onClose={onClose} title={confirming ? danger.label : 'Menü'}>
+      {info && !confirming && <p className="muted small sheet-info">{info}</p>}
+      {confirming ? (
+        <div className="stack">
+          <p className="muted">{danger.confirm}</p>
+          <button
+            className="btn big danger"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await danger.action();
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {danger.cta || 'Ja, ' + danger.label.charAt(0).toLowerCase() + danger.label.slice(1)}
+          </button>
+          <button className="btn big" onClick={() => setConfirming(false)}>
+            Abbrechen
+          </button>
+        </div>
+      ) : (
+        <div className="stack">
+          <button className="btn primary big" onClick={onClose}>
+            Weiterspielen
+          </button>
+          <button className="btn big" onClick={onRules}>
+            Spielregeln
+          </button>
+          <button className="btn big" onClick={onLater}>
+            Später weiterspielen
+          </button>
+          {danger && (
+            <button className="btn big danger" onClick={() => setConfirming(true)}>
+              {danger.label}
+            </button>
+          )}
+        </div>
+      )}
+    </Sheet>
+  );
 }

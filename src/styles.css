@@ -1502,3 +1502,265 @@ body:has(input:focus) .dock {
 .table-head h2 {
   font-size: 1.25rem;
 }
+
+/* ---------- Startmenü ---------- */
+.home {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+}
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: card-in 0.5s var(--ease) both;
+}
+.home-mark svg {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 10px 24px rgba(14, 165, 233, 0.35));
+}
+.home h1 {
+  margin: 6px 0 0;
+  font-family: var(--font-head);
+  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.home-sub {
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+}
+.home-claim {
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 300px;
+  text-wrap: balance;
+}
+.home-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: card-in 0.5s 0.1s var(--ease) both;
+}
+.home-actions .btn.ghost {
+  color: var(--muted);
+  border-color: transparent;
+}
+
+/* Aufgefächerte Jahreskarten */
+.fan {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 380px);
+  padding: 8px 0 26px;
+}
+.fancard {
+  position: relative;
+  width: 22%;
+  aspect-ratio: 3 / 4;
+  margin: 0 -1.6%;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  animation: fan-in 0.6s var(--ease) both;
+}
+.fancard strong {
+  font-family: var(--font-head);
+  font-size: clamp(1rem, 5vw, 1.35rem);
+  letter-spacing: 0.02em;
+}
+.fan-note {
+  position: absolute;
+  top: 7%;
+  left: 10%;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+.fancard.deep {
+  background: linear-gradient(160deg, #1e3a8a, #12264a);
+  color: #e0f2fe;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.fancard.ice {
+  background: linear-gradient(160deg, var(--ice-hi), #0ea5e9);
+  color: var(--on-ice);
+}
+.fancard.gold {
+  background: linear-gradient(160deg, #fde68a, #f59e0b);
+  color: #3a2500;
+  z-index: 2;
+}
+.fancard.snow {
+  background: linear-gradient(160deg, #ffffff, #dbe7f7);
+  color: #0b1a33;
+}
+.fancard:nth-child(1) {
+  --r: -16deg;
+  --t: 18%;
+}
+.fancard:nth-child(2) {
+  --r: -8deg;
+  --t: 4%;
+  z-index: 1;
+}
+.fancard:nth-child(3) {
+  --r: 0deg;
+  --t: -4%;
+}
+.fancard:nth-child(4) {
+  --r: 8deg;
+  --t: 4%;
+  z-index: 1;
+}
+.fancard:nth-child(5) {
+  --r: 16deg;
+  --t: 18%;
+}
+.fancard {
+  transform: rotate(var(--r)) translateY(var(--t));
+}
+.fancard:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.fancard:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.fancard:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.fancard:nth-child(5) {
+  animation-delay: 0.2s;
+}
+@keyframes fan-in {
+  from {
+    opacity: 0;
+    transform: rotate(0deg) translateY(30%);
+  }
+}
+
+/* Kopfzeile im Spiel */
+.topbar .logo strong {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .page.host .topbar .logo strong {
+    display: none;
+  }
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.topbar .iconbtn.round {
+  width: 40px;
+  height: 40px;
+}
+.backbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+.backbtn:active {
+  color: var(--text);
+}
+
+/* Destruktiv: gleiche Rolle wie "falsch" */
+.btn.danger {
+  background: rgba(251, 113, 133, 0.1);
+  border-color: rgba(251, 113, 133, 0.35);
+  color: var(--bad);
+}
+
+/* ---------- Blatt von unten ---------- */
+.sheet {
+  border: none;
+  padding: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+.sheet::backdrop {
+  background: rgba(3, 8, 20, 0.6);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.sheet[open] .sheet-body {
+  animation: sheet-up 0.32s var(--ease) both;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.sheet-body {
+  text-align: left;
+  background: linear-gradient(180deg, #17305a, #0f2446);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.45);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sheet-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.sheet-info {
+  margin-top: -6px;
+}
+.rules {
+  margin: 0;
+  padding-left: 1.3em;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.rules strong {
+  color: var(--text);
+}
+.rules li::marker {
+  color: var(--ice);
+  font-weight: 800;
+}
