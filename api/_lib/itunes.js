@@ -18,7 +18,8 @@ const normArtist = (s = '') =>
     .replace(/\bdr\b/g, 'doctor')
     .replace(/\bthe\b/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .replace(/\b([a-z0-9]) (?=[a-z0-9]\b)/g, '$1'); // "S.T.S." = "STS", "R.E.M." = "REM"
 
 async function search(term, country) {
   const url = `https://itunes.apple.com/search?${new URLSearchParams({
