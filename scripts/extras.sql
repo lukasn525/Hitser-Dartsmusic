@@ -1,3 +1,4 @@
+-- Ergänzungen: Avatar, Spiel jederzeit beenden, Song-Rotation
 -- Avatar (Emoji) pro Spieler, wird beim Beitreten gewählt
 alter table public.players add column if not exists avatar text not null default '⛷️';
 
@@ -37,3 +38,21 @@ begin
   end if;
   update rooms set status = 'finished' where id = p_room;
 end $function$;
+
+-- Song-Rotation: wann lief welcher Song zuletzt? (Song einer laufenden Runde wird nicht verraten)
+create or replace function public.song_history()
+ returns table(song_id integer, last_played timestamptz)
+ language sql stable security definer set search_path to 'public'
+as $function$
+  select u.id, max(r.created_at)
+  from room_secrets s
+  join rooms r on r.id = s.room_id
+  cross join lateral unnest(
+    case when r.status = 'playing'
+      then s.played_song_ids[1:greatest(coalesce(array_length(s.played_song_ids, 1), 0) - 1, 0)]
+      else s.played_song_ids end
+  ) as u(id)
+  where u.id > 1000
+  group by u.id;
+$function$;
+grant execute on function public.song_history() to anon, authenticated;

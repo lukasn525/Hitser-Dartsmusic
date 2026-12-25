@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { fetchPlayers, rpc, watchRoom } from './supabase.js';
-import { songs, songById, shuffle, matchLocalFiles } from './songs.js';
+import { songs, songById, shuffle, matchLocalFiles, norm } from './songs.js';
 import { AnsweredStrip, CountUpYear, LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
@@ -25,6 +25,26 @@ const saveSession = (s) => {
   }
 };
 
+// Song-Rotation: noch nie gespielte Songs zuerst (gemischt), danach die am längsten
+// nicht gespielten. Gerade gespielte Songs landen ganz hinten.
+async function loadHistory() {
+  try {
+    const rows = (await rpc('song_history', {})) || [];
+    return new Map(rows.map((r) => [r.song_id, Date.parse(r.last_played)]));
+  } catch {
+    return new Map();
+  }
+}
+
+async function buildDeck() {
+  const history = await loadHistory();
+  const fresh = shuffle(songs.filter((x) => !history.has(x.id)).map((x) => x.id));
+  const old = shuffle(songs.filter((x) => history.has(x.id)).map((x) => x.id)).sort(
+    (a, b) => history.get(a) - history.get(b)
+  );
+  return [...fresh, ...old];
+}
+
 export default function Host() {
   const [session, setSession] = useState(loadSession);
   const [room, setRoom] = useState(null);
@@ -34,6 +54,13 @@ export default function Host() {
   const [rounds, setRounds] = useState(10);
   const [duration, setDuration] = useState(30);
   const [yearMode, setYearMode] = useState('choice');
+  const [freshCount, setFreshCount] = useState(null);
+
+  // wie viele Songs liefen noch nie? (Anzeige im Start-Bildschirm)
+  useEffect(() => {
+    if (session) return;
+    loadHistory().then((h) => setFreshCount(songs.filter((x) => !h.has(x.id)).length));
+  }, [session]);
 
   const [localFiles, setLocalFiles] = useState(() => new Map());
   const [prepared, setPrepared] = useState(null); // { songId, status, src, artwork, appleUrl, source }
@@ -163,7 +190,7 @@ export default function Host() {
         roomId: row.room_id,
         code: row.code,
         secret: row.host_secret,
-        deck: shuffle(songs.map((x) => x.id)),
+        deck: await buildDeck(),
         pos: 0,
       };
       saveSession(s);
@@ -217,7 +244,7 @@ export default function Host() {
       );
       setCurrentSongId(songId);
       setRoundStart(Date.now());
-      update({ pos: (session.pos ?? 0) + 1, current: songId });
+      update({ pos: (session.pos ?? 0) + 1, current: songId, played: [...(session.played || []), songId] });
       if (!info) {
         info = await resolveAudio(songId);
         setPrepared(info);
@@ -400,6 +427,12 @@ export default function Host() {
         </div>
         <p className="muted center small">
           {songs.length} Hits von {firstYear} bis {lastYear} – Charts, Schlager &amp; Après-Ski
+          {freshCount !== null && freshCount < songs.length && (
+            <>
+              <br />
+              {freshCount} davon liefen noch nie – die kommen zuerst dran.
+            </>
+          )}
         </p>
       </div>
     );
@@ -464,6 +497,7 @@ export default function Host() {
               </ul>
             )}
             <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} />
+            <SongPlan session={session} room={room} onChange={update} />
             <button className="btn primary big" disabled={busy || players.length === 0} onClick={startRound}>
               Spiel starten
             </button>
@@ -589,6 +623,7 @@ export default function Host() {
           </h2>
           <LiveTable players={players} showJokers={room.year_mode !== 'exact'} />
           {!isLast && <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} compact />}
+          {!isLast && <SongPlan session={session} room={room} onChange={update} />}
           {isLast ? (
             <button className="btn primary big" onClick={finish}>
               Endergebnis zeigen
@@ -684,6 +719,117 @@ function Equalizer({ on }) {
       {Array.from({ length: 9 }).map((_, i) => (
         <span key={i} style={{ animationDelay: `${i * 0.11}s` }} />
       ))}
+    </div>
+  );
+}
+
+// Songliste für den Admin: alle noch kommenden Songs dieses Spiels, einzeln austauschbar.
+// Standardmäßig zugeklappt, damit auf einem Fernseher nichts verraten wird.
+function SongPlan({ session, room, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [picking, setPicking] = useState(null); // Index im Deck, der ersetzt werden soll
+  const [q, setQ] = useState('');
+  const deck = session.deck || [];
+  const pos = session.pos ?? 0;
+  const remaining = Math.max(0, room.total_rounds - room.round);
+  const end = Math.min(deck.length, pos + remaining);
+  const played = new Set(session.played || []);
+
+  function swap(i, j) {
+    if (i === j || j < 0) return;
+    const d = [...deck];
+    [d[i], d[j]] = [d[j], d[i]];
+    onChange({ deck: d });
+  }
+
+  // zufällig gegen einen Song tauschen, der in diesem Spiel nicht mehr dran wäre –
+  // aus dem vorderen Teil der Reserve, dort liegen die am längsten nicht gespielten
+  function swapRandom(i) {
+    if (end >= deck.length) return;
+    const span = Math.min(deck.length - end, 25);
+    swap(i, end + Math.floor(Math.random() * span));
+  }
+
+  function pick(songId) {
+    swap(picking, deck.indexOf(songId));
+    setPicking(null);
+    setQ('');
+  }
+
+  const query = norm(q);
+  const candidates =
+    picking === null
+      ? []
+      : songs
+          .filter((s) => !played.has(s.id) && s.id !== deck[picking])
+          .filter((s) => !query || norm(`${s.title} ${s.artist} ${s.year}`).includes(query))
+          .slice(0, 8);
+
+  if (!remaining) return null;
+  return (
+    <div className="songplan">
+      <button className="linkbtn" onClick={() => setOpen((o) => !o)}>
+        {open ? 'Songliste ausblenden ▴' : `Songliste anzeigen (${end - pos}) ▾`}
+      </button>
+      {open && (
+        <ol className="plan">
+          {deck.slice(pos, end).map((id, k) => {
+            const i = pos + k;
+            const s = songById.get(id);
+            if (!s) return null;
+            return (
+              <li key={`${i}-${id}`} className={picking === i ? 'picking' : ''}>
+                <div className="plan-row">
+                  <span className="rn">{room.round + k + 1}</span>
+                  <div className="plan-text">
+                    <strong>{s.title}</strong>
+                    <span>
+                      {s.artist} · {s.year}
+                    </span>
+                  </div>
+                  <button className="iconbtn" title="Zufällig austauschen" onClick={() => swapRandom(i)}>
+                    ⇄
+                  </button>
+                  <button
+                    className="iconbtn"
+                    title="Song auswählen"
+                    onClick={() => {
+                      setPicking(picking === i ? null : i);
+                      setQ('');
+                    }}
+                  >
+                    ✎
+                  </button>
+                </div>
+                {picking === i && (
+                  <div className="plan-pick">
+                    <input
+                      className="input small"
+                      value={q}
+                      onChange={(e) => setQ(e.target.value)}
+                      placeholder="Titel, Interpret oder Jahr …"
+                      autoFocus
+                    />
+                    <ul>
+                      {candidates.map((c) => (
+                        <li key={c.id}>
+                          <button className="result" onClick={() => pick(c.id)}>
+                            <strong>{c.title}</strong>
+                            <span>
+                              {c.artist} · {c.year}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                      {!candidates.length && <li className="muted small">Nichts gefunden</li>}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </div>
   );
 }
