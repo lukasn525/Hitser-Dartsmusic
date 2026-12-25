@@ -53,21 +53,51 @@ async function mbYear(title, artist) {
   return { single, any };
 }
 
+// Wikidata: frühestes Veröffentlichungsdatum (P577) eines Werks mit diesem Titel und Interpret (P175)
+async function wdYear(title, artist) {
+  const base = title.replace(/\(.*?\)/g, '').trim();
+  const titles = [...new Set([title, base])].map((t) => JSON.stringify(t));
+  const values = titles.flatMap((t) => [`${t}@en`, `${t}@de`]).join(' ');
+  const who = mainArtist(artist).toLowerCase().replace(/"/g, '');
+  const q = `SELECT (MIN(?d) AS ?date) WHERE {
+    VALUES ?t { ${values} }
+    ?item rdfs:label ?t ; wdt:P577 ?d ; wdt:P175 ?p .
+    ?p rdfs:label ?pl . FILTER(LANG(?pl) IN ("en","de")) FILTER(CONTAINS(LCASE(STR(?pl)), "${who}"))
+  }`;
+  const r = await fetch(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`, {
+    headers: { 'User-Agent': 'kappl-hitster/1.0 (https://github.com/lukasn525/Hitser-Dartsmusic)', Accept: 'application/sparql-results+json' },
+  });
+  if (!r.ok) throw new Error(`Wikidata ${r.status}`);
+  const d = await r.json();
+  const v = d.results?.bindings?.[0]?.date?.value;
+  const y = v ? parseInt(v.slice(0, 4), 10) : null;
+  return y > 1900 ? y : null;
+}
+
 export default async function handler(req, res) {
   const from = Math.max(0, parseInt(req.query?.from ?? '0', 10));
   const n = Math.min(60, Math.max(1, parseInt(req.query?.n ?? '40', 10)));
   const out = [];
   let ok = 0;
   for (const s of songs.slice(from, from + n)) {
+    const row = { id: s.id, song: `${s.title} – ${s.artist}`, unser: s.year };
     try {
-      const mb = await mbYear(s.title, s.artist);
-      const best = mb.single ?? mb.any;
-      if (best === s.year) ok++;
-      else out.push({ id: s.id, song: `${s.title} – ${s.artist}`, unser: s.year, single: mb.single, fruehestes: mb.any });
+      row.wikidata = await wdYear(s.title, s.artist);
     } catch (e) {
-      out.push({ id: s.id, song: `${s.title} – ${s.artist}`, unser: s.year, error: String(e.message || e) });
+      row.wikidata = `Fehler: ${e.message || e}`;
     }
-    await sleep(1100); // MusicBrainz erlaubt 1 Anfrage pro Sekunde
+    if (row.wikidata !== s.year) {
+      try {
+        const mb = await mbYear(s.title, s.artist);
+        row.mb = mb.any;
+        row.mbSingle = mb.single;
+      } catch (e) {
+        row.mb = `Fehler: ${e.message || e}`;
+      }
+      await sleep(1100); // MusicBrainz erlaubt 1 Anfrage pro Sekunde
+    }
+    if (row.wikidata === s.year || row.mb === s.year || row.mbSingle === s.year) ok++;
+    else out.push(row);
   }
   res.status(200).json({ total: songs.length, from, geprueft: Math.min(n, songs.length - from), uebereinstimmend: ok, abweichungen: out });
 }
