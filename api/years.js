@@ -18,31 +18,39 @@ const norm = (s) =>
 const mainArtist = (a) => a.split(/ feat\.| vs\.|,| & /i)[0].trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function mbYear(title, artist) {
-  const t = title.replace(/\(.*?\)/g, '').trim();
-  const q = `recording:"${t.replace(/"/g, '')}" AND artist:"${mainArtist(artist).replace(/"/g, '')}"`;
-  const url = `https://musicbrainz.org/ws/2/recording?fmt=json&limit=50&query=${encodeURIComponent(q)}`;
-  for (let attempt = 0; attempt < 3; attempt++) {
+async function mbFetch(path) {
+  const url = `https://musicbrainz.org/ws/2/${path}`;
+  for (let attempt = 0; attempt < 6; attempt++) {
     const r = await fetch(url, { headers: { 'User-Agent': 'kappl-hitster/1.0 (https://github.com/lukasn525/Hitser-Dartsmusic)' } });
     if (r.status === 503 || r.status === 429) {
-      await sleep(1500);
+      await sleep(1500 + attempt * 1000);
       continue;
     }
     if (!r.ok) throw new Error(`MusicBrainz ${r.status}`);
-    const data = await r.json();
-    const wantT = norm(t);
-    const wantA = norm(mainArtist(artist));
-    let best = null;
-    for (const rec of data.recordings || []) {
-      if (norm(rec.title) !== wantT) continue;
-      const credit = norm((rec['artist-credit'] || []).map((c) => c.name).join(' '));
-      if (!credit.includes(wantA)) continue;
-      const y = parseInt((rec['first-release-date'] || '').slice(0, 4), 10);
-      if (y > 1900 && (!best || y < best)) best = y;
-    }
-    return best;
+    return r.json();
   }
   throw new Error('MusicBrainz nicht erreichbar');
+}
+
+// frühestes Jahr unter den Release-Gruppen (Singles, sonst alle Typen) mit passendem Titel und Interpret
+async function mbYear(title, artist) {
+  const t = title.replace(/\(.*?\)/g, '').trim();
+  const wantT = norm(t);
+  const wantA = norm(mainArtist(artist));
+  const q = `releasegroup:"${t.replace(/"/g, '')}" AND artist:"${mainArtist(artist).replace(/"/g, '')}"`;
+  const data = await mbFetch(`release-group?fmt=json&limit=100&query=${encodeURIComponent(q)}`);
+  let single = null;
+  let any = null;
+  for (const rg of data['release-groups'] || []) {
+    if (norm(rg.title) !== wantT) continue;
+    const credit = norm((rg['artist-credit'] || []).map((c) => c.name).join(' '));
+    if (!credit.includes(wantA)) continue;
+    const y = parseInt((rg['first-release-date'] || '').slice(0, 4), 10);
+    if (!(y > 1900)) continue;
+    if (!any || y < any) any = y;
+    if (rg['primary-type'] === 'Single' && (!single || y < single)) single = y;
+  }
+  return { single, any };
 }
 
 export default async function handler(req, res) {
@@ -53,8 +61,9 @@ export default async function handler(req, res) {
   for (const s of songs.slice(from, from + n)) {
     try {
       const mb = await mbYear(s.title, s.artist);
-      if (mb === s.year) ok++;
-      else out.push({ id: s.id, song: `${s.title} – ${s.artist}`, unser: s.year, musicbrainz: mb });
+      const best = mb.single ?? mb.any;
+      if (best === s.year) ok++;
+      else out.push({ id: s.id, song: `${s.title} – ${s.artist}`, unser: s.year, single: mb.single, fruehestes: mb.any });
     } catch (e) {
       out.push({ id: s.id, song: `${s.title} – ${s.artist}`, unser: s.year, error: String(e.message || e) });
     }
