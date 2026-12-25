@@ -293,7 +293,7 @@ insert into public.songs (id, title, artist, year, search_term, spotify_url, act
 (1291, 'Codo … düse im Sauseschritt', 'DÖF', 1983, 'Codo … düse im Sauseschritt DÖF', 'https://open.spotify.com/search/Codo%20%E2%80%A6%20d%C3%BCse%20im%20Sauseschritt%20D%C3%96F', true),
 (1292, '1000 und 1 Nacht (Zoom!)', 'Klaus Lage', 1984, '1000 und 1 Nacht (Zoom!) Klaus Lage', 'https://open.spotify.com/search/1000%20und%201%20Nacht%20(Zoom!)%20Klaus%20Lage', true),
 (1293, 'Ohne dich (schlaf'' ich heut'' nacht nicht ein)', 'Münchener Freiheit', 1985, 'Ohne dich (schlaf'' ich heut'' nacht nicht ein) Münchener Freiheit', 'https://open.spotify.com/search/Ohne%20dich%20(schlaf''%20ich%20heut''%20nacht%20nicht%20ein)%20M%C3%BCnchener%20Freiheit', true),
-(1294, 'Ba-Ba-Banküberfall', 'Erste Allgemeine Verunsicherung', 1985, 'Ba-Ba-Banküberfall Erste Allgemeine Verunsicherung', 'https://open.spotify.com/search/Ba-Ba-Bank%C3%BCberfall%20Erste%20Allgemeine%20Verunsicherung', true),
+(1294, 'Ba-Ba-Banküberfall', 'EAV', 1985, 'Ba-Ba-Banküberfall EAV', 'https://open.spotify.com/search/Ba-Ba-Bank%C3%BCberfall%20EAV', true),
 (1295, 'I Am from Austria', 'Rainhard Fendrich', 1990, 'I Am from Austria Rainhard Fendrich', 'https://open.spotify.com/search/I%20Am%20from%20Austria%20Rainhard%20Fendrich', true),
 (1296, 'Die da!?!', 'Die Fantastischen Vier', 1992, 'Die da!?! Die Fantastischen Vier', 'https://open.spotify.com/search/Die%20da!%3F!%20Die%20Fantastischen%20Vier', true),
 (1297, 'Küssen verboten', 'Die Prinzen', 1992, 'Küssen verboten Die Prinzen', 'https://open.spotify.com/search/K%C3%BCssen%20verboten%20Die%20Prinzen', true),
