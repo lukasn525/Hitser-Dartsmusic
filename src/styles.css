@@ -1,10 +1,10 @@
 :root {
   /* Après-Ski: Nachthimmel, Schnee, Pistenrot, Gletscherblau, Hüttenlicht */
   --bg: #0b1a33;
-  --panel: rgba(16, 34, 64, 0.78);
+  --panel: rgba(14, 30, 58, 0.74);
   --panel-solid: #12264a;
-  --panel-2: rgba(255, 255, 255, 0.07);
-  --line: rgba(186, 220, 255, 0.18);
+  --panel-2: rgba(255, 255, 255, 0.06);
+  --line: rgba(200, 225, 255, 0.12);
   --text: #f5f9ff;
   --muted: #a9bdd8;
   --red: #ef4444;
@@ -13,7 +13,7 @@
   --ice-dark: #0369a1;
   --gold: #fbbf24;
   --spotify: #1db954;
-  --radius: 22px;
+  --radius: 24px;
   --font-head: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -47,11 +47,11 @@ body::after {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 22vh;
+  height: clamp(90px, 22vw, 24vh);
   z-index: -1;
   pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300 L0 170 L120 90 L210 150 L330 40 L450 160 L560 80 L680 170 L800 60 L930 150 L1040 100 L1200 180 L1200 300 Z' fill='%23163059' opacity='.9'/%3E%3Cpath d='M0 300 L0 220 L150 140 L260 200 L400 110 L520 210 L640 130 L780 220 L900 150 L1050 210 L1200 160 L1200 300 Z' fill='%232c5793'/%3E%3Cpath d='M150 140 L190 162 L172 158 L160 166 L148 157 L134 165 L122 158 L109 162 Z M400 110 L434 138 L418 133 L406 142 L394 132 L380 141 L368 134 L356 138 Z M640 130 L679 155 L664 150 L651 158 L640 149 L627 157 L614 151 L602 155 Z M900 150 L955 172 L935 167 L920 175 L905 166 L890 174 L876 168 L862 172 Z' fill='%23eef5ff'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231d3a66'/%3E%3Cstop offset='1' stop-color='%230d1f3d'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232b5288'/%3E%3Cstop offset='.7' stop-color='%23142c55'/%3E%3Cstop offset='1' stop-color='%230f2446'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 320V190L90 150L150 170L230 95L290 140L340 120L420 60L500 130L560 110L640 160L720 85L790 130L860 100L930 150L1010 70L1090 140L1160 115L1240 160L1320 105L1440 150V320Z' fill='url(%23a)' opacity='.85'/%3E%3Cpath d='M420 60L446 82L433 79L423 86L412 78L398 82Z M1010 70L1037 93L1023 90L1013 96L1002 89L989 93Z M230 95L252 115L240 112L231 118L221 111L210 114Z' fill='%23c9dbf5' opacity='.35'/%3E%3Cpath d='M0 320V240L110 200L200 225L300 165L380 205L470 180L560 225L660 150L750 210L840 190L940 235L1040 175L1130 215L1230 195L1330 230L1440 205V320Z' fill='url(%23b)'/%3E%3Cpath d='M300 165L328 179L314 176L303 182L292 176L277 179Z M660 150L684 166L668 162L658 169L648 162L639 166Z M1040 175L1071 189L1055 186L1044 192L1031 186L1017 189Z' fill='%23e3edff' opacity='.6'/%3E%3C/svg%3E")
       bottom / 100% 100% no-repeat;
 }
 
@@ -69,8 +69,8 @@ body::before {
     radial-gradient(1.5px 1.5px at 60px 190px, rgba(255, 255, 255, 0.7), transparent 60%),
     radial-gradient(2.5px 2.5px at 160px 230px, rgba(255, 255, 255, 0.6), transparent 60%);
   background-size: 240px 260px;
-  animation: snow 18s linear infinite;
-  opacity: 0.6;
+  animation: snow 22s linear infinite;
+  opacity: 0.4;
 }
 @keyframes snow {
   from {
@@ -86,10 +86,15 @@ body::before {
   }
 }
 
-h1,
-h2,
+/* Logo und Jahreszahlen verspielt (Baloo), Überschriften schlicht (Nunito) */
 .logo strong {
   font-family: var(--font-head);
+}
+h1,
+h2 {
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 a {
@@ -109,16 +114,16 @@ a {
 }
 
 .card {
-  background: var(--panel);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 120px), var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 18px 50px rgba(2, 8, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  padding: 20px;
+  box-shadow: 0 24px 60px -20px rgba(2, 8, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .card h2 {
   margin: 0;
@@ -159,9 +164,9 @@ p {
   margin: 8px 0;
 }
 .logo svg {
-  width: 56px;
-  height: 56px;
-  filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.35));
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 8px 18px rgba(14, 165, 233, 0.25));
 }
 .logo strong {
   display: block;
@@ -170,11 +175,11 @@ p {
   letter-spacing: 0.01em;
 }
 .logo span {
-  color: var(--ice);
-  font-weight: 800;
-  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.22em;
 }
 .logo.small {
   margin: 0;
@@ -209,7 +214,11 @@ p {
 }
 .me {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
 }
 .me strong {
   color: var(--gold);
@@ -218,7 +227,7 @@ p {
 /* Buttons */
 .btn {
   appearance: none;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--panel-2);
   color: var(--text);
   border-radius: 14px;
@@ -236,15 +245,18 @@ p {
 .btn:active {
   transform: scale(0.97);
 }
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
 .btn.primary {
-  background: linear-gradient(180deg, #f87171, var(--red) 45%, var(--red-dark));
-  border-color: var(--red-dark);
-  box-shadow: 0 8px 22px rgba(239, 68, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+  background: linear-gradient(180deg, #f25a5a, #dc3030);
+  border-color: transparent;
+  box-shadow: 0 12px 28px -10px rgba(239, 68, 68, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.btn:disabled,
+.btn.primary:disabled {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 .btn.big {
   padding: 16px;
@@ -280,30 +292,38 @@ p {
   justify-content: center;
 }
 
+/* Auswahl als Segment-Umschalter */
 .chips {
-  display: flex;
-  gap: 8px;
+  display: inline-flex;
   flex-wrap: wrap;
-  margin-top: 8px;
+  gap: 4px;
+  padding: 4px;
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(3, 10, 24, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
 }
 .chip {
-  border: 1px solid var(--line);
-  background: var(--panel-2);
-  color: var(--text);
-  border-radius: 999px;
-  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 9px 15px;
   font: inherit;
-  font-weight: 700;
+  font-size: 0.98rem;
+  font-weight: 800;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
 .chip.on {
-  background: var(--ice-dark);
-  border-color: var(--ice);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  background: #f5f9ff;
+  color: #0b1a33;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
 }
 .hint {
   color: var(--muted);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 0.85rem;
 }
 
@@ -311,9 +331,22 @@ p {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 0.95rem;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+/* Inhalte der Felder wieder normal (Spezifität 0, damit z. B. .input.code gewinnt) */
+:where(.field) > * {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.field .input,
+.field .chips,
+.field .avatars {
+  color: var(--text);
 }
 .input {
   width: 100%;
@@ -693,9 +726,10 @@ p {
 }
 .option {
   min-height: 72px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
   color: var(--text);
   font: inherit;
   font-weight: 700;
@@ -706,18 +740,19 @@ p {
 .option.on {
   border-color: var(--ice);
   background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
 }
 .option.year {
   font-family: var(--font-head);
   font-size: 1.9rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   min-height: 84px;
 }
 .btn.joker {
-  border-color: var(--gold);
+  border-color: rgba(251, 191, 36, 0.45);
   color: var(--gold);
-  background: transparent;
+  background: rgba(251, 191, 36, 0.07);
 }
 .stack {
   display: flex;
