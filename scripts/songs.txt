@@ -5,7 +5,6 @@
 
 # 50er/60er
 1957 | Jailhouse Rock | Elvis Presley
-1958 | Rockin' Around the Christmas Tree | Brenda Lee
 1961 | Stand by Me | Ben E. King
 1963 | Twist and Shout | The Beatles
 1963 | Rote Lippen soll man küssen | Cliff Richard
@@ -22,7 +21,6 @@
 
 # 70er
 1970 | Let It Be | The Beatles
-1970 | Feliz Navidad | José Feliciano
 1971 | Imagine | John Lennon
 1971 | Take Me Home, Country Roads | John Denver
 1972 | Fiesta Mexicana | Rex Gildo
@@ -63,7 +61,6 @@
 1983 | Major Tom (völlig losgelöst) | Peter Schilling
 1983 | Wahnsinn | Wolfgang Petry
 1984 | Wake Me Up Before You Go-Go | Wham!
-1984 | Last Christmas | Wham!
 1984 | Footloose | Kenny Loggins
 1984 | Live Is Life | Opus
 1984 | Männer | Herbert Grönemeyer
@@ -93,7 +90,6 @@
 1993 | No Limit | 2 Unlimited
 1994 | Zombie | The Cranberries
 1994 | Cotton Eye Joe | Rednex
-1994 | All I Want for Christmas Is You | Mariah Carey
 1995 | Wonderwall | Oasis
 1995 | Gangsta's Paradise | Coolio
 1995 | Herz an Herz | Blümchen
