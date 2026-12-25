@@ -7,8 +7,6 @@ import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
 const PLAYER_SECONDS = 15; // eigene Zeit für die Jahr-Frage
-const firstYear = Math.min(...songs.map((s) => s.year));
-const lastYear = Math.max(...songs.map((s) => s.year));
 const loadSession = () => {
   try {
     return JSON.parse(localStorage.getItem(STORE)) || null;
@@ -54,13 +52,6 @@ export default function Host() {
   const [rounds, setRounds] = useState(10);
   const [duration, setDuration] = useState(30);
   const [yearMode, setYearMode] = useState('choice');
-  const [freshCount, setFreshCount] = useState(null);
-
-  // wie viele Songs liefen noch nie? (Anzeige im Start-Bildschirm)
-  useEffect(() => {
-    if (session) return;
-    loadHistory().then((h) => setFreshCount(songs.filter((x) => !h.has(x.id)).length));
-  }, [session]);
 
   const [localFiles, setLocalFiles] = useState(() => new Map());
   const [prepared, setPrepared] = useState(null); // { songId, status, src, artwork, appleUrl, source }
@@ -425,15 +416,6 @@ export default function Host() {
           </button>
           {error && <p className="error">{error}</p>}
         </div>
-        <p className="muted center small">
-          {songs.length} Hits von {firstYear} bis {lastYear} – Charts, Schlager &amp; Après-Ski
-          {freshCount !== null && freshCount < songs.length && (
-            <>
-              <br />
-              {freshCount} davon liefen noch nie – die kommen zuerst dran.
-            </>
-          )}
-        </p>
       </div>
     );
   }

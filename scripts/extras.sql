@@ -56,3 +56,10 @@ as $function$
   group by u.id;
 $function$;
 grant execute on function public.song_history() to anon, authenticated;
+
+-- Song-Rotation zurücksetzen: nur Spiele nach diesem Zeitpunkt zählen als "gespielt"
+create table if not exists public.app_settings (key text primary key, value text not null);
+alter table public.app_settings enable row level security;
+insert into public.app_settings (key, value) values ('history_reset_at', now()::text)
+  on conflict (key) do update set value = excluded.value;
+-- (song_history() filtert zusätzlich: r.created_at > history_reset_at)

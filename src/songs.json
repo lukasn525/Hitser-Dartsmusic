@@ -1357,5 +1357,905 @@
     "search_term": "Ordinary Alex Warren",
     "spotify_url": "https://open.spotify.com/search/Ordinary%20Alex%20Warren",
     "active": true
+  },
+  {
+    "id": 1152,
+    "title": "Bridge Over Troubled Water",
+    "artist": "Simon & Garfunkel",
+    "year": 1970,
+    "search_term": "Bridge Over Troubled Water Simon",
+    "spotify_url": "https://open.spotify.com/search/Bridge%20Over%20Troubled%20Water%20Simon",
+    "active": true
+  },
+  {
+    "id": 1153,
+    "title": "Stairway to Heaven",
+    "artist": "Led Zeppelin",
+    "year": 1971,
+    "search_term": "Stairway to Heaven Led Zeppelin",
+    "spotify_url": "https://open.spotify.com/search/Stairway%20to%20Heaven%20Led%20Zeppelin",
+    "active": true
+  },
+  {
+    "id": 1154,
+    "title": "Lean on Me",
+    "artist": "Bill Withers",
+    "year": 1972,
+    "search_term": "Lean on Me Bill Withers",
+    "spotify_url": "https://open.spotify.com/search/Lean%20on%20Me%20Bill%20Withers",
+    "active": true
+  },
+  {
+    "id": 1155,
+    "title": "Kung Fu Fighting",
+    "artist": "Carl Douglas",
+    "year": 1974,
+    "search_term": "Kung Fu Fighting Carl Douglas",
+    "spotify_url": "https://open.spotify.com/search/Kung%20Fu%20Fighting%20Carl%20Douglas",
+    "active": true
+  },
+  {
+    "id": 1156,
+    "title": "Mamma Mia",
+    "artist": "ABBA",
+    "year": 1975,
+    "search_term": "Mamma Mia ABBA",
+    "spotify_url": "https://open.spotify.com/search/Mamma%20Mia%20ABBA",
+    "active": true
+  },
+  {
+    "id": 1157,
+    "title": "Fernando",
+    "artist": "ABBA",
+    "year": 1976,
+    "search_term": "Fernando ABBA",
+    "spotify_url": "https://open.spotify.com/search/Fernando%20ABBA",
+    "active": true
+  },
+  {
+    "id": 1158,
+    "title": "We Are the Champions",
+    "artist": "Queen",
+    "year": 1977,
+    "search_term": "We Are the Champions Queen",
+    "spotify_url": "https://open.spotify.com/search/We%20Are%20the%20Champions%20Queen",
+    "active": true
+  },
+  {
+    "id": 1159,
+    "title": "Night Fever",
+    "artist": "Bee Gees",
+    "year": 1978,
+    "search_term": "Night Fever Bee Gees",
+    "spotify_url": "https://open.spotify.com/search/Night%20Fever%20Bee%20Gees",
+    "active": true
+  },
+  {
+    "id": 1160,
+    "title": "Another Brick in the Wall (Part 2)",
+    "artist": "Pink Floyd",
+    "year": 1979,
+    "search_term": "Another Brick in the Wall (Part 2) Pink Floyd",
+    "spotify_url": "https://open.spotify.com/search/Another%20Brick%20in%20the%20Wall%20(Part%202)%20Pink%20Floyd",
+    "active": true
+  },
+  {
+    "id": 1161,
+    "title": "I Was Made for Lovin' You",
+    "artist": "Kiss",
+    "year": 1979,
+    "search_term": "I Was Made for Lovin' You Kiss",
+    "spotify_url": "https://open.spotify.com/search/I%20Was%20Made%20for%20Lovin'%20You%20Kiss",
+    "active": true
+  },
+  {
+    "id": 1162,
+    "title": "Wunder gibt es immer wieder",
+    "artist": "Katja Ebstein",
+    "year": 1970,
+    "search_term": "Wunder gibt es immer wieder Katja Ebstein",
+    "spotify_url": "https://open.spotify.com/search/Wunder%20gibt%20es%20immer%20wieder%20Katja%20Ebstein",
+    "active": true
+  },
+  {
+    "id": 1163,
+    "title": "Ich hab die Liebe geseh'n",
+    "artist": "Vicky Leandros",
+    "year": 1972,
+    "search_term": "Ich hab die Liebe geseh'n Vicky Leandros",
+    "spotify_url": "https://open.spotify.com/search/Ich%20hab%20die%20Liebe%20geseh'n%20Vicky%20Leandros",
+    "active": true
+  },
+  {
+    "id": 1164,
+    "title": "Theo, wir fahr'n nach Lodz",
+    "artist": "Vicky Leandros",
+    "year": 1974,
+    "search_term": "Theo, wir fahr'n nach Lodz Vicky Leandros",
+    "spotify_url": "https://open.spotify.com/search/Theo%2C%20wir%20fahr'n%20nach%20Lodz%20Vicky%20Leandros",
+    "active": true
+  },
+  {
+    "id": 1165,
+    "title": "Tränen lügen nicht",
+    "artist": "Michael Holm",
+    "year": 1974,
+    "search_term": "Tränen lügen nicht Michael Holm",
+    "spotify_url": "https://open.spotify.com/search/Tr%C3%A4nen%20l%C3%BCgen%20nicht%20Michael%20Holm",
+    "active": true
+  },
+  {
+    "id": 1166,
+    "title": "Wann wird's mal wieder richtig Sommer?",
+    "artist": "Rudi Carrell",
+    "year": 1975,
+    "search_term": "Wann wird's mal wieder richtig Sommer? Rudi Carrell",
+    "spotify_url": "https://open.spotify.com/search/Wann%20wird's%20mal%20wieder%20richtig%20Sommer%3F%20Rudi%20Carrell",
+    "active": true
+  },
+  {
+    "id": 1167,
+    "title": "Fly, Robin, Fly",
+    "artist": "Silver Convention",
+    "year": 1975,
+    "search_term": "Fly, Robin, Fly Silver Convention",
+    "spotify_url": "https://open.spotify.com/search/Fly%2C%20Robin%2C%20Fly%20Silver%20Convention",
+    "active": true
+  },
+  {
+    "id": 1168,
+    "title": "Ein Bett im Kornfeld",
+    "artist": "Jürgen Drews",
+    "year": 1976,
+    "search_term": "Ein Bett im Kornfeld Jürgen Drews",
+    "spotify_url": "https://open.spotify.com/search/Ein%20Bett%20im%20Kornfeld%20J%C3%BCrgen%20Drews",
+    "active": true
+  },
+  {
+    "id": 1169,
+    "title": "Anita",
+    "artist": "Costa Cordalis",
+    "year": 1976,
+    "search_term": "Anita Costa Cordalis",
+    "spotify_url": "https://open.spotify.com/search/Anita%20Costa%20Cordalis",
+    "active": true
+  },
+  {
+    "id": 1170,
+    "title": "Ti amo",
+    "artist": "Howard Carpendale",
+    "year": 1977,
+    "search_term": "Ti amo Howard Carpendale",
+    "spotify_url": "https://open.spotify.com/search/Ti%20amo%20Howard%20Carpendale",
+    "active": true
+  },
+  {
+    "id": 1171,
+    "title": "Dschinghis Khan",
+    "artist": "Dschinghis Khan",
+    "year": 1979,
+    "search_term": "Dschinghis Khan Dschinghis Khan",
+    "spotify_url": "https://open.spotify.com/search/Dschinghis%20Khan%20Dschinghis%20Khan",
+    "active": true
+  },
+  {
+    "id": 1172,
+    "title": "Call Me",
+    "artist": "Blondie",
+    "year": 1980,
+    "search_term": "Call Me Blondie",
+    "spotify_url": "https://open.spotify.com/search/Call%20Me%20Blondie",
+    "active": true
+  },
+  {
+    "id": 1173,
+    "title": "Physical",
+    "artist": "Olivia Newton-John",
+    "year": 1981,
+    "search_term": "Physical Olivia Newton-John",
+    "spotify_url": "https://open.spotify.com/search/Physical%20Olivia%20Newton-John",
+    "active": true
+  },
+  {
+    "id": 1174,
+    "title": "Come On Eileen",
+    "artist": "Dexys Midnight Runners",
+    "year": 1982,
+    "search_term": "Come On Eileen Dexys Midnight Runners",
+    "spotify_url": "https://open.spotify.com/search/Come%20On%20Eileen%20Dexys%20Midnight%20Runners",
+    "active": true
+  },
+  {
+    "id": 1175,
+    "title": "Sweet Dreams (Are Made of This)",
+    "artist": "Eurythmics",
+    "year": 1983,
+    "search_term": "Sweet Dreams (Are Made of This) Eurythmics",
+    "spotify_url": "https://open.spotify.com/search/Sweet%20Dreams%20(Are%20Made%20of%20This)%20Eurythmics",
+    "active": true
+  },
+  {
+    "id": 1176,
+    "title": "Every Breath You Take",
+    "artist": "The Police",
+    "year": 1983,
+    "search_term": "Every Breath You Take The Police",
+    "spotify_url": "https://open.spotify.com/search/Every%20Breath%20You%20Take%20The%20Police",
+    "active": true
+  },
+  {
+    "id": 1177,
+    "title": "Like a Virgin",
+    "artist": "Madonna",
+    "year": 1984,
+    "search_term": "Like a Virgin Madonna",
+    "spotify_url": "https://open.spotify.com/search/Like%20a%20Virgin%20Madonna",
+    "active": true
+  },
+  {
+    "id": 1178,
+    "title": "Ghostbusters",
+    "artist": "Ray Parker Jr.",
+    "year": 1984,
+    "search_term": "Ghostbusters Ray Parker Jr.",
+    "spotify_url": "https://open.spotify.com/search/Ghostbusters%20Ray%20Parker%20Jr.",
+    "active": true
+  },
+  {
+    "id": 1179,
+    "title": "Money for Nothing",
+    "artist": "Dire Straits",
+    "year": 1985,
+    "search_term": "Money for Nothing Dire Straits",
+    "spotify_url": "https://open.spotify.com/search/Money%20for%20Nothing%20Dire%20Straits",
+    "active": true
+  },
+  {
+    "id": 1180,
+    "title": "With or Without You",
+    "artist": "U2",
+    "year": 1987,
+    "search_term": "With or Without You U2",
+    "spotify_url": "https://open.spotify.com/search/With%20or%20Without%20You%20U2",
+    "active": true
+  },
+  {
+    "id": 1181,
+    "title": "Lambada",
+    "artist": "Kaoma",
+    "year": 1989,
+    "search_term": "Lambada Kaoma",
+    "spotify_url": "https://open.spotify.com/search/Lambada%20Kaoma",
+    "active": true
+  },
+  {
+    "id": 1182,
+    "title": "Polonäse Blankenese",
+    "artist": "Gottlieb Wendehals",
+    "year": 1981,
+    "search_term": "Polonäse Blankenese Gottlieb Wendehals",
+    "spotify_url": "https://open.spotify.com/search/Polon%C3%A4se%20Blankenese%20Gottlieb%20Wendehals",
+    "active": true
+  },
+  {
+    "id": 1183,
+    "title": "Da Da Da",
+    "artist": "Trio",
+    "year": 1982,
+    "search_term": "Da Da Da Trio",
+    "spotify_url": "https://open.spotify.com/search/Da%20Da%20Da%20Trio",
+    "active": true
+  },
+  {
+    "id": 1184,
+    "title": "Ich will Spaß",
+    "artist": "Markus",
+    "year": 1982,
+    "search_term": "Ich will Spaß Markus",
+    "spotify_url": "https://open.spotify.com/search/Ich%20will%20Spa%C3%9F%20Markus",
+    "active": true
+  },
+  {
+    "id": 1185,
+    "title": "Sonderzug nach Pankow",
+    "artist": "Udo Lindenberg",
+    "year": 1983,
+    "search_term": "Sonderzug nach Pankow Udo Lindenberg",
+    "spotify_url": "https://open.spotify.com/search/Sonderzug%20nach%20Pankow%20Udo%20Lindenberg",
+    "active": true
+  },
+  {
+    "id": 1186,
+    "title": "Big in Japan",
+    "artist": "Alphaville",
+    "year": 1984,
+    "search_term": "Big in Japan Alphaville",
+    "spotify_url": "https://open.spotify.com/search/Big%20in%20Japan%20Alphaville",
+    "active": true
+  },
+  {
+    "id": 1187,
+    "title": "Forever Young",
+    "artist": "Alphaville",
+    "year": 1984,
+    "search_term": "Forever Young Alphaville",
+    "spotify_url": "https://open.spotify.com/search/Forever%20Young%20Alphaville",
+    "active": true
+  },
+  {
+    "id": 1188,
+    "title": "You're My Heart, You're My Soul",
+    "artist": "Modern Talking",
+    "year": 1984,
+    "search_term": "You're My Heart, You're My Soul Modern Talking",
+    "spotify_url": "https://open.spotify.com/search/You're%20My%20Heart%2C%20You're%20My%20Soul%20Modern%20Talking",
+    "active": true
+  },
+  {
+    "id": 1189,
+    "title": "Jeanny",
+    "artist": "Falco",
+    "year": 1985,
+    "search_term": "Jeanny Falco",
+    "spotify_url": "https://open.spotify.com/search/Jeanny%20Falco",
+    "active": true
+  },
+  {
+    "id": 1190,
+    "title": "Brother Louie",
+    "artist": "Modern Talking",
+    "year": 1986,
+    "search_term": "Brother Louie Modern Talking",
+    "spotify_url": "https://open.spotify.com/search/Brother%20Louie%20Modern%20Talking",
+    "active": true
+  },
+  {
+    "id": 1191,
+    "title": "Sierra Madre",
+    "artist": "Zillertaler Schürzenjäger",
+    "year": 1987,
+    "search_term": "Sierra Madre Zillertaler Schürzenjäger",
+    "spotify_url": "https://open.spotify.com/search/Sierra%20Madre%20Zillertaler%20Sch%C3%BCrzenj%C3%A4ger",
+    "active": true
+  },
+  {
+    "id": 1192,
+    "title": "Vogue",
+    "artist": "Madonna",
+    "year": 1990,
+    "search_term": "Vogue Madonna",
+    "spotify_url": "https://open.spotify.com/search/Vogue%20Madonna",
+    "active": true
+  },
+  {
+    "id": 1193,
+    "title": "(Everything I Do) I Do It for You",
+    "artist": "Bryan Adams",
+    "year": 1991,
+    "search_term": "(Everything I Do) I Do It for You Bryan Adams",
+    "spotify_url": "https://open.spotify.com/search/(Everything%20I%20Do)%20I%20Do%20It%20for%20You%20Bryan%20Adams",
+    "active": true
+  },
+  {
+    "id": 1194,
+    "title": "Black or White",
+    "artist": "Michael Jackson",
+    "year": 1991,
+    "search_term": "Black or White Michael Jackson",
+    "spotify_url": "https://open.spotify.com/search/Black%20or%20White%20Michael%20Jackson",
+    "active": true
+  },
+  {
+    "id": 1195,
+    "title": "I Will Always Love You",
+    "artist": "Whitney Houston",
+    "year": 1992,
+    "search_term": "I Will Always Love You Whitney Houston",
+    "spotify_url": "https://open.spotify.com/search/I%20Will%20Always%20Love%20You%20Whitney%20Houston",
+    "active": true
+  },
+  {
+    "id": 1196,
+    "title": "What's Up?",
+    "artist": "4 Non Blondes",
+    "year": 1993,
+    "search_term": "What's Up? 4 Non Blondes",
+    "spotify_url": "https://open.spotify.com/search/What's%20Up%3F%204%20Non%20Blondes",
+    "active": true
+  },
+  {
+    "id": 1197,
+    "title": "Back for Good",
+    "artist": "Take That",
+    "year": 1995,
+    "search_term": "Back for Good Take That",
+    "spotify_url": "https://open.spotify.com/search/Back%20for%20Good%20Take%20That",
+    "active": true
+  },
+  {
+    "id": 1198,
+    "title": "Children",
+    "artist": "Robert Miles",
+    "year": 1995,
+    "search_term": "Children Robert Miles",
+    "spotify_url": "https://open.spotify.com/search/Children%20Robert%20Miles",
+    "active": true
+  },
+  {
+    "id": 1199,
+    "title": "Don't Speak",
+    "artist": "No Doubt",
+    "year": 1996,
+    "search_term": "Don't Speak No Doubt",
+    "spotify_url": "https://open.spotify.com/search/Don't%20Speak%20No%20Doubt",
+    "active": true
+  },
+  {
+    "id": 1200,
+    "title": "Bitter Sweet Symphony",
+    "artist": "The Verve",
+    "year": 1997,
+    "search_term": "Bitter Sweet Symphony The Verve",
+    "spotify_url": "https://open.spotify.com/search/Bitter%20Sweet%20Symphony%20The%20Verve",
+    "active": true
+  },
+  {
+    "id": 1201,
+    "title": "Smooth",
+    "artist": "Santana feat. Rob Thomas",
+    "year": 1999,
+    "search_term": "Smooth Santana",
+    "spotify_url": "https://open.spotify.com/search/Smooth%20Santana",
+    "active": true
+  },
+  {
+    "id": 1202,
+    "title": "Das Boot",
+    "artist": "U96",
+    "year": 1991,
+    "search_term": "Das Boot U96",
+    "spotify_url": "https://open.spotify.com/search/Das%20Boot%20U96",
+    "active": true
+  },
+  {
+    "id": 1203,
+    "title": "Mr. Vain",
+    "artist": "Culture Beat",
+    "year": 1993,
+    "search_term": "Mr. Vain Culture Beat",
+    "spotify_url": "https://open.spotify.com/search/Mr.%20Vain%20Culture%20Beat",
+    "active": true
+  },
+  {
+    "id": 1204,
+    "title": "Alles nur geklaut",
+    "artist": "Die Prinzen",
+    "year": 1993,
+    "search_term": "Alles nur geklaut Die Prinzen",
+    "spotify_url": "https://open.spotify.com/search/Alles%20nur%20geklaut%20Die%20Prinzen",
+    "active": true
+  },
+  {
+    "id": 1205,
+    "title": "Schrei nach Liebe",
+    "artist": "Die Ärzte",
+    "year": 1993,
+    "search_term": "Schrei nach Liebe Die Ärzte",
+    "spotify_url": "https://open.spotify.com/search/Schrei%20nach%20Liebe%20Die%20%C3%84rzte",
+    "active": true
+  },
+  {
+    "id": 1206,
+    "title": "Sie ist weg",
+    "artist": "Die Fantastischen Vier",
+    "year": 1995,
+    "search_term": "Sie ist weg Die Fantastischen Vier",
+    "spotify_url": "https://open.spotify.com/search/Sie%20ist%20weg%20Die%20Fantastischen%20Vier",
+    "active": true
+  },
+  {
+    "id": 1207,
+    "title": "Coco Jamboo",
+    "artist": "Mr. President",
+    "year": 1996,
+    "search_term": "Coco Jamboo Mr. President",
+    "spotify_url": "https://open.spotify.com/search/Coco%20Jamboo%20Mr.%20President",
+    "active": true
+  },
+  {
+    "id": 1208,
+    "title": "Verlieben, verloren, vergessen, verzeih'n",
+    "artist": "Wolfgang Petry",
+    "year": 1996,
+    "search_term": "Verlieben, verloren, vergessen, verzeih'n Wolfgang Petry",
+    "spotify_url": "https://open.spotify.com/search/Verlieben%2C%20verloren%2C%20vergessen%2C%20verzeih'n%20Wolfgang%20Petry",
+    "active": true
+  },
+  {
+    "id": 1209,
+    "title": "Du hast",
+    "artist": "Rammstein",
+    "year": 1997,
+    "search_term": "Du hast Rammstein",
+    "spotify_url": "https://open.spotify.com/search/Du%20hast%20Rammstein",
+    "active": true
+  },
+  {
+    "id": 1210,
+    "title": "Männer sind Schweine",
+    "artist": "Die Ärzte",
+    "year": 1998,
+    "search_term": "Männer sind Schweine Die Ärzte",
+    "spotify_url": "https://open.spotify.com/search/M%C3%A4nner%20sind%20Schweine%20Die%20%C3%84rzte",
+    "active": true
+  },
+  {
+    "id": 1211,
+    "title": "Anton aus Tirol",
+    "artist": "DJ Ötzi",
+    "year": 1999,
+    "search_term": "Anton aus Tirol DJ Ötzi",
+    "spotify_url": "https://open.spotify.com/search/Anton%20aus%20Tirol%20DJ%20%C3%96tzi",
+    "active": true
+  },
+  {
+    "id": 1212,
+    "title": "It's My Life",
+    "artist": "Bon Jovi",
+    "year": 2000,
+    "search_term": "It's My Life Bon Jovi",
+    "spotify_url": "https://open.spotify.com/search/It's%20My%20Life%20Bon%20Jovi",
+    "active": true
+  },
+  {
+    "id": 1213,
+    "title": "Oops!... I Did It Again",
+    "artist": "Britney Spears",
+    "year": 2000,
+    "search_term": "Oops!... I Did It Again Britney Spears",
+    "spotify_url": "https://open.spotify.com/search/Oops!...%20I%20Did%20It%20Again%20Britney%20Spears",
+    "active": true
+  },
+  {
+    "id": 1214,
+    "title": "In the End",
+    "artist": "Linkin Park",
+    "year": 2001,
+    "search_term": "In the End Linkin Park",
+    "spotify_url": "https://open.spotify.com/search/In%20the%20End%20Linkin%20Park",
+    "active": true
+  },
+  {
+    "id": 1215,
+    "title": "Whenever, Wherever",
+    "artist": "Shakira",
+    "year": 2001,
+    "search_term": "Whenever, Wherever Shakira",
+    "spotify_url": "https://open.spotify.com/search/Whenever%2C%20Wherever%20Shakira",
+    "active": true
+  },
+  {
+    "id": 1216,
+    "title": "Aserejé (The Ketchup Song)",
+    "artist": "Las Ketchup",
+    "year": 2002,
+    "search_term": "Aserejé (The Ketchup Song) Las Ketchup",
+    "spotify_url": "https://open.spotify.com/search/Aserej%C3%A9%20(The%20Ketchup%20Song)%20Las%20Ketchup",
+    "active": true
+  },
+  {
+    "id": 1217,
+    "title": "Crazy in Love",
+    "artist": "Beyoncé feat. Jay-Z",
+    "year": 2003,
+    "search_term": "Crazy in Love Beyoncé",
+    "spotify_url": "https://open.spotify.com/search/Crazy%20in%20Love%20Beyonc%C3%A9",
+    "active": true
+  },
+  {
+    "id": 1218,
+    "title": "Where Is the Love?",
+    "artist": "The Black Eyed Peas",
+    "year": 2003,
+    "search_term": "Where Is the Love? The Black Eyed Peas",
+    "spotify_url": "https://open.spotify.com/search/Where%20Is%20the%20Love%3F%20The%20Black%20Eyed%20Peas",
+    "active": true
+  },
+  {
+    "id": 1219,
+    "title": "You're Beautiful",
+    "artist": "James Blunt",
+    "year": 2005,
+    "search_term": "You're Beautiful James Blunt",
+    "spotify_url": "https://open.spotify.com/search/You're%20Beautiful%20James%20Blunt",
+    "active": true
+  },
+  {
+    "id": 1220,
+    "title": "SexyBack",
+    "artist": "Justin Timberlake",
+    "year": 2006,
+    "search_term": "SexyBack Justin Timberlake",
+    "spotify_url": "https://open.spotify.com/search/SexyBack%20Justin%20Timberlake",
+    "active": true
+  },
+  {
+    "id": 1221,
+    "title": "I Kissed a Girl",
+    "artist": "Katy Perry",
+    "year": 2008,
+    "search_term": "I Kissed a Girl Katy Perry",
+    "spotify_url": "https://open.spotify.com/search/I%20Kissed%20a%20Girl%20Katy%20Perry",
+    "active": true
+  },
+  {
+    "id": 1222,
+    "title": "Wadde hadde dudde da?",
+    "artist": "Stefan Raab",
+    "year": 2000,
+    "search_term": "Wadde hadde dudde da? Stefan Raab",
+    "spotify_url": "https://open.spotify.com/search/Wadde%20hadde%20dudde%20da%3F%20Stefan%20Raab",
+    "active": true
+  },
+  {
+    "id": 1223,
+    "title": "Du hast mich tausendmal belogen",
+    "artist": "Andrea Berg",
+    "year": 2001,
+    "search_term": "Du hast mich tausendmal belogen Andrea Berg",
+    "spotify_url": "https://open.spotify.com/search/Du%20hast%20mich%20tausendmal%20belogen%20Andrea%20Berg",
+    "active": true
+  },
+  {
+    "id": 1224,
+    "title": "Superjeilezick",
+    "artist": "Brings",
+    "year": 2001,
+    "search_term": "Superjeilezick Brings",
+    "spotify_url": "https://open.spotify.com/search/Superjeilezick%20Brings",
+    "active": true
+  },
+  {
+    "id": 1225,
+    "title": "Mensch",
+    "artist": "Herbert Grönemeyer",
+    "year": 2002,
+    "search_term": "Mensch Herbert Grönemeyer",
+    "spotify_url": "https://open.spotify.com/search/Mensch%20Herbert%20Gr%C3%B6nemeyer",
+    "active": true
+  },
+  {
+    "id": 1226,
+    "title": "Perfekte Welle",
+    "artist": "Juli",
+    "year": 2004,
+    "search_term": "Perfekte Welle Juli",
+    "spotify_url": "https://open.spotify.com/search/Perfekte%20Welle%20Juli",
+    "active": true
+  },
+  {
+    "id": 1227,
+    "title": "Schnappi, das kleine Krokodil",
+    "artist": "Schnappi",
+    "year": 2004,
+    "search_term": "Schnappi, das kleine Krokodil Schnappi",
+    "spotify_url": "https://open.spotify.com/search/Schnappi%2C%20das%20kleine%20Krokodil%20Schnappi",
+    "active": true
+  },
+  {
+    "id": 1228,
+    "title": "Durch den Monsun",
+    "artist": "Tokio Hotel",
+    "year": 2005,
+    "search_term": "Durch den Monsun Tokio Hotel",
+    "spotify_url": "https://open.spotify.com/search/Durch%20den%20Monsun%20Tokio%20Hotel",
+    "active": true
+  },
+  {
+    "id": 1229,
+    "title": "54, 74, 90, 2006",
+    "artist": "Sportfreunde Stiller",
+    "year": 2006,
+    "search_term": "54, 74, 90, 2006 Sportfreunde Stiller",
+    "spotify_url": "https://open.spotify.com/search/54%2C%2074%2C%2090%2C%202006%20Sportfreunde%20Stiller",
+    "active": true
+  },
+  {
+    "id": 1230,
+    "title": "Vom selben Stern",
+    "artist": "Ich + Ich",
+    "year": 2007,
+    "search_term": "Vom selben Stern Ich + Ich",
+    "spotify_url": "https://open.spotify.com/search/Vom%20selben%20Stern%20Ich%20%2B%20Ich",
+    "active": true
+  },
+  {
+    "id": 1231,
+    "title": "Haus am See",
+    "artist": "Peter Fox",
+    "year": 2008,
+    "search_term": "Haus am See Peter Fox",
+    "spotify_url": "https://open.spotify.com/search/Haus%20am%20See%20Peter%20Fox",
+    "active": true
+  },
+  {
+    "id": 1232,
+    "title": "Waka Waka (This Time for Africa)",
+    "artist": "Shakira",
+    "year": 2010,
+    "search_term": "Waka Waka (This Time for Africa) Shakira",
+    "spotify_url": "https://open.spotify.com/search/Waka%20Waka%20(This%20Time%20for%20Africa)%20Shakira",
+    "active": true
+  },
+  {
+    "id": 1233,
+    "title": "Somebody That I Used to Know",
+    "artist": "Gotye feat. Kimbra",
+    "year": 2011,
+    "search_term": "Somebody That I Used to Know Gotye",
+    "spotify_url": "https://open.spotify.com/search/Somebody%20That%20I%20Used%20to%20Know%20Gotye",
+    "active": true
+  },
+  {
+    "id": 1234,
+    "title": "Thrift Shop",
+    "artist": "Macklemore & Ryan Lewis",
+    "year": 2012,
+    "search_term": "Thrift Shop Macklemore",
+    "spotify_url": "https://open.spotify.com/search/Thrift%20Shop%20Macklemore",
+    "active": true
+  },
+  {
+    "id": 1235,
+    "title": "Counting Stars",
+    "artist": "OneRepublic",
+    "year": 2013,
+    "search_term": "Counting Stars OneRepublic",
+    "spotify_url": "https://open.spotify.com/search/Counting%20Stars%20OneRepublic",
+    "active": true
+  },
+  {
+    "id": 1236,
+    "title": "Royals",
+    "artist": "Lorde",
+    "year": 2013,
+    "search_term": "Royals Lorde",
+    "spotify_url": "https://open.spotify.com/search/Royals%20Lorde",
+    "active": true
+  },
+  {
+    "id": 1237,
+    "title": "Thinking Out Loud",
+    "artist": "Ed Sheeran",
+    "year": 2014,
+    "search_term": "Thinking Out Loud Ed Sheeran",
+    "spotify_url": "https://open.spotify.com/search/Thinking%20Out%20Loud%20Ed%20Sheeran",
+    "active": true
+  },
+  {
+    "id": 1238,
+    "title": "See You Again",
+    "artist": "Wiz Khalifa feat. Charlie Puth",
+    "year": 2015,
+    "search_term": "See You Again Wiz Khalifa",
+    "spotify_url": "https://open.spotify.com/search/See%20You%20Again%20Wiz%20Khalifa",
+    "active": true
+  },
+  {
+    "id": 1239,
+    "title": "Cheap Thrills",
+    "artist": "Sia",
+    "year": 2016,
+    "search_term": "Cheap Thrills Sia",
+    "spotify_url": "https://open.spotify.com/search/Cheap%20Thrills%20Sia",
+    "active": true
+  },
+  {
+    "id": 1240,
+    "title": "Havana",
+    "artist": "Camila Cabello",
+    "year": 2017,
+    "search_term": "Havana Camila Cabello",
+    "spotify_url": "https://open.spotify.com/search/Havana%20Camila%20Cabello",
+    "active": true
+  },
+  {
+    "id": 1241,
+    "title": "Perfect",
+    "artist": "Ed Sheeran",
+    "year": 2017,
+    "search_term": "Perfect Ed Sheeran",
+    "spotify_url": "https://open.spotify.com/search/Perfect%20Ed%20Sheeran",
+    "active": true
+  },
+  {
+    "id": 1242,
+    "title": "Satellite",
+    "artist": "Lena",
+    "year": 2010,
+    "search_term": "Satellite Lena",
+    "spotify_url": "https://open.spotify.com/search/Satellite%20Lena",
+    "active": true
+  },
+  {
+    "id": 1243,
+    "title": "Nur noch kurz die Welt retten",
+    "artist": "Tim Bendzko",
+    "year": 2011,
+    "search_term": "Nur noch kurz die Welt retten Tim Bendzko",
+    "spotify_url": "https://open.spotify.com/search/Nur%20noch%20kurz%20die%20Welt%20retten%20Tim%20Bendzko",
+    "active": true
+  },
+  {
+    "id": 1244,
+    "title": "Lila Wolken",
+    "artist": "Marteria, Yasha & Miss Platnum",
+    "year": 2012,
+    "search_term": "Lila Wolken Marteria",
+    "spotify_url": "https://open.spotify.com/search/Lila%20Wolken%20Marteria",
+    "active": true
+  },
+  {
+    "id": 1245,
+    "title": "Leider geil",
+    "artist": "Deichkind",
+    "year": 2012,
+    "search_term": "Leider geil Deichkind",
+    "spotify_url": "https://open.spotify.com/search/Leider%20geil%20Deichkind",
+    "active": true
+  },
+  {
+    "id": 1246,
+    "title": "Applaus, Applaus",
+    "artist": "Sportfreunde Stiller",
+    "year": 2013,
+    "search_term": "Applaus, Applaus Sportfreunde Stiller",
+    "spotify_url": "https://open.spotify.com/search/Applaus%2C%20Applaus%20Sportfreunde%20Stiller",
+    "active": true
+  },
+  {
+    "id": 1247,
+    "title": "Mein Herz",
+    "artist": "Beatrice Egli",
+    "year": 2013,
+    "search_term": "Mein Herz Beatrice Egli",
+    "spotify_url": "https://open.spotify.com/search/Mein%20Herz%20Beatrice%20Egli",
+    "active": true
+  },
+  {
+    "id": 1248,
+    "title": "Prayer in C",
+    "artist": "Lilly Wood & The Prick & Robin Schulz",
+    "year": 2014,
+    "search_term": "Prayer in C Lilly Wood",
+    "spotify_url": "https://open.spotify.com/search/Prayer%20in%20C%20Lilly%20Wood",
+    "active": true
+  },
+  {
+    "id": 1249,
+    "title": "Lieblingsmensch",
+    "artist": "Namika",
+    "year": 2015,
+    "search_term": "Lieblingsmensch Namika",
+    "spotify_url": "https://open.spotify.com/search/Lieblingsmensch%20Namika",
+    "active": true
+  },
+  {
+    "id": 1250,
+    "title": "80 Millionen",
+    "artist": "Max Giesinger",
+    "year": 2016,
+    "search_term": "80 Millionen Max Giesinger",
+    "spotify_url": "https://open.spotify.com/search/80%20Millionen%20Max%20Giesinger",
+    "active": true
+  },
+  {
+    "id": 1251,
+    "title": "Palmen aus Plastik",
+    "artist": "Bonez MC & RAF Camora",
+    "year": 2016,
+    "search_term": "Palmen aus Plastik Bonez MC",
+    "spotify_url": "https://open.spotify.com/search/Palmen%20aus%20Plastik%20Bonez%20MC",
+    "active": true
   }
 ]
