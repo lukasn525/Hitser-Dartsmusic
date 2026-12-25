@@ -291,6 +291,12 @@ export default function Host({ onMenu }) {
     setError('');
   }
 
+  // Spiel hinter sich lassen und zurück ins Startmenü (Sitzung wird vergessen)
+  function toMenu() {
+    newGame();
+    onMenu();
+  }
+
   function onFiles(e) {
     const files = e.target.files;
     if (!files?.length) return;
@@ -462,8 +468,8 @@ export default function Host({ onMenu }) {
         <div className="card center">
           <p>{error || 'Lade Raum …'}</p>
           {error && (
-            <button className="btn" onClick={newGame}>
-              Neues Spiel
+            <button className="btn" onClick={toMenu}>
+              Zum Startmenü
             </button>
           )}
         </div>
@@ -504,8 +510,8 @@ export default function Host({ onMenu }) {
         onLater={() => {
           setMenu(false);
           audioRef.current?.pause();
-          if (room.status === 'finished') newGame();
-          onMenu();
+          if (room.status === 'finished') toMenu();
+          else onMenu();
         }}
         danger={
           room.status === 'finished'
@@ -513,10 +519,11 @@ export default function Host({ onMenu }) {
             : {
                 label: 'Spiel für alle beenden',
                 cta: 'Ja, für alle beenden',
-                confirm: 'Die Runde wird abgebrochen und alle sehen sofort das Endergebnis mit dem aktuellen Punktestand.',
+                confirm: 'Die Runde wird abgebrochen und du kommst ins Startmenü. Die Mitspieler sehen den Endstand und kommen von dort ebenfalls ins Startmenü.',
                 action: async () => {
                   await finish();
                   setMenu(false);
+                  toMenu();
                 },
               }
         }
@@ -686,8 +693,8 @@ export default function Host({ onMenu }) {
           <LiveTable players={players} showRound={false} showJokers={room.year_mode !== 'exact'} />
         </div>
         <Dock>
-          <button className="btn primary big" onClick={newGame}>
-            Neues Spiel
+          <button className="btn primary big" onClick={toMenu}>
+            Zum Startmenü
           </button>
         </Dock>
         </>

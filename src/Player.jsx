@@ -138,7 +138,7 @@ export default function Player({ initialCode = '', fresh = false, onMenu }) {
       onRoom: (r) => {
         if (!r) {
           save(null);
-          setMe(null);
+          onMenu();
           return;
         }
         setRoom(r);
@@ -245,9 +245,11 @@ export default function Player({ initialCode = '', fresh = false, onMenu }) {
             Du bist <strong>Platz {rank}</strong> mit {self?.score ?? 0} Punkten
           </p>
           <LiveTable players={players} highlightId={me.playerId} showRound={false} showJokers={room.year_mode !== 'exact'} />
-          <button className="btn" onClick={leave}>
-            Zum Startmenü
-          </button>
+          <Dock>
+            <button className="btn primary big" onClick={leave}>
+              Zum Startmenü
+            </button>
+          </Dock>
         </div>
       )}
 
