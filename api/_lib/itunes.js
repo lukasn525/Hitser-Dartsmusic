@@ -47,7 +47,7 @@ function titleScore(r, title) {
   return 0;
 }
 
-const VARIANT = /remix|rem\/x|\blive\b|hardstyle|hardcore|acoustic|bootleg|\bmix\b|version|sped up|slowed/i;
+const VARIANT = /remix|rem\/x|\blive\b|hardstyle|hardcore|acoustic|bootleg|\bmix\b|versi[oó]n|\bedit\b|sped up|slowed|neuaufnahme|re-?recorded/i;
 
 function score(r, title, artist) {
   const ts = titleScore(r, title);
@@ -65,7 +65,7 @@ function score(r, title, artist) {
     const no = normArtist(o);
     if (no && hay.includes(no)) s += 4; // z. B. "vs. JXL" -> den JXL-Remix bevorzugen
   }
-  if (/karaoke|tribute|cover|instrumental|made famous|in the style/i.test(`${r.trackName} ${r.artistName} ${r.collectionName}`)) s -= 8;
+  if (/karaoke|tribute|cover|instrumental|made famous|in the style|kids\b|schlagerkids|kinderlieder/i.test(`${r.trackName} ${r.artistName} ${r.collectionName}`)) s -= 8;
   if (VARIANT.test(r.trackName) && !VARIANT.test(title)) s -= 3; // Original bevorzugen
   return s;
 }
