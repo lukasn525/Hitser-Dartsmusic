@@ -2257,5 +2257,554 @@
     "search_term": "Astronaut Sido",
     "spotify_url": "https://open.spotify.com/search/Astronaut%20Sido",
     "active": true
+  },
+  {
+    "id": 1252,
+    "title": "Hotel California",
+    "artist": "Eagles",
+    "year": 1977,
+    "search_term": "Hotel California Eagles",
+    "spotify_url": "https://open.spotify.com/search/Hotel%20California%20Eagles",
+    "active": true
+  },
+  {
+    "id": 1253,
+    "title": "Le Freak",
+    "artist": "Chic",
+    "year": 1978,
+    "search_term": "Le Freak Chic",
+    "spotify_url": "https://open.spotify.com/search/Le%20Freak%20Chic",
+    "active": true
+  },
+  {
+    "id": 1254,
+    "title": "Heart of Glass",
+    "artist": "Blondie",
+    "year": 1979,
+    "search_term": "Heart of Glass Blondie",
+    "spotify_url": "https://open.spotify.com/search/Heart%20of%20Glass%20Blondie",
+    "active": true
+  },
+  {
+    "id": 1255,
+    "title": "Don't Stop Me Now",
+    "artist": "Queen",
+    "year": 1979,
+    "search_term": "Don't Stop Me Now Queen",
+    "spotify_url": "https://open.spotify.com/search/Don't%20Stop%20Me%20Now%20Queen",
+    "active": true
+  },
+  {
+    "id": 1256,
+    "title": "Rivers of Babylon",
+    "artist": "Boney M.",
+    "year": 1978,
+    "search_term": "Rivers of Babylon Boney M.",
+    "spotify_url": "https://open.spotify.com/search/Rivers%20of%20Babylon%20Boney%20M.",
+    "active": true
+  },
+  {
+    "id": 1257,
+    "title": "Billie Jean",
+    "artist": "Michael Jackson",
+    "year": 1983,
+    "search_term": "Billie Jean Michael Jackson",
+    "spotify_url": "https://open.spotify.com/search/Billie%20Jean%20Michael%20Jackson",
+    "active": true
+  },
+  {
+    "id": 1258,
+    "title": "Relax",
+    "artist": "Frankie Goes to Hollywood",
+    "year": 1983,
+    "search_term": "Relax Frankie Goes to Hollywood",
+    "spotify_url": "https://open.spotify.com/search/Relax%20Frankie%20Goes%20to%20Hollywood",
+    "active": true
+  },
+  {
+    "id": 1259,
+    "title": "Walk Like an Egyptian",
+    "artist": "The Bangles",
+    "year": 1986,
+    "search_term": "Walk Like an Egyptian The Bangles",
+    "spotify_url": "https://open.spotify.com/search/Walk%20Like%20an%20Egyptian%20The%20Bangles",
+    "active": true
+  },
+  {
+    "id": 1260,
+    "title": "La Isla Bonita",
+    "artist": "Madonna",
+    "year": 1987,
+    "search_term": "La Isla Bonita Madonna",
+    "spotify_url": "https://open.spotify.com/search/La%20Isla%20Bonita%20Madonna",
+    "active": true
+  },
+  {
+    "id": 1261,
+    "title": "Don't Worry, Be Happy",
+    "artist": "Bobby McFerrin",
+    "year": 1988,
+    "search_term": "Don't Worry, Be Happy Bobby McFerrin",
+    "spotify_url": "https://open.spotify.com/search/Don't%20Worry%2C%20Be%20Happy%20Bobby%20McFerrin",
+    "active": true
+  },
+  {
+    "id": 1262,
+    "title": "Pump Up the Jam",
+    "artist": "Technotronic",
+    "year": 1989,
+    "search_term": "Pump Up the Jam Technotronic",
+    "spotify_url": "https://open.spotify.com/search/Pump%20Up%20the%20Jam%20Technotronic",
+    "active": true
+  },
+  {
+    "id": 1263,
+    "title": "Nothing Compares 2 U",
+    "artist": "Sinéad O'Connor",
+    "year": 1990,
+    "search_term": "Nothing Compares 2 U Sinéad O'Connor",
+    "spotify_url": "https://open.spotify.com/search/Nothing%20Compares%202%20U%20Sin%C3%A9ad%20O'Connor",
+    "active": true
+  },
+  {
+    "id": 1264,
+    "title": "It's My Life",
+    "artist": "Dr. Alban",
+    "year": 1992,
+    "search_term": "It's My Life Dr. Alban",
+    "spotify_url": "https://open.spotify.com/search/It's%20My%20Life%20Dr.%20Alban",
+    "active": true
+  },
+  {
+    "id": 1265,
+    "title": "Insomnia",
+    "artist": "Faithless",
+    "year": 1995,
+    "search_term": "Insomnia Faithless",
+    "spotify_url": "https://open.spotify.com/search/Insomnia%20Faithless",
+    "active": true
+  },
+  {
+    "id": 1266,
+    "title": "Torn",
+    "artist": "Natalie Imbruglia",
+    "year": 1997,
+    "search_term": "Torn Natalie Imbruglia",
+    "spotify_url": "https://open.spotify.com/search/Torn%20Natalie%20Imbruglia",
+    "active": true
+  },
+  {
+    "id": 1267,
+    "title": "Blue (Da Ba Dee)",
+    "artist": "Eiffel 65",
+    "year": 1998,
+    "search_term": "Blue (Da Ba Dee) Eiffel 65",
+    "spotify_url": "https://open.spotify.com/search/Blue%20(Da%20Ba%20Dee)%20Eiffel%2065",
+    "active": true
+  },
+  {
+    "id": 1268,
+    "title": "No Scrubs",
+    "artist": "TLC",
+    "year": 1999,
+    "search_term": "No Scrubs TLC",
+    "spotify_url": "https://open.spotify.com/search/No%20Scrubs%20TLC",
+    "active": true
+  },
+  {
+    "id": 1269,
+    "title": "Bye Bye Bye",
+    "artist": "NSYNC",
+    "year": 2000,
+    "search_term": "Bye Bye Bye NSYNC",
+    "spotify_url": "https://open.spotify.com/search/Bye%20Bye%20Bye%20NSYNC",
+    "active": true
+  },
+  {
+    "id": 1270,
+    "title": "Lady Marmalade",
+    "artist": "Christina Aguilera, Lil' Kim, Mýa & P!nk",
+    "year": 2001,
+    "search_term": "Lady Marmalade Christina Aguilera",
+    "spotify_url": "https://open.spotify.com/search/Lady%20Marmalade%20Christina%20Aguilera",
+    "active": true
+  },
+  {
+    "id": 1271,
+    "title": "Complicated",
+    "artist": "Avril Lavigne",
+    "year": 2002,
+    "search_term": "Complicated Avril Lavigne",
+    "spotify_url": "https://open.spotify.com/search/Complicated%20Avril%20Lavigne",
+    "active": true
+  },
+  {
+    "id": 1272,
+    "title": "In da Club",
+    "artist": "50 Cent",
+    "year": 2003,
+    "search_term": "In da Club 50 Cent",
+    "spotify_url": "https://open.spotify.com/search/In%20da%20Club%2050%20Cent",
+    "active": true
+  },
+  {
+    "id": 1273,
+    "title": "Crazy",
+    "artist": "Gnarls Barkley",
+    "year": 2006,
+    "search_term": "Crazy Gnarls Barkley",
+    "spotify_url": "https://open.spotify.com/search/Crazy%20Gnarls%20Barkley",
+    "active": true
+  },
+  {
+    "id": 1274,
+    "title": "Hot n Cold",
+    "artist": "Katy Perry",
+    "year": 2008,
+    "search_term": "Hot n Cold Katy Perry",
+    "spotify_url": "https://open.spotify.com/search/Hot%20n%20Cold%20Katy%20Perry",
+    "active": true
+  },
+  {
+    "id": 1275,
+    "title": "Tik Tok",
+    "artist": "Kesha",
+    "year": 2009,
+    "search_term": "Tik Tok Kesha",
+    "spotify_url": "https://open.spotify.com/search/Tik%20Tok%20Kesha",
+    "active": true
+  },
+  {
+    "id": 1276,
+    "title": "Dynamite",
+    "artist": "Taio Cruz",
+    "year": 2010,
+    "search_term": "Dynamite Taio Cruz",
+    "spotify_url": "https://open.spotify.com/search/Dynamite%20Taio%20Cruz",
+    "active": true
+  },
+  {
+    "id": 1277,
+    "title": "We Found Love",
+    "artist": "Rihanna feat. Calvin Harris",
+    "year": 2011,
+    "search_term": "We Found Love Rihanna",
+    "spotify_url": "https://open.spotify.com/search/We%20Found%20Love%20Rihanna",
+    "active": true
+  },
+  {
+    "id": 1278,
+    "title": "Rather Be",
+    "artist": "Clean Bandit feat. Jess Glynne",
+    "year": 2014,
+    "search_term": "Rather Be Clean Bandit",
+    "spotify_url": "https://open.spotify.com/search/Rather%20Be%20Clean%20Bandit",
+    "active": true
+  },
+  {
+    "id": 1279,
+    "title": "Sugar",
+    "artist": "Maroon 5",
+    "year": 2015,
+    "search_term": "Sugar Maroon 5",
+    "spotify_url": "https://open.spotify.com/search/Sugar%20Maroon%205",
+    "active": true
+  },
+  {
+    "id": 1280,
+    "title": "Believer",
+    "artist": "Imagine Dragons",
+    "year": 2017,
+    "search_term": "Believer Imagine Dragons",
+    "spotify_url": "https://open.spotify.com/search/Believer%20Imagine%20Dragons",
+    "active": true
+  },
+  {
+    "id": 1281,
+    "title": "Señorita",
+    "artist": "Shawn Mendes & Camila Cabello",
+    "year": 2019,
+    "search_term": "Señorita Shawn Mendes",
+    "spotify_url": "https://open.spotify.com/search/Se%C3%B1orita%20Shawn%20Mendes",
+    "active": true
+  },
+  {
+    "id": 1282,
+    "title": "Schöne Maid",
+    "artist": "Tony Marshall",
+    "year": 1971,
+    "search_term": "Schöne Maid Tony Marshall",
+    "spotify_url": "https://open.spotify.com/search/Sch%C3%B6ne%20Maid%20Tony%20Marshall",
+    "active": true
+  },
+  {
+    "id": 1283,
+    "title": "Es fährt ein Zug nach Nirgendwo",
+    "artist": "Christian Anders",
+    "year": 1972,
+    "search_term": "Es fährt ein Zug nach Nirgendwo Christian Anders",
+    "spotify_url": "https://open.spotify.com/search/Es%20f%C3%A4hrt%20ein%20Zug%20nach%20Nirgendwo%20Christian%20Anders",
+    "active": true
+  },
+  {
+    "id": 1284,
+    "title": "Der Junge mit der Mundharmonika",
+    "artist": "Bernd Clüver",
+    "year": 1973,
+    "search_term": "Der Junge mit der Mundharmonika Bernd Clüver",
+    "spotify_url": "https://open.spotify.com/search/Der%20Junge%20mit%20der%20Mundharmonika%20Bernd%20Cl%C3%BCver",
+    "active": true
+  },
+  {
+    "id": 1285,
+    "title": "Die kleine Kneipe",
+    "artist": "Peter Alexander",
+    "year": 1976,
+    "search_term": "Die kleine Kneipe Peter Alexander",
+    "spotify_url": "https://open.spotify.com/search/Die%20kleine%20Kneipe%20Peter%20Alexander",
+    "active": true
+  },
+  {
+    "id": 1286,
+    "title": "Ich möcht' so gern Dave Dudley hör'n",
+    "artist": "Truck Stop",
+    "year": 1978,
+    "search_term": "Ich möcht' so gern Dave Dudley hör'n Truck Stop",
+    "spotify_url": "https://open.spotify.com/search/Ich%20m%C3%B6cht'%20so%20gern%20Dave%20Dudley%20h%C3%B6r'n%20Truck%20Stop",
+    "active": true
+  },
+  {
+    "id": 1287,
+    "title": "Goldener Reiter",
+    "artist": "Joachim Witt",
+    "year": 1981,
+    "search_term": "Goldener Reiter Joachim Witt",
+    "spotify_url": "https://open.spotify.com/search/Goldener%20Reiter%20Joachim%20Witt",
+    "active": true
+  },
+  {
+    "id": 1288,
+    "title": "Nur geträumt",
+    "artist": "Nena",
+    "year": 1982,
+    "search_term": "Nur geträumt Nena",
+    "spotify_url": "https://open.spotify.com/search/Nur%20getr%C3%A4umt%20Nena",
+    "active": true
+  },
+  {
+    "id": 1289,
+    "title": "Der Kommissar",
+    "artist": "Falco",
+    "year": 1981,
+    "search_term": "Der Kommissar Falco",
+    "spotify_url": "https://open.spotify.com/search/Der%20Kommissar%20Falco",
+    "active": true
+  },
+  {
+    "id": 1290,
+    "title": "Bruttosozialprodukt",
+    "artist": "Geier Sturzflug",
+    "year": 1983,
+    "search_term": "Bruttosozialprodukt Geier Sturzflug",
+    "spotify_url": "https://open.spotify.com/search/Bruttosozialprodukt%20Geier%20Sturzflug",
+    "active": true
+  },
+  {
+    "id": 1291,
+    "title": "Codo … düse im Sauseschritt",
+    "artist": "DÖF",
+    "year": 1983,
+    "search_term": "Codo … düse im Sauseschritt DÖF",
+    "spotify_url": "https://open.spotify.com/search/Codo%20%E2%80%A6%20d%C3%BCse%20im%20Sauseschritt%20D%C3%96F",
+    "active": true
+  },
+  {
+    "id": 1292,
+    "title": "1000 und 1 Nacht (Zoom!)",
+    "artist": "Klaus Lage",
+    "year": 1984,
+    "search_term": "1000 und 1 Nacht (Zoom!) Klaus Lage",
+    "spotify_url": "https://open.spotify.com/search/1000%20und%201%20Nacht%20(Zoom!)%20Klaus%20Lage",
+    "active": true
+  },
+  {
+    "id": 1293,
+    "title": "Ohne dich (schlaf' ich heut' nacht nicht ein)",
+    "artist": "Münchener Freiheit",
+    "year": 1985,
+    "search_term": "Ohne dich (schlaf' ich heut' nacht nicht ein) Münchener Freiheit",
+    "spotify_url": "https://open.spotify.com/search/Ohne%20dich%20(schlaf'%20ich%20heut'%20nacht%20nicht%20ein)%20M%C3%BCnchener%20Freiheit",
+    "active": true
+  },
+  {
+    "id": 1294,
+    "title": "Ba-Ba-Banküberfall",
+    "artist": "Erste Allgemeine Verunsicherung",
+    "year": 1985,
+    "search_term": "Ba-Ba-Banküberfall Erste Allgemeine Verunsicherung",
+    "spotify_url": "https://open.spotify.com/search/Ba-Ba-Bank%C3%BCberfall%20Erste%20Allgemeine%20Verunsicherung",
+    "active": true
+  },
+  {
+    "id": 1295,
+    "title": "I Am from Austria",
+    "artist": "Rainhard Fendrich",
+    "year": 1990,
+    "search_term": "I Am from Austria Rainhard Fendrich",
+    "spotify_url": "https://open.spotify.com/search/I%20Am%20from%20Austria%20Rainhard%20Fendrich",
+    "active": true
+  },
+  {
+    "id": 1296,
+    "title": "Die da!?!",
+    "artist": "Die Fantastischen Vier",
+    "year": 1992,
+    "search_term": "Die da!?! Die Fantastischen Vier",
+    "spotify_url": "https://open.spotify.com/search/Die%20da!%3F!%20Die%20Fantastischen%20Vier",
+    "active": true
+  },
+  {
+    "id": 1297,
+    "title": "Küssen verboten",
+    "artist": "Die Prinzen",
+    "year": 1992,
+    "search_term": "Küssen verboten Die Prinzen",
+    "spotify_url": "https://open.spotify.com/search/K%C3%BCssen%20verboten%20Die%20Prinzen",
+    "active": true
+  },
+  {
+    "id": 1298,
+    "title": "Mädchen",
+    "artist": "Lucilectric",
+    "year": 1994,
+    "search_term": "Mädchen Lucilectric",
+    "spotify_url": "https://open.spotify.com/search/M%C3%A4dchen%20Lucilectric",
+    "active": true
+  },
+  {
+    "id": 1299,
+    "title": "Zehn kleine Jägermeister",
+    "artist": "Die Toten Hosen",
+    "year": 1996,
+    "search_term": "Zehn kleine Jägermeister Die Toten Hosen",
+    "spotify_url": "https://open.spotify.com/search/Zehn%20kleine%20J%C3%A4germeister%20Die%20Toten%20Hosen",
+    "active": true
+  },
+  {
+    "id": 1300,
+    "title": "Ein Schwein namens Männer",
+    "artist": "Die Ärzte",
+    "year": 1998,
+    "search_term": "Ein Schwein namens Männer Die Ärzte",
+    "spotify_url": "https://open.spotify.com/search/Ein%20Schwein%20namens%20M%C3%A4nner%20Die%20%C3%84rzte",
+    "active": true
+  },
+  {
+    "id": 1301,
+    "title": "Ein Kompliment",
+    "artist": "Sportfreunde Stiller",
+    "year": 2002,
+    "search_term": "Ein Kompliment Sportfreunde Stiller",
+    "spotify_url": "https://open.spotify.com/search/Ein%20Kompliment%20Sportfreunde%20Stiller",
+    "active": true
+  },
+  {
+    "id": 1302,
+    "title": "Geile Zeit",
+    "artist": "Juli",
+    "year": 2004,
+    "search_term": "Geile Zeit Juli",
+    "spotify_url": "https://open.spotify.com/search/Geile%20Zeit%20Juli",
+    "active": true
+  },
+  {
+    "id": 1303,
+    "title": "Der Holzmichl",
+    "artist": "De Randfichten",
+    "year": 2004,
+    "search_term": "Der Holzmichl De Randfichten",
+    "spotify_url": "https://open.spotify.com/search/Der%20Holzmichl%20De%20Randfichten",
+    "active": true
+  },
+  {
+    "id": 1304,
+    "title": "Nur ein Wort",
+    "artist": "Wir sind Helden",
+    "year": 2005,
+    "search_term": "Nur ein Wort Wir sind Helden",
+    "spotify_url": "https://open.spotify.com/search/Nur%20ein%20Wort%20Wir%20sind%20Helden",
+    "active": true
+  },
+  {
+    "id": 1305,
+    "title": "Das Beste",
+    "artist": "Silbermond",
+    "year": 2006,
+    "search_term": "Das Beste Silbermond",
+    "spotify_url": "https://open.spotify.com/search/Das%20Beste%20Silbermond",
+    "active": true
+  },
+  {
+    "id": 1306,
+    "title": "Das rote Pferd",
+    "artist": "Markus Becker",
+    "year": 2007,
+    "search_term": "Das rote Pferd Markus Becker",
+    "spotify_url": "https://open.spotify.com/search/Das%20rote%20Pferd%20Markus%20Becker",
+    "active": true
+  },
+  {
+    "id": 1307,
+    "title": "Disco Pogo",
+    "artist": "Die Atzen",
+    "year": 2008,
+    "search_term": "Disco Pogo Die Atzen",
+    "spotify_url": "https://open.spotify.com/search/Disco%20Pogo%20Die%20Atzen",
+    "active": true
+  },
+  {
+    "id": 1308,
+    "title": "Geboren um zu leben",
+    "artist": "Unheilig",
+    "year": 2010,
+    "search_term": "Geboren um zu leben Unheilig",
+    "spotify_url": "https://open.spotify.com/search/Geboren%20um%20zu%20leben%20Unheilig",
+    "active": true
+  },
+  {
+    "id": 1309,
+    "title": "I sing a Liad für di",
+    "artist": "Andreas Gabalier",
+    "year": 2011,
+    "search_term": "I sing a Liad für di Andreas Gabalier",
+    "spotify_url": "https://open.spotify.com/search/I%20sing%20a%20Liad%20f%C3%BCr%20di%20Andreas%20Gabalier",
+    "active": true
+  },
+  {
+    "id": 1310,
+    "title": "Easy",
+    "artist": "Cro",
+    "year": 2012,
+    "search_term": "Easy Cro",
+    "spotify_url": "https://open.spotify.com/search/Easy%20Cro",
+    "active": true
+  },
+  {
+    "id": 1311,
+    "title": "Au revoir",
+    "artist": "Mark Forster feat. Sido",
+    "year": 2014,
+    "search_term": "Au revoir Mark Forster",
+    "spotify_url": "https://open.spotify.com/search/Au%20revoir%20Mark%20Forster",
+    "active": true
+  },
+  {
+    "id": 1312,
+    "title": "Feuerwerk",
+    "artist": "Wincent Weiss",
+    "year": 2017,
+    "search_term": "Feuerwerk Wincent Weiss",
+    "spotify_url": "https://open.spotify.com/search/Feuerwerk%20Wincent%20Weiss",
+    "active": true
   }
 ]
