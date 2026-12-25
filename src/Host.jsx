@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { fetchPlayers, rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles, norm } from './songs.js';
-import { AnsweredStrip, CountUpYear, LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+import { AnsweredStrip, CountUpYear, LiveTable, Logo, Podium, TimerRing, useCountdown, usePausedStart } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
@@ -231,7 +231,7 @@ export default function Host() {
       await rpc('start_round', { p_room: session.roomId, p_secret: session.secret, p_song: songId });
       // sofort lokal auf "läuft" schalten, damit nicht schon der nächste Song vorbereitet wird
       setRoom((r) =>
-        r ? { ...r, status: 'playing', phase: 'song', player_phase_started_at: null, round: r.round + 1, revealed_song_id: null } : r
+        r ? { ...r, status: 'playing', phase: 'song', player_phase_started_at: null, paused_at: null, round: r.round + 1, revealed_song_id: null } : r
       );
       setCurrentSongId(songId);
       setRoundStart(Date.now());
@@ -301,8 +301,12 @@ export default function Host() {
   const inPlayerPhase = room?.status === 'playing' && room?.phase === 'player';
   const inSongPhase = room?.status === 'playing' && room?.phase === 'song';
   const inSongReveal = room?.status === 'playing' && room?.phase === 'song_reveal';
-  const songLeft = useCountdown(inSongPhase ? roundStart : null, duration_);
-  const playerLeft = useCountdown(inPlayerPhase ? playerPhaseStart : null, PLAYER_SECONDS);
+  // Pause hält Song und Timer an (Server friert die Zeit für Punkte/Fristen ebenfalls ein)
+  const paused = (inSongPhase || inPlayerPhase) && !!room?.paused_at;
+  const [songStart, songPausedAt] = usePausedStart(inSongPhase ? roundStart : null, paused && inSongPhase);
+  const [phaseStart, phasePausedAt] = usePausedStart(inPlayerPhase ? playerPhaseStart : null, paused && inPlayerPhase);
+  const songLeft = useCountdown(songStart, duration_, songPausedAt);
+  const playerLeft = useCountdown(phaseStart, PLAYER_SECONDS, phasePausedAt);
   const phaseLeft = inPlayerPhase ? playerLeft : songLeft;
   const answered = room ? players.filter((p) => p.last_answered_round === room.round).length : 0;
   const finished = room ? players.filter((p) => p.last_player_round === room.round).length : 0;
@@ -312,7 +316,7 @@ export default function Host() {
     phaseRef.current = true;
     try {
       await rpc('start_player_phase', { p_room: session.roomId, p_secret: session.secret });
-      setRoom((r) => (r ? { ...r, phase: 'player', player_phase_started_at: new Date().toISOString() } : r));
+      setRoom((r) => (r ? { ...r, phase: 'player', player_phase_started_at: new Date().toISOString(), paused_at: null } : r));
       setPlayerPhaseStart(Date.now());
       // Song für die Jahr-Frage nochmal von vorn
       const a = audioRef.current;
@@ -326,6 +330,34 @@ export default function Host() {
     }
   }, [session]);
 
+  async function setPause(on) {
+    if (!session) return;
+    setRoom((r) => (r ? { ...r, paused_at: on ? new Date().toISOString() : null } : r));
+    try {
+      await rpc('set_pause', { p_room: session.roomId, p_secret: session.secret, p_paused: on });
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  function togglePlay() {
+    if (paused) {
+      setPause(false);
+      playAudio();
+    } else if (playing) {
+      audioRef.current.pause();
+      if (inSongPhase || inPlayerPhase) setPause(true);
+    } else {
+      playAudio();
+    }
+  }
+
+  function restart() {
+    audioRef.current.currentTime = 0;
+    if (paused) setPause(false);
+    playAudio();
+  }
+
   // Phase 1 endet NUR per Klick des Admins („Jahr-Frage starten“); bis dahin läuft der Song weiter
   const songPhaseDone = inSongPhase && (songLeft === 0 || (players.length > 0 && answered >= players.length));
 
@@ -334,7 +366,7 @@ export default function Host() {
     if (!session) return;
     try {
       await rpc('reveal_song', { p_room: session.roomId, p_secret: session.secret });
-      setRoom((r) => (r ? { ...r, phase: 'song_reveal', revealed_song_id: currentSongId } : r));
+      setRoom((r) => (r ? { ...r, phase: 'song_reveal', revealed_song_id: currentSongId, paused_at: null } : r));
       setPlayers(await fetchPlayers(session.roomId)); // Ergebnisse sofort zeigen
     } catch (e) {
       setError(e.message);
@@ -508,7 +540,7 @@ export default function Host() {
           ) : (
             <>
               <p className="phase">{inPlayerPhase ? 'Aus welchem Jahr ist der Song?' : 'Welcher Song läuft?'}</p>
-              <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} />
+              <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} paused={paused} />
               <p className="answered">
                 {inPlayerPhase
                   ? `${finished} / ${players.length} haben das Jahr getippt`
@@ -547,16 +579,10 @@ export default function Host() {
             </button>
           )}
           <div className="row">
-            <button className="btn" onClick={() => (playing ? audioRef.current.pause() : playAudio())}>
-              {playing ? '⏸ Pause' : '▶ Weiter'}
+            <button className={`btn ${paused ? 'primary' : ''}`} onClick={togglePlay}>
+              {playing && !paused ? '⏸ Pause' : '▶ Weiter'}
             </button>
-            <button
-              className="btn"
-              onClick={() => {
-                audioRef.current.currentTime = 0;
-                playAudio();
-              }}
-            >
+            <button className="btn" onClick={restart}>
               ⟲ Von vorn
             </button>
             {song && (

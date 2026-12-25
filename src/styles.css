@@ -461,6 +461,26 @@ p {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+.timer.paused .timer-fg {
+  stroke: var(--muted);
+}
+.timer.paused span {
+  opacity: 0.55;
+}
+.timer-paused {
+  position: absolute;
+  bottom: 22%;
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pause-note {
+  color: var(--amber, #fbbf24);
+  font-weight: 700;
+}
 
 /* Bühne (Host während der Runde) */
 .stage {

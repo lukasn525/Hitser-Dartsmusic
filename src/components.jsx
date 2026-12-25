@@ -2,24 +2,47 @@ import { useEffect, useRef, useState } from 'react';
 
 export const AVATARS = ['⛷️', '🏂', '🎿', '🍺', '🥨', '🧀', '🏔️', '❄️', '🦌', '🔥', '🎧', '🕺'];
 
-export function useCountdown(startedAtMs, durationSec) {
+export function useCountdown(startedAtMs, durationSec, pausedAtMs = null) {
   const [, setTick] = useState(0);
   useEffect(() => {
-    if (!startedAtMs) return;
+    if (!startedAtMs || pausedAtMs) return;
     const t = setInterval(() => setTick((n) => n + 1), 200);
     return () => clearInterval(t);
-  }, [startedAtMs]);
+  }, [startedAtMs, pausedAtMs]);
   if (!startedAtMs) return durationSec;
-  const left = Math.ceil(durationSec - (Date.now() - startedAtMs) / 1000);
+  const left = Math.ceil(durationSec - ((pausedAtMs ?? Date.now()) - startedAtMs) / 1000);
   return Math.max(0, Math.min(durationSec, left));
 }
 
-export function TimerRing({ left, total, size = 120 }) {
+// Pause: Countdown einfrieren und beim Weiterspielen den Start um die Pausendauer verschieben.
+// Gemessen mit der eigenen Uhr, damit falsch gehende Handy-Uhren keine Rolle spielen.
+export function usePausedStart(startedAtMs, paused) {
+  const [shift, setShift] = useState(0);
+  const [pausedAt, setPausedAt] = useState(paused ? Date.now() : null);
+  const pausedRef = useRef(pausedAt);
+  useEffect(() => {
+    setShift(0);
+  }, [startedAtMs]);
+  useEffect(() => {
+    if (paused && pausedRef.current == null) {
+      pausedRef.current = Date.now();
+      setPausedAt(pausedRef.current);
+    } else if (!paused && pausedRef.current != null) {
+      const gap = Date.now() - pausedRef.current;
+      pausedRef.current = null;
+      setPausedAt(null);
+      setShift((s) => s + gap);
+    }
+  }, [paused]);
+  return [startedAtMs ? startedAtMs + shift : startedAtMs, pausedAt];
+}
+
+export function TimerRing({ left, total, size = 120, paused = false }) {
   const r = size / 2 - 8;
   const c = 2 * Math.PI * r;
   const frac = total ? left / total : 0;
   return (
-    <div className="timer" style={{ width: size, height: size }}>
+    <div className={`timer ${paused ? 'paused' : ''}`} style={{ width: size, height: size }}>
       <svg width={size} height={size}>
         <circle cx={size / 2} cy={size / 2} r={r} className="timer-bg" />
         <circle
@@ -32,6 +55,7 @@ export function TimerRing({ left, total, size = 120 }) {
         />
       </svg>
       <span>{left}</span>
+      {paused && size >= 120 && <em className="timer-paused">Pause</em>}
     </div>
   );
 }

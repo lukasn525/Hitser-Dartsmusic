@@ -90,6 +90,7 @@ import {
   TimerRing,
   YearWheel,
   useCountdown,
+  usePausedStart,
   useCover,
 } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
@@ -326,7 +327,9 @@ function roundStartMs(room) {
 
 function Guess({ room, me, self, players }) {
   const startRef = useRef(roundStartMs(room));
-  const songLeft = useCountdown(startRef.current, room.round_duration);
+  const songPaused = room.phase === 'song' && !!room.paused_at;
+  const [songStart, songPausedAt] = usePausedStart(startRef.current, songPaused);
+  const songLeft = useCountdown(songStart, room.round_duration, songPausedAt);
   const songDone = self?.last_answered_round === room.round;
   const playerDone = self?.last_player_round === room.round;
   const [localSongDone, setLocalSongDone] = useState(false);
@@ -364,10 +367,10 @@ function Guess({ room, me, self, players }) {
       />
     );
   }
-  return <SongQuestion room={room} me={me} left={songLeft} onDone={finishSong} />;
+  return <SongQuestion room={room} me={me} left={songLeft} paused={songPaused} onDone={finishSong} />;
 }
 
-function SongQuestion({ room, me, left, onDone }) {
+function SongQuestion({ room, me, left, paused, onDone }) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -399,10 +402,12 @@ function SongQuestion({ room, me, left, onDone }) {
   return (
     <div className="card guessing">
       <div className="guess-head">
-        <TimerRing left={left} total={room.round_duration} size={72} />
+        <TimerRing left={left} total={room.round_duration} size={72} paused={paused} />
         <div>
           <h2>Welcher Song läuft?</h2>
-          <p className="muted small">Richtig = so viele Punkte wie Sekunden übrig</p>
+          <p className="muted small">
+            {paused ? <span className="pause-note">⏸ Pause – Zeit angehalten</span> : 'Richtig = so viele Punkte wie Sekunden übrig'}
+          </p>
         </div>
       </div>
       <input
@@ -457,7 +462,9 @@ function YearQuestion({ room, me, jokersLeft, onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [startedAt, setStartedAt] = useState(null);
-  const left = useCountdown(startedAt, PLAYER_SECONDS);
+  const yearPaused = room.phase === 'player' && !!room.paused_at;
+  const [yearStart, yearPausedAt] = usePausedStart(startedAt, yearPaused);
+  const left = useCountdown(yearStart, PLAYER_SECONDS, yearPausedAt);
 
   // Jahre holen (beim Eintippen nur Zeit/Joker); Timer läuft ab Start der gemeinsamen Jahr-Phase
   useEffect(() => {
@@ -536,11 +543,17 @@ function YearQuestion({ room, me, jokersLeft, onDone }) {
   return (
     <div className="card guessing">
       <div className="guess-head">
-        <TimerRing left={startedAt ? left : PLAYER_SECONDS} total={PLAYER_SECONDS} size={72} />
+        <TimerRing left={startedAt ? left : PLAYER_SECONDS} total={PLAYER_SECONDS} size={72} paused={yearPaused} />
         <div>
           <h2>Aus welchem Jahr?</h2>
           <p className="muted small">
-            {exact ? 'Exakt = 15 Punkte, pro Jahr daneben 3 weniger' : 'Richtig = so viele Punkte wie Sekunden übrig'}
+            {yearPaused ? (
+              <span className="pause-note">⏸ Pause – Zeit angehalten</span>
+            ) : exact ? (
+              'Exakt = 15 Punkte, pro Jahr daneben 3 weniger'
+            ) : (
+              'Richtig = so viele Punkte wie Sekunden übrig'
+            )}
           </p>
         </div>
       </div>
