@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { fetchPlayers, rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles } from './songs.js';
-import { LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+import { AnsweredStrip, CountUpYear, LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
@@ -457,7 +457,9 @@ export default function Host() {
             ) : (
               <ul className="names">
                 {players.map((p) => (
-                  <li key={p.id}>{p.name}</li>
+                  <li key={p.id}>
+                    {p.avatar || '⛷️'} {p.name}
+                  </li>
                 ))}
               </ul>
             )}
@@ -478,7 +480,7 @@ export default function Host() {
               <ul className="songresults">
                 {players.map((p) => (
                   <li key={p.id} className={p.last_round_correct ? 'ok' : 'no'}>
-                    {p.last_round_correct ? '✓' : '✗'} {p.name}
+                    {p.avatar || '⛷️'} {p.name}
                     {p.last_round_correct ? <strong> +{p.last_round_points}</strong> : null}
                   </li>
                 ))}
@@ -500,6 +502,11 @@ export default function Host() {
                       : 'Alle haben den Song getippt ✓'
                     : `${answered} / ${players.length} haben den Song getippt`}
               </p>
+              <AnsweredStrip
+                big
+                players={players}
+                isDone={(p) => (inPlayerPhase ? p.last_player_round === room.round : p.last_answered_round === room.round)}
+              />
               {inSongPhase && (
                 <button className={`btn big ${songPhaseDone ? 'primary' : ''}`} onClick={revealSong}>
                   Song auflösen ▶
@@ -561,7 +568,12 @@ export default function Host() {
             <div className="songline-text">
               <strong>{song.title}</strong>
               <span className="muted"> – {song.artist}</span>
-              <div className="yearline">📅 <strong>{song.year}</strong></div>
+              <div className="yearline">
+                📅{' '}
+                <strong>
+                  <CountUpYear year={song.year} />
+                </strong>
+              </div>
             </div>
             <div className="row">
               <a className="btn spotify small" href={song.spotify_url} target="_blank" rel="noreferrer">

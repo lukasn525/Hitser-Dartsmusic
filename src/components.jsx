@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+export const AVATARS = ['⛷️', '🏂', '🎿', '🍺', '🥨', '🧀', '🏔️', '❄️', '🦌', '🔥', '🎧', '🕺'];
 
 export function useCountdown(startedAtMs, durationSec) {
   const [, setTick] = useState(0);
@@ -94,7 +96,10 @@ export function LiveTable({ players, highlightId, showRound = true, showJokers =
                 {showRound && diff > 0 && <span className="up">▲{diff}</span>}
                 {showRound && diff < 0 && <span className="down">▼{-diff}</span>}
               </td>
-              <td className="l pname">{p.name}</td>
+              <td className="l pname">
+                <span className="av">{p.avatar || '⛷️'}</span>
+                {p.name}
+              </td>
               {showRound && <td>{mark(p.last_round_correct)}</td>}
               {showRound && <td>{mark(p.last_round_player_correct)}</td>}
               {showRound && <td className={p.last_round_points > 0 ? 'plus' : 'zero'}>{p.last_round_points > 0 ? `+${p.last_round_points}` : '0'}</td>}
@@ -117,7 +122,10 @@ export function Podium({ players }) {
       {order.map((p, i) =>
         p ? (
           <div key={p.id} className={`step s${place[i]}`}>
-            <span className="pname">{p.name}</span>
+            <span className="medal">{['🥇', '🥈', '🥉'][place[i] - 1]}</span>
+            <span className="pname">
+              {p.avatar || '⛷️'} {p.name}
+            </span>
             <span className="pts">{p.score}</span>
             <div className="block">{place[i]}</div>
           </div>
@@ -162,4 +170,142 @@ export function LogoMark() {
       <ellipse cx="17" cy="39" rx="3" ry="2.2" fill="#ef4444" />
     </svg>
   );
+}
+
+// Wer hat schon geantwortet? Avatare leuchten auf, sobald jemand getippt hat.
+export function AnsweredStrip({ players, isDone, big = false }) {
+  if (!players.length) return null;
+  return (
+    <ul className={`answered-strip ${big ? 'big' : ''}`}>
+      {players.map((p) => {
+        const done = isDone(p);
+        return (
+          <li key={p.id} className={done ? 'done' : ''} title={p.name}>
+            <span className="av">{p.avatar || '⛷️'}</span>
+            <span className="nm">{p.name}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// Jahr am Rad drehen (Scroll-Snap), für den Modus "Jahr eintippen"
+const WHEEL_ITEM = 52;
+export function YearWheel({ min = 1950, max = new Date().getFullYear(), value, onChange }) {
+  const ref = useRef(null);
+  const timer = useRef(null);
+  const years = [];
+  for (let y = min; y <= max; y++) years.push(y);
+
+  useEffect(() => {
+    if (ref.current) ref.current.scrollTop = (value - min) * WHEEL_ITEM;
+    // nur beim ersten Anzeigen positionieren
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function onScroll() {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      const y = Math.min(max, Math.max(min, min + Math.round(el.scrollTop / WHEEL_ITEM)));
+      if (y !== value) onChange(y);
+    }, 60);
+  }
+
+  function step(d) {
+    const y = Math.min(max, Math.max(min, value + d));
+    onChange(y);
+    ref.current?.scrollTo({ top: (y - min) * WHEEL_ITEM, behavior: 'smooth' });
+  }
+
+  return (
+    <div className="wheel-wrap">
+      <button type="button" className="wheel-step" onClick={() => step(-1)} aria-label="Ein Jahr früher">
+        −
+      </button>
+      <div className="wheel" ref={ref} onScroll={onScroll}>
+        <div className="wheel-pad" />
+        {years.map((y) => (
+          <div key={y} className={`wheel-item ${y === value ? 'on' : ''}`}>
+            {y}
+          </div>
+        ))}
+        <div className="wheel-pad" />
+      </div>
+      <button type="button" className="wheel-step" onClick={() => step(1)} aria-label="Ein Jahr später">
+        +
+      </button>
+    </div>
+  );
+}
+
+// Jahreszahl zählt bei der Auflösung kurz hoch und bleibt dann stehen
+export function CountUpYear({ year }) {
+  const [shown, setShown] = useState(year - 25);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShown(year);
+      return;
+    }
+    const start = performance.now();
+    const from = year - 25;
+    let raf;
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / 900);
+      setShown(Math.round(from + (year - from) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [year]);
+  return <span className="countup">{shown}</span>;
+}
+
+// kleiner Schneeflocken-Burst + kurze Vibration bei richtiger Antwort
+export function SnowBurst({ show }) {
+  useEffect(() => {
+    if (show) navigator.vibrate?.([40, 30, 60]);
+  }, [show]);
+  if (!show) return null;
+  const flakes = Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    const r = 80 + (i % 3) * 28;
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r - 10, d: (i % 4) * 0.04 };
+  });
+  return (
+    <div className="burst" aria-hidden="true">
+      {flakes.map((f, i) => (
+        <span key={i} style={{ '--x': `${f.x}px`, '--y': `${f.y}px`, animationDelay: `${f.d}s` }}>
+          ❄
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// Albumcover für die Handys (gleiche Vorschau-API wie beim Admin, per CDN gecacht)
+const coverCache = new Map();
+export function useCover(song) {
+  const [url, setUrl] = useState(() => (song ? coverCache.get(song.id) || null : null));
+  useEffect(() => {
+    if (!song) return;
+    if (coverCache.has(song.id)) {
+      setUrl(coverCache.get(song.id));
+      return;
+    }
+    let off = false;
+    fetch(`/api/preview?${new URLSearchParams({ title: song.title, artist: song.artist })}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.retry) coverCache.set(song.id, d.artworkUrl || null);
+        if (!off) setUrl(d.artworkUrl || null);
+      })
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [song]);
+  return url;
 }

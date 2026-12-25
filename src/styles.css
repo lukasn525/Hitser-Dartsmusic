@@ -47,7 +47,7 @@ body::after {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 32vh;
+  height: 22vh;
   z-index: -1;
   pointer-events: none;
   background:
@@ -589,7 +589,7 @@ p {
 /* Podest */
 .podium {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   align-items: end;
   width: 100%;
@@ -927,4 +927,189 @@ p {
   background: var(--panel-2);
   color: var(--muted);
   font-size: 1.8rem;
+}
+
+/* Avatare */
+.avatars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+.avatar {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+.avatar.on {
+  border-color: var(--ice);
+  background: rgba(56, 189, 248, 0.16);
+  transform: scale(1.06);
+}
+.livetable .av {
+  margin-right: 6px;
+}
+
+/* Wer hat schon getippt? */
+.answered-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.answered-strip li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 56px;
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.25s, filter 0.25s, transform 0.25s;
+}
+.answered-strip li.done {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-3px);
+}
+.answered-strip .av {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  font-size: 1.3rem;
+}
+.answered-strip li.done .av {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18);
+}
+.answered-strip .nm {
+  font-size: 0.72rem;
+  color: var(--muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.answered-strip.big li {
+  width: 84px;
+}
+.answered-strip.big .av {
+  width: 60px;
+  height: 60px;
+  font-size: 1.9rem;
+}
+.answered-strip.big .nm {
+  font-size: 0.9rem;
+}
+
+/* Jahresrad */
+.wheel-wrap {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  gap: 10px;
+}
+.wheel-step {
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wheel {
+  height: 156px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: 16px;
+  background:
+    linear-gradient(rgba(56, 189, 248, 0.14), rgba(56, 189, 248, 0.14)) center / 100% 52px no-repeat,
+    rgba(3, 10, 24, 0.55);
+  border: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+.wheel-pad {
+  height: 52px;
+}
+.wheel-item {
+  height: 52px;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: color 0.15s, font-size 0.15s;
+}
+.wheel-item.on {
+  color: var(--text);
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+/* Auflösung */
+.countup {
+  font-variant-numeric: tabular-nums;
+}
+.cover.small {
+  width: min(160px, 45vw);
+  border-radius: 12px;
+}
+.card {
+  position: relative;
+}
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.burst span {
+  position: absolute;
+  color: #e0f2fe;
+  font-size: 1.1rem;
+  opacity: 0;
+  animation: flake 0.9s ease-out forwards;
+}
+@keyframes flake {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}
+
+/* Podest */
+.step .medal {
+  font-size: 1.6rem;
+  line-height: 1;
 }

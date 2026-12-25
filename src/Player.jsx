@@ -79,7 +79,19 @@ function useMixedSearch(query) {
 
   return state;
 }
-import { LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.jsx';
+import {
+  AVATARS,
+  AnsweredStrip,
+  CountUpYear,
+  LiveTable,
+  Logo,
+  Podium,
+  SnowBurst,
+  TimerRing,
+  YearWheel,
+  useCountdown,
+  useCover,
+} from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-player';
@@ -165,7 +177,7 @@ export default function Player() {
           <ul className="names">
             {players.map((p) => (
               <li key={p.id} className={p.id === me.playerId ? 'me' : ''}>
-                {p.name}
+                {p.avatar || '⛷️'} {p.name}
               </li>
             ))}
           </ul>
@@ -173,7 +185,7 @@ export default function Player() {
       )}
 
       {room.status === 'playing' && (
-        <Guess key={room.round} room={room} me={me} self={self} />
+        <Guess key={room.round} room={room} me={me} self={self} players={players} />
       )}
 
       {room.status === 'reveal' && (
@@ -209,6 +221,7 @@ export default function Player() {
 function Join({ initialCode, onJoined }) {
   const [code, setCode] = useState(initialCode.toUpperCase());
   const [name, setName] = useState(() => localStorage.getItem('wq-name') || '');
+  const [avatar, setAvatar] = useState(() => localStorage.getItem('wq-avatar') || AVATARS[0]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -217,9 +230,10 @@ function Join({ initialCode, onJoined }) {
     setBusy(true);
     setError('');
     try {
-      const data = await rpc('join_room', { p_code: code, p_name: name });
+      const data = await rpc('join_room', { p_code: code, p_name: name, p_avatar: avatar });
       const row = Array.isArray(data) ? data[0] : data;
       localStorage.setItem('wq-name', name.trim());
+      localStorage.setItem('wq-avatar', avatar);
       onJoined({ playerId: row.player_id, roomId: row.room_id, code: code.trim().toUpperCase(), name: name.trim() });
     } catch (err) {
       setError(err.message);
@@ -256,6 +270,22 @@ function Join({ initialCode, onJoined }) {
             autoComplete="nickname"
           />
         </label>
+        <div className="field">
+          Dein Avatar
+          <div className="avatars">
+            {AVATARS.map((a) => (
+              <button
+                type="button"
+                key={a}
+                className={avatar === a ? 'avatar on' : 'avatar'}
+                onClick={() => setAvatar(a)}
+                aria-label={`Avatar ${a}`}
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+        </div>
         <button className="btn primary big" disabled={busy || code.length !== 4 || !name.trim()}>
           Beitreten
         </button>
@@ -294,7 +324,7 @@ function roundStartMs(room) {
   return Math.min(s, now);
 }
 
-function Guess({ room, me, self }) {
+function Guess({ room, me, self, players }) {
   const startRef = useRef(roundStartMs(room));
   const songLeft = useCountdown(startRef.current, room.round_duration);
   const songDone = self?.last_answered_round === room.round;
@@ -306,28 +336,21 @@ function Guess({ room, me, self }) {
 
   // Phase 2: alle gemeinsam bei der Jahr-Frage
   if (room.phase === 'player') {
-    if (playerDone || localPlayerDone) return <Waiting room={room} text="Warte auf die Auflösung …" />;
+    if (playerDone || localPlayerDone)
+      return (
+        <Waiting
+          room={room}
+          text="Warte auf die Auflösung …"
+          players={players}
+          isDone={(p) => p.last_player_round === room.round}
+        />
+      );
     return <YearQuestion room={room} me={me} jokersLeft={self?.jokers_left ?? 0} onDone={finishPlayer} />;
   }
   // Zwischenschritt: Song ist aufgelöst, gleich kommt die Jahr-Frage
   if (room.phase === 'song_reveal') {
     const song = room.revealed_song_id ? songById.get(room.revealed_song_id) : null;
-    const ok = self?.last_round_correct;
-    return (
-      <div className="card center">
-        <div className={`verdict ${ok ? 'ok' : 'no'}`}>
-          {ok ? `Richtig! +${self.last_round_points}` : ok === false ? 'Leider falsch' : 'Keine Antwort'}
-        </div>
-        {song && (
-          <div className="reveal small">
-            <p className="muted">Der Song war</p>
-            <h1>{song.title}</h1>
-            <p className="artist">{song.artist}</p>
-          </div>
-        )}
-        <p className="muted">Gleich kommt die Frage: Aus welchem Jahr ist der Song?</p>
-      </div>
-    );
+    return <SongRevealCard song={song} ok={self?.last_round_correct} points={self?.last_round_points} />;
   }
   // Phase 1: Song raten, danach auf die anderen warten
   if (songDone || localSongDone || songLeft === 0) {
@@ -336,6 +359,8 @@ function Guess({ room, me, self }) {
         room={room}
         title={songLeft === 0 && !songDone && !localSongDone ? 'Zeit ist um' : 'Antwort abgegeben'}
         text="Gleich löst der Admin den Song auf …"
+        players={players}
+        isDone={(p) => p.last_answered_round === room.round}
       />
     );
   }
@@ -424,7 +449,7 @@ function SongQuestion({ room, me, left, onDone }) {
 
 function YearQuestion({ room, me, jokersLeft, onDone }) {
   const exact = room.year_mode === 'exact';
-  const [typed, setTyped] = useState('');
+  const [wheelYear, setWheelYear] = useState(1995);
   const [options, setOptions] = useState(null);
   const [jokerUsed, setJokerUsed] = useState(false);
   const [jokers, setJokers] = useState(jokersLeft);
@@ -485,7 +510,7 @@ function YearQuestion({ room, me, jokersLeft, onDone }) {
   }
 
   async function submit() {
-    const answer = exact ? typed : picked;
+    const answer = exact ? String(wheelYear) : picked;
     if (!answer) return;
     setBusy(true);
     setError('');
@@ -529,19 +554,9 @@ function YearQuestion({ room, me, jokersLeft, onDone }) {
             submit();
           }}
         >
-          <input
-            className="input year"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value.replace(/\D/g, '').slice(0, 4))}
-            placeholder="19__"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoComplete="off"
-            autoFocus
-            enterKeyHint="send"
-          />
-          <button className="btn primary big" disabled={typed.length !== 4 || busy || left === 0}>
-            {typed.length === 4 ? `${typed} abschicken` : 'Jahr eintippen'}
+          <YearWheel value={wheelYear} onChange={setWheelYear} />
+          <button className="btn primary big" disabled={busy || left === 0}>
+            {wheelYear} abschicken
           </button>
         </form>
       ) : (
@@ -566,8 +581,9 @@ function YearQuestion({ room, me, jokersLeft, onDone }) {
   );
 }
 
-function Waiting({ room, title = 'Antworten abgegeben', text }) {
+function Waiting({ room, title = 'Antworten abgegeben', text, players = [], isDone }) {
   const g = loadGuess(room);
+  const done = isDone ? players.filter(isDone).length : 0;
   return (
     <div className="card center">
       <h2>{title}</h2>
@@ -578,6 +594,34 @@ function Waiting({ room, title = 'Antworten abgegeben', text }) {
       )}
       {g.year && <p className="guess">📅 {g.year}</p>}
       <p className="muted">{text}</p>
+      {isDone && players.length > 1 && (
+        <>
+          <p className="small muted">
+            {done} von {players.length} haben getippt
+          </p>
+          <AnsweredStrip players={players} isDone={isDone} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function SongRevealCard({ song, ok, points }) {
+  const cover = useCover(song);
+  return (
+    <div className="card center">
+      <SnowBurst show={!!ok} />
+      <div className={`verdict ${ok ? 'ok' : 'no'}`}>
+        {ok ? `Richtig! +${points}` : ok === false ? 'Leider falsch' : 'Keine Antwort'}
+      </div>
+      {song && (
+        <div className="reveal small">
+          {cover ? <img className="cover small" src={cover} alt="" /> : <div className="cover small placeholder">♪</div>}
+          <h1>{song.title}</h1>
+          <p className="artist">{song.artist}</p>
+        </div>
+      )}
+      <p className="muted">Gleich kommt die Frage: Aus welchem Jahr ist der Song?</p>
     </div>
   );
 }
@@ -588,8 +632,10 @@ function RoundResult({ room, self, rank, players, me }) {
   const yearOk = self?.last_round_player_correct;
   const myYear = loadGuess(room).year;
   const pts = self?.last_round_points ?? 0;
+  const cover = useCover(song);
   return (
     <div className="card center">
+      <SnowBurst show={!!yearOk} />
       <div className={`verdict ${pts > 0 ? 'ok' : 'no'}`}>{pts > 0 ? `+${pts} Punkte` : 'Keine Punkte'}</div>
       <div className="checks">
         <span className={songOk ? 'ok' : 'no'}>{songOk ? '✓' : '✗'} Song</span>
@@ -597,10 +643,13 @@ function RoundResult({ room, self, rank, players, me }) {
       </div>
       {song && (
         <div className="reveal small">
+          {cover && <img className="cover small" src={cover} alt="" />}
           <h1>{song.title}</h1>
           <p className="artist">{song.artist}</p>
           <p className="yearline">
-            📅 <strong>{song.year}</strong>
+            <strong>
+              <CountUpYear year={song.year} />
+            </strong>
             {myYear && !yearOk && <span className="muted"> · dein Tipp: {myYear}</span>}
           </p>
           <a className="btn spotify small" href={song.spotify_url} target="_blank" rel="noreferrer">

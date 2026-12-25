@@ -1,0 +1,27 @@
+-- Avatar (Emoji) pro Spieler, wird beim Beitreten gewählt
+alter table public.players add column if not exists avatar text not null default '⛷️';
+
+drop function if exists public.join_room(text, text);
+create function public.join_room(p_code text, p_name text, p_avatar text default '⛷️')
+ returns table(player_id uuid, room_id uuid)
+ language plpgsql security definer set search_path to 'public'
+as $function$
+declare
+  v_room rooms%rowtype;
+  v_player uuid;
+  v_name text := left(trim(p_name), 20);
+  v_avatar text := coalesce(nullif(left(trim(coalesce(p_avatar, '')), 8), ''), '⛷️');
+begin
+  if v_name = '' then raise exception 'Bitte einen Namen eingeben'; end if;
+  select * into v_room from rooms r where r.code = upper(trim(p_code));
+  if not found then raise exception 'Raum nicht gefunden'; end if;
+  if v_room.status = 'finished' then raise exception 'Das Spiel ist schon vorbei'; end if;
+  select p.id into v_player from players p where p.room_id = v_room.id and lower(p.name) = lower(v_name);
+  if v_player is null then
+    insert into players(room_id, name, avatar) values (v_room.id, v_name, v_avatar) returning id into v_player;
+  else
+    update players set avatar = v_avatar where id = v_player;
+  end if;
+  return query select v_player, v_room.id;
+end $function$;
+grant execute on function public.join_room(text, text, text) to anon, authenticated;
