@@ -6,7 +6,9 @@ import { LiveTable, Logo, Podium, TimerRing, useCountdown } from './components.j
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
-const PLAYER_SECONDS = 15; // eigene Zeit für die Darts-Spieler-Frage
+const PLAYER_SECONDS = 15; // eigene Zeit für die Jahr-Frage
+const firstYear = Math.min(...songs.map((s) => s.year));
+const lastYear = Math.max(...songs.map((s) => s.year));
 const loadSession = () => {
   try {
     return JSON.parse(localStorage.getItem(STORE)) || null;
@@ -31,6 +33,7 @@ export default function Host() {
   const [busy, setBusy] = useState(false);
   const [rounds, setRounds] = useState(10);
   const [duration, setDuration] = useState(30);
+  const [yearMode, setYearMode] = useState('choice');
 
   const [localFiles, setLocalFiles] = useState(() => new Map());
   const [prepared, setPrepared] = useState(null); // { songId, status, src, artwork, appleUrl, source }
@@ -154,7 +157,7 @@ export default function Host() {
     setBusy(true);
     setError('');
     try {
-      const data = await rpc('create_room', { p_total_rounds: rounds, p_duration: duration });
+      const data = await rpc('create_room', { p_total_rounds: rounds, p_duration: duration, p_year_mode: yearMode });
       const row = Array.isArray(data) ? data[0] : data;
       const s = {
         roomId: row.room_id,
@@ -275,7 +278,7 @@ export default function Host() {
   }
 
   // ---------- Runde: Timer & Auto-Auflösung ----------
-  // Ablauf: Phase 1 Song raten (alle), Phase 2 gemeinsam Spieler-Frage (15 s, Song läuft nochmal)
+  // Ablauf: Phase 1 Song raten (alle), Phase 2 gemeinsam Jahr-Frage (15 s, Song läuft nochmal)
   const duration_ = room?.round_duration ?? duration;
   const inPlayerPhase = room?.status === 'playing' && room?.phase === 'player';
   const inSongPhase = room?.status === 'playing' && room?.phase === 'song';
@@ -293,7 +296,7 @@ export default function Host() {
       await rpc('start_player_phase', { p_room: session.roomId, p_secret: session.secret });
       setRoom((r) => (r ? { ...r, phase: 'player', player_phase_started_at: new Date().toISOString() } : r));
       setPlayerPhaseStart(Date.now());
-      // Song für die Spieler-Frage nochmal von vorn
+      // Song für die Jahr-Frage nochmal von vorn
       const a = audioRef.current;
       if (a?.src) {
         a.currentTime = 0;
@@ -305,10 +308,10 @@ export default function Host() {
     }
   }, [session]);
 
-  // Phase 1 endet NUR per Klick des Admins („Spieler-Frage starten“); bis dahin läuft der Song weiter
+  // Phase 1 endet NUR per Klick des Admins („Jahr-Frage starten“); bis dahin läuft der Song weiter
   const songPhaseDone = inSongPhase && (songLeft === 0 || (players.length > 0 && answered >= players.length));
 
-  // Zwischenschritt: Song auflösen (Darts-Spieler bleibt geheim)
+  // Zwischenschritt: Song auflösen (Jahr bleibt geheim)
   const revealSong = useCallback(async () => {
     if (!session) return;
     try {
@@ -320,7 +323,7 @@ export default function Host() {
     }
   }, [session, currentSongId]);
 
-  // Phase 2 endet, wenn alle den Spieler getippt haben oder die 15 s um sind
+  // Phase 2 endet, wenn alle das Jahr getippt haben oder die 15 s um sind
   useEffect(() => {
     if (!inPlayerPhase || !playerPhaseStart) return;
     const everyone = players.length > 0 && finished >= players.length;
@@ -352,7 +355,7 @@ export default function Host() {
         <div className="card">
           <h2>Neues Spiel</h2>
           <p className="muted">
-            Dieses Gerät ist der Admin: Es spielt die Walk-on-Songs ab. Alle anderen raten am eigenen Handy.
+            Dieses Gerät ist der Admin: Es spielt die Songs ab (am besten an der Box). Alle anderen raten am eigenen Handy.
           </p>
           <div className="field">
             Runden
@@ -374,12 +377,30 @@ export default function Host() {
               ))}
             </div>
           </div>
+          <div className="field">
+            Jahr-Frage
+            <div className="chips">
+              <button className={yearMode === 'choice' ? 'chip on' : 'chip'} onClick={() => setYearMode('choice')}>
+                4 Jahre zur Auswahl
+              </button>
+              <button className={yearMode === 'exact' ? 'chip on' : 'chip'} onClick={() => setYearMode('exact')}>
+                Jahr eintippen
+              </button>
+            </div>
+            <span className="hint">
+              {yearMode === 'choice'
+                ? 'Punkte = Restsekunden, mit zwei 50:50-Jokern pro Spieler'
+                : '15 Punkte fürs exakte Jahr, pro Jahr daneben 3 weniger (ab 5 Jahren 0)'}
+            </span>
+          </div>
           <button className="btn primary big" disabled={busy} onClick={createGame}>
             Raum erstellen
           </button>
           {error && <p className="error">{error}</p>}
         </div>
-        <p className="muted center small">{songs.length} Walk-on-Songs der Darts-WM 2026/27</p>
+        <p className="muted center small">
+          {songs.length} Hits von {firstYear} bis {lastYear} – Charts, Schlager &amp; Après-Ski
+        </p>
       </div>
     );
   }
@@ -414,7 +435,7 @@ export default function Host() {
           Code <strong>{room.code}</strong>
         </div>
         <div className="muted">
-          Runde {room.round}/{room.total_rounds}
+          Runde {room.round}/{room.total_rounds} · {room.year_mode === 'exact' ? 'Jahr eintippen' : 'Jahr-Auswahl'}
         </div>
       </header>
 
@@ -453,7 +474,7 @@ export default function Host() {
           {inSongReveal && song ? (
             <>
               <p className="phase">Der Song war …</p>
-              <SongReveal song={song} artwork={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} showWalkers={false} />
+              <SongReveal song={song} artwork={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} showYear={false} />
               <ul className="songresults">
                 {players.map((p) => (
                   <li key={p.id} className={p.last_round_correct ? 'ok' : 'no'}>
@@ -463,16 +484,16 @@ export default function Host() {
                 ))}
               </ul>
               <button className="btn big primary" onClick={startPlayerPhase}>
-                Spieler-Frage starten ▶
+                Jahr-Frage starten ▶
               </button>
             </>
           ) : (
             <>
-              <p className="phase">{inPlayerPhase ? 'Wer läuft dazu ein?' : 'Welcher Song läuft?'}</p>
+              <p className="phase">{inPlayerPhase ? 'Aus welchem Jahr ist der Song?' : 'Welcher Song läuft?'}</p>
               <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} />
               <p className="answered">
                 {inPlayerPhase
-                  ? `${finished} / ${players.length} haben den Spieler getippt`
+                  ? `${finished} / ${players.length} haben das Jahr getippt`
                   : songPhaseDone
                     ? songLeft === 0 && answered < players.length
                       ? `Zeit um – ${answered} / ${players.length} haben den Song getippt`
@@ -540,7 +561,7 @@ export default function Host() {
             <div className="songline-text">
               <strong>{song.title}</strong>
               <span className="muted"> – {song.artist}</span>
-              <div className="walkers">🎯 Walk-on von <strong>{song.players.join(', ')}</strong></div>
+              <div className="yearline">📅 <strong>{song.year}</strong></div>
             </div>
             <div className="row">
               <a className="btn spotify small" href={song.spotify_url} target="_blank" rel="noreferrer">
@@ -554,7 +575,7 @@ export default function Host() {
           <h2 className="table-title">
             Tabelle nach Runde {room.round} von {room.total_rounds}
           </h2>
-          <LiveTable players={players} />
+          <LiveTable players={players} showJokers={room.year_mode !== 'exact'} />
           {!isLast && <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} compact />}
           {isLast ? (
             <button className="btn primary big" onClick={finish}>
@@ -572,7 +593,7 @@ export default function Host() {
         <div className="card center">
           <h2>Endergebnis</h2>
           <Podium players={players} />
-          <LiveTable players={players} showRound={false} />
+          <LiveTable players={players} showRound={false} showJokers={room.year_mode !== 'exact'} />
           <button className="btn primary big" onClick={newGame}>
             Neues Spiel
           </button>
@@ -593,7 +614,7 @@ export default function Host() {
 function JoinQR({ url }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
-    QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: '#0b0f0c', light: '#f3ead3' } }).then(setSrc);
+    QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: '#0b1a33', light: '#ffffff' } }).then(setSrc);
   }, [url]);
   return src ? <img className="qr" src={src} alt="QR-Code zum Beitreten" /> : <div className="qr" />;
 }
@@ -630,15 +651,15 @@ function AudioSetup({ prepared, localFiles, onFiles, onSkip, compact }) {
   );
 }
 
-function SongReveal({ song, artwork, showWalkers = true }) {
+function SongReveal({ song, artwork, showYear = true }) {
   return (
     <div className="reveal">
       {artwork ? <img className="cover" src={artwork} alt="" /> : <div className="cover placeholder">♪</div>}
       <h1>{song.title}</h1>
       <p className="artist">{song.artist}</p>
-      {showWalkers && (
-        <p className="walkers">
-          🎯 Walk-on von <strong>{song.players.join(', ')}</strong>
+      {showYear && (
+        <p className="yearline">
+          📅 <strong>{song.year}</strong>
         </p>
       )}
     </div>

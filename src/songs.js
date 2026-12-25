@@ -1,6 +1,6 @@
 import songsData from './songs.json';
 
-// Alle Walk-on-Songs (für Auflösung/Anzeige) – gespielt und gesucht werden nur die bekanntesten ("active")
+// Alle Spielsongs (für Auflösung/Anzeige) – gespielt und gesucht werden nur die aktiven ("active")
 export const allSongs = songsData;
 export const songs = songsData.filter((s) => s.active !== false);
 export const songById = new Map(allSongs.map((s) => [s.id, s]));
@@ -13,7 +13,7 @@ export const norm = (s = '') =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-// ---------- tippfehler-tolerante Suche über die Walk-on-Songs ----------
+// ---------- tippfehler-tolerante Suche über die Spielsongs ----------
 const STOP = new Set(['the', 'a', 'an', 'and', 'of', 'to', 'in', 'on', 'feat', 'vs', 'der', 'die', 'das']);
 const words = (s) => norm(s).split(' ').filter(Boolean);
 
@@ -79,8 +79,8 @@ export function scoreText(query, title, artist) {
   return total;
 }
 
-// Walk-on-Treffer mit Score (höher = besser)
-export function scoreWalkons(query) {
+// Spielsong-Treffer mit Score (höher = besser)
+export function scoreGameSongs(query) {
   const out = [];
   for (const it of index) {
     const score = scoreText(query, it.song.title, it.song.artist);
@@ -91,12 +91,12 @@ export function scoreWalkons(query) {
 
 export function searchSongs(query, limit = 8) {
   if (norm(query).length < 2) return [];
-  return scoreWalkons(query)
+  return scoreGameSongs(query)
     .slice(0, limit)
     .map((h) => h.song);
 }
 
-// ---------- Ist ein Treffer der allgemeinen Suche eigentlich ein Walk-on-Song? ----------
+// ---------- Ist ein Treffer der allgemeinen Suche eigentlich ein Spielsong? ----------
 const baseTitle = (s = '') => norm(s.replace(/\(.*?\)|\[.*?\]|\s-\s.*$/g, ' '));
 const artistTokens = (s = '') =>
   new Set(
@@ -105,12 +105,12 @@ const artistTokens = (s = '') =>
       .split(' ')
       .filter((w) => w.length >= 2 && !STOP.has(w))
   );
-const walkonKeys = songs.map((s) => ({ song: s, title: baseTitle(s.title), artists: artistTokens(s.artist) }));
+const gameKeys = songs.map((s) => ({ song: s, title: baseTitle(s.title), artists: artistTokens(s.artist) }));
 
-export function findWalkon(title, artist) {
+export function findGameSong(title, artist) {
   const t = baseTitle(title);
   const a = artistTokens(artist);
-  for (const k of walkonKeys) {
+  for (const k of gameKeys) {
     if (k.title !== t) continue;
     // gleicher Titel + mindestens ein gemeinsames Interpreten-Wort (oder kein lateinischer Name)
     if (!a.size || [...a].some((w) => k.artists.has(w))) return k.song;

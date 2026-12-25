@@ -1,4 +1,4 @@
-// Hilfs-Endpoint: Bekanntheit (Deezer-Rank) der Walk-on-Songs ermitteln.
+// Hilfs-Endpoint: Bekanntheit (Deezer-Rank) der Spielsongs ermitteln.
 // GET /api/ranks?from=0&n=40  ->  { results: [{ id, title, artist, rank, match }] }
 import { createRequire } from 'node:module';
 

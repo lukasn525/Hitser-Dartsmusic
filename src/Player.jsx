@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, watchRoom } from './supabase.js';
-import { findWalkon, norm, scoreText, scoreWalkons, songById } from './songs.js';
+import { findGameSong, norm, scoreText, scoreGameSongs, songById } from './songs.js';
 
 const searchCache = new Map();
 
-// Walk-on-Treffer und allgemeine Suchtreffer gemischt und einheitlich sortiert,
-// damit man den Walk-on-Songs in der Liste nicht ansieht, dass sie welche sind.
+// Spielsong-Treffer und allgemeine Suchtreffer gemischt und einheitlich sortiert,
+// damit man den Spielsongs in der Liste nicht ansieht, dass sie welche sind.
 function useMixedSearch(query) {
   const q = query.trim();
   const [state, setState] = useState({ q: '', items: [], loading: false });
@@ -23,34 +23,34 @@ function useMixedSearch(query) {
         const prev = items.get(key);
         if (!prev || item.rank > prev.rank) items.set(key, { ...prev, ...item, key });
       };
-      // 1) Treffer der allgemeinen Suche (Walk-ons darin werden erkannt und zusammengeführt)
+      // 1) Treffer der allgemeinen Suche (Spielsongs darin werden erkannt und zusammengeführt)
       const ranks = external.map((r) => r.rank || 0).sort((a, b) => a - b);
-      // Walk-ons ohne eigenen Treffer bekommen eine wechselnde Position zwischen den anderen
+      // Spielsongs ohne eigenen Treffer bekommen eine wechselnde Position zwischen den anderen
       const placeRank = (id) => (ranks.length ? ranks[(id * 7 + q.length) % ranks.length] - 1 : 0);
       for (const r of external) {
-        const song = findWalkon(r.title, r.artist);
+        const song = findGameSong(r.title, r.artist);
         if (song) add(`w${song.id}`, { title: song.title, artist: song.artist, songId: song.id, rank: r.rank || 0 });
         else add(`x${norm(r.title)}|${norm(r.artist)}`, { title: r.title, artist: r.artist, songId: null, rank: r.rank || 0 });
       }
-      // 2) passende Walk-ons sind IMMER dabei (auch bei Tippfehlern)
-      const walkons = scoreWalkons(q).slice(0, 4);
-      for (const { song } of walkons) {
+      // 2) passende Spielsongs sind IMMER dabei (auch bei Tippfehlern)
+      const gameHits = scoreGameSongs(q).slice(0, 4);
+      for (const { song } of gameHits) {
         if (!items.has(`w${song.id}`)) add(`w${song.id}`, { title: song.title, artist: song.artist, songId: song.id, rank: placeRank(song.id) });
       }
       // 3) alle gleich behandeln: nach Passgenauigkeit, dann Bekanntheit
       const all = [...items.values()].map((it) => ({ it, s: scoreText(q, it.title, it.artist) }));
       let scored = all.filter((x) => x.s > 0 || x.it.songId);
       // bei Tippfehlern passt unsere Wertung evtl. nicht – dann Deezers Treffer trotzdem zeigen,
-      // damit die Walk-ons nicht alleine dastehen
+      // damit die Spielsongs nicht alleine dastehen
       if (scored.filter((x) => !x.it.songId).length < 3) {
         const extra = all.filter((x) => x.s === 0 && !x.it.songId).sort((a, b) => b.it.rank - a.it.rank).slice(0, 4);
         scored = [...scored, ...extra];
       }
       scored.sort((a, b) => b.s - a.s || b.it.rank - a.it.rank);
-      // auf MAX kürzen, ohne passende Walk-ons zu verlieren
-      const keepWalkons = scored.filter((x) => x.it.songId).slice(0, 4);
-      const others = scored.filter((x) => !x.it.songId).slice(0, Math.max(0, MAX - keepWalkons.length));
-      return [...keepWalkons, ...others]
+      // auf MAX kürzen, ohne passende Spielsongs zu verlieren
+      const keepGame = scored.filter((x) => x.it.songId).slice(0, 4);
+      const others = scored.filter((x) => !x.it.songId).slice(0, Math.max(0, MAX - keepGame.length));
+      return [...keepGame, ...others]
         .sort((a, b) => b.s - a.s || b.it.rank - a.it.rank)
         .map((x) => x.it);
     };
@@ -67,7 +67,7 @@ function useMixedSearch(query) {
         external = data.results || [];
         if (!data.error) searchCache.set(q, external);
       } catch {
-        /* nur Walk-on-Treffer zeigen */
+        /* nur Spielsong-Treffer zeigen */
       }
       if (!cancelled) setState({ q, items: build(external), loading: false });
     }, 300);
@@ -160,7 +160,7 @@ export default function Player() {
 
       {room.status === 'lobby' && (
         <div className="card center">
-          <h2>Du bist drin! 🎯</h2>
+          <h2>Du bist drin! ⛷️</h2>
           <p className="muted">Warte, bis der Admin das Spiel startet.</p>
           <ul className="names">
             {players.map((p) => (
@@ -187,7 +187,7 @@ export default function Player() {
           <p className="big-rank">
             Du bist <strong>Platz {rank}</strong> mit {self?.score ?? 0} Punkten
           </p>
-          <LiveTable players={players} highlightId={me.playerId} showRound={false} />
+          <LiveTable players={players} highlightId={me.playerId} showRound={false} showJokers={room.year_mode !== 'exact'} />
           <button className="btn" onClick={leave}>
             Neues Spiel beitreten
           </button>
@@ -233,7 +233,7 @@ function Join({ initialCode, onJoined }) {
       <Logo />
       <form className="card" onSubmit={join}>
         <h2>Mitspielen</h2>
-        <p className="muted">Erkenne die Walk-on-Songs der Darts-Profis. Punkte = Sekunden, die beim richtigen Tipp noch übrig sind – erst für den Song, dann für den Darts-Spieler.</p>
+        <p className="muted">Erkenne die Hits von Hütte bis Charts. Erst den Song raten, dann das Jahr, in dem er erschienen ist – je schneller, desto mehr Punkte.</p>
         <label className="field">
           Raum-Code
           <input
@@ -252,7 +252,7 @@ function Join({ initialCode, onJoined }) {
             className="input"
             value={name}
             onChange={(e) => setName(e.target.value.slice(0, 20))}
-            placeholder="z. B. The Power"
+            placeholder="z. B. Pistensau"
             autoComplete="nickname"
           />
         </label>
@@ -285,7 +285,7 @@ const saveGuess = (room, patch) => {
   }
 };
 
-// Eine Runde aus Spielersicht: 1) Song raten  2) Darts-Spieler raten (eigene 15 s)  3) warten
+// Eine Runde aus Spielersicht: 1) Song raten  2) Erscheinungsjahr raten (eigene 15 s)  3) warten
 // Rundenstart laut Server; bei unplausibler Handy-Uhr lokal ab jetzt zählen
 function roundStartMs(room) {
   const now = Date.now();
@@ -304,12 +304,12 @@ function Guess({ room, me, self }) {
   const finishSong = useCallback(() => setLocalSongDone(true), []);
   const finishPlayer = useCallback(() => setLocalPlayerDone(true), []);
 
-  // Phase 2: alle gemeinsam bei der Spieler-Frage
+  // Phase 2: alle gemeinsam bei der Jahr-Frage
   if (room.phase === 'player') {
     if (playerDone || localPlayerDone) return <Waiting room={room} text="Warte auf die Auflösung …" />;
-    return <PlayerQuestion room={room} me={me} jokersLeft={self?.jokers_left ?? 0} onDone={finishPlayer} />;
+    return <YearQuestion room={room} me={me} jokersLeft={self?.jokers_left ?? 0} onDone={finishPlayer} />;
   }
-  // Zwischenschritt: Song ist aufgelöst, gleich kommt die Spieler-Frage
+  // Zwischenschritt: Song ist aufgelöst, gleich kommt die Jahr-Frage
   if (room.phase === 'song_reveal') {
     const song = room.revealed_song_id ? songById.get(room.revealed_song_id) : null;
     const ok = self?.last_round_correct;
@@ -325,7 +325,7 @@ function Guess({ room, me, self }) {
             <p className="artist">{song.artist}</p>
           </div>
         )}
-        <p className="muted">Gleich kommt die Frage: Wer läuft dazu ein?</p>
+        <p className="muted">Gleich kommt die Frage: Aus welchem Jahr ist der Song?</p>
       </div>
     );
   }
@@ -422,7 +422,9 @@ function SongQuestion({ room, me, left, onDone }) {
   );
 }
 
-function PlayerQuestion({ room, me, jokersLeft, onDone }) {
+function YearQuestion({ room, me, jokersLeft, onDone }) {
+  const exact = room.year_mode === 'exact';
+  const [typed, setTyped] = useState('');
   const [options, setOptions] = useState(null);
   const [jokerUsed, setJokerUsed] = useState(false);
   const [jokers, setJokers] = useState(jokersLeft);
@@ -432,7 +434,7 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
   const [startedAt, setStartedAt] = useState(null);
   const left = useCountdown(startedAt, PLAYER_SECONDS);
 
-  // Optionen holen; Timer läuft ab Start der gemeinsamen Spieler-Phase
+  // Jahre holen (beim Eintippen nur Zeit/Joker); Timer läuft ab Start der gemeinsamen Jahr-Phase
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -483,12 +485,13 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
   }
 
   async function submit() {
-    if (!picked) return;
+    const answer = exact ? typed : picked;
+    if (!answer) return;
     setBusy(true);
     setError('');
     try {
-      await rpc('submit_player_answer', { p_player: me.playerId, p_name: picked });
-      saveGuess(room, { player: picked });
+      await rpc('submit_player_answer', { p_player: me.playerId, p_name: answer });
+      saveGuess(room, { year: answer });
       onDone();
     } catch (e) {
       if (/schon geantwortet|abgelaufen/i.test(e.message)) onDone();
@@ -510,18 +513,43 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
       <div className="guess-head">
         <TimerRing left={startedAt ? left : PLAYER_SECONDS} total={PLAYER_SECONDS} size={72} />
         <div>
-          <h2>Wer läuft dazu ein?</h2>
-          <p className="muted small">Richtig = so viele Punkte wie Sekunden übrig</p>
+          <h2>Aus welchem Jahr?</h2>
+          <p className="muted small">
+            {exact ? 'Exakt = 15 Punkte, pro Jahr daneben 3 weniger' : 'Richtig = so viele Punkte wie Sekunden übrig'}
+          </p>
         </div>
       </div>
-      {!options ? (
-        <p className="muted">{error || 'Lade Spieler …'}</p>
+      {!startedAt ? (
+        <p className="muted">{error || 'Lade Frage …'}</p>
+      ) : exact ? (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <input
+            className="input year"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            placeholder="19__"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            autoFocus
+            enterKeyHint="send"
+          />
+          <button className="btn primary big" disabled={typed.length !== 4 || busy || left === 0}>
+            {typed.length === 4 ? `${typed} abschicken` : 'Jahr eintippen'}
+          </button>
+        </form>
       ) : (
         <>
           <div className="options">
-            {options.map((name) => (
-              <button key={name} className={picked === name ? 'option on' : 'option'} onClick={() => setPicked(name)}>
-                {name}
+            {(options || []).map((year) => (
+              <button key={year} className={picked === year ? 'option year on' : 'option year'} onClick={() => setPicked(year)}>
+                {year}
               </button>
             ))}
           </div>
@@ -529,11 +557,11 @@ function PlayerQuestion({ room, me, jokersLeft, onDone }) {
             50:50-Joker {jokerUsed ? '(eingesetzt)' : `(${jokers} übrig)`}
           </button>
           <button className="btn primary big" disabled={!picked || busy || left === 0} onClick={submit}>
-            {picked ? `${picked} abschicken` : 'Spieler auswählen'}
+            {picked ? `${picked} abschicken` : 'Jahr auswählen'}
           </button>
         </>
       )}
-      {options && error && <p className="error">{error}</p>}
+      {startedAt && error && <p className="error">{error}</p>}
     </div>
   );
 }
@@ -548,7 +576,7 @@ function Waiting({ room, title = 'Antworten abgegeben', text }) {
           🎵 „{g.song.title}“ <span className="muted">– {g.song.artist}</span>
         </p>
       )}
-      {g.player && <p className="guess">🎯 {g.player}</p>}
+      {g.year && <p className="guess">📅 {g.year}</p>}
       <p className="muted">{text}</p>
     </div>
   );
@@ -557,21 +585,23 @@ function Waiting({ room, title = 'Antworten abgegeben', text }) {
 function RoundResult({ room, self, rank, players, me }) {
   const song = room.revealed_song_id ? songById.get(room.revealed_song_id) : null;
   const songOk = self?.last_round_correct;
-  const playerOk = self?.last_round_player_correct;
+  const yearOk = self?.last_round_player_correct;
+  const myYear = loadGuess(room).year;
   const pts = self?.last_round_points ?? 0;
   return (
     <div className="card center">
       <div className={`verdict ${pts > 0 ? 'ok' : 'no'}`}>{pts > 0 ? `+${pts} Punkte` : 'Keine Punkte'}</div>
       <div className="checks">
         <span className={songOk ? 'ok' : 'no'}>{songOk ? '✓' : '✗'} Song</span>
-        <span className={playerOk ? 'ok' : 'no'}>{playerOk ? '✓' : '✗'} Spieler</span>
+        <span className={yearOk ? 'ok' : 'no'}>{yearOk ? '✓' : '✗'} Jahr</span>
       </div>
       {song && (
         <div className="reveal small">
           <h1>{song.title}</h1>
           <p className="artist">{song.artist}</p>
-          <p className="walkers">
-            🎯 Walk-on von <strong>{song.players.join(', ')}</strong>
+          <p className="yearline">
+            📅 <strong>{song.year}</strong>
+            {myYear && !yearOk && <span className="muted"> · dein Tipp: {myYear}</span>}
           </p>
           <a className="btn spotify small" href={song.spotify_url} target="_blank" rel="noreferrer">
             In Spotify anhören
@@ -582,7 +612,7 @@ function RoundResult({ room, self, rank, players, me }) {
         Platz <strong>{rank}</strong> von {players.length}
       </p>
       <h2 className="table-title">Tabelle nach Runde {room.round}</h2>
-      <LiveTable players={players} highlightId={me.playerId} />
+      <LiveTable players={players} highlightId={me.playerId} showJokers={room.year_mode !== 'exact'} />
     </div>
   );
 }

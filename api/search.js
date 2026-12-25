@@ -1,4 +1,4 @@
-// Allgemeine Songsuche für die Spieler (damit man nicht nur aus der Walk-on-Liste rät).
+// Allgemeine Songsuche für die Spieler (damit man nicht nur aus der Songliste des Spiels rät).
 // GET /api/search?q=...  ->  { results: [{ title, artist }] }
 // Quelle: Deezer (großzügige Limits, Popularität), Ersatz: iTunes.
 // Covers/Karaoke/Remixe raus, pro Titel nur die bekannteste Version.
@@ -7,9 +7,11 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const songs = require('../src/songs.json');
-// Nur bekannte Songs vorschlagen: mindestens so bekannt wie der unbekannteste Walk-on im Spiel,
-// aber nie unter 500.000 (Deezer-Rang 0–1 Mio.), damit keine Nischen-Titel auftauchen
-const MIN_RANK = Math.max(500000, Math.min(...songs.filter((s) => s.active !== false && s.rank > 0).map((s) => s.rank)) || 0);
+// Nur bekannte Songs vorschlagen (Deezer-Rang 0–1 Mio.), damit keine Nischen-Titel auftauchen.
+// Mit Rängen in songs.json: mindestens so bekannt wie der unbekannteste Spielsong (nie unter 500.000);
+// ohne Ränge eine feste Grenze, die auch Schlager und ältere Hits durchlässt.
+const ranked = songs.filter((s) => s.active !== false && s.rank > 0).map((s) => s.rank);
+const MIN_RANK = ranked.length ? Math.max(500000, Math.min(...ranked)) : 250000;
 
 const clean = (s = '') => s.replace(/\s+/g, ' ').trim();
 const norm = (s = '') =>

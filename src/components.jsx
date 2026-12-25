@@ -54,8 +54,8 @@ export function Leaderboard({ players, highlightId, showRound = false, limit }) 
   );
 }
 
-// Live-Tabelle zwischen den Runden: Platz (mit Bewegung), Song/Spieler-Treffer, Rundenpunkte, Gesamt, Joker
-export function LiveTable({ players, highlightId, showRound = true, limit }) {
+// Live-Tabelle zwischen den Runden: Platz (mit Bewegung), Song/Jahr-Treffer, Rundenpunkte, Gesamt, Joker
+export function LiveTable({ players, highlightId, showRound = true, showJokers = true, limit }) {
   const rankOf = (list, key) => {
     const sorted = [...list].sort((a, b) => key(b) - key(a));
     const map = new Map();
@@ -77,10 +77,10 @@ export function LiveTable({ players, highlightId, showRound = true, limit }) {
           <th>#</th>
           <th className="l">Name</th>
           {showRound && <th title="Song">🎵</th>}
-          {showRound && <th title="Darts-Spieler">🎯</th>}
+          {showRound && <th title="Jahr">📅</th>}
           {showRound && <th>Runde</th>}
           <th>Gesamt</th>
-          <th title="Joker übrig">🃏</th>
+          {showJokers && <th title="Joker übrig">🃏</th>}
         </tr>
       </thead>
       <tbody>
@@ -99,7 +99,7 @@ export function LiveTable({ players, highlightId, showRound = true, limit }) {
               {showRound && <td>{mark(p.last_round_player_correct)}</td>}
               {showRound && <td className={p.last_round_points > 0 ? 'plus' : 'zero'}>{p.last_round_points > 0 ? `+${p.last_round_points}` : '0'}</td>}
               <td className="total">{p.score}</td>
-              <td className="jok">{p.jokers_left ?? 2}</td>
+              {showJokers && <td className="jok">{p.jokers_left ?? 2}</td>}
             </tr>
           );
         })}
@@ -132,17 +132,34 @@ export function Podium({ players }) {
 export function Logo({ small }) {
   return (
     <div className={`logo ${small ? 'small' : ''}`}>
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#111" />
-        <circle cx="32" cy="32" r="24" fill="#c8102e" />
-        <circle cx="32" cy="32" r="18" fill="#f3ead3" />
-        <circle cx="32" cy="32" r="12" fill="#00843d" />
-        <circle cx="32" cy="32" r="5" fill="#c8102e" />
-      </svg>
+      <LogoMark />
       <div>
-        <strong>Walk-on Quiz</strong>
-        {!small && <span>Darts-WM Edition</span>}
+        <strong>Pistenhits</strong>
+        {!small && <span>Après-Ski Edition</span>}
       </div>
     </div>
+  );
+}
+
+// Berg mit Schneekappe, Mond und Note
+export function LogoMark() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1e3a8a" />
+          <stop offset="1" stopColor="#0ea5e9" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg-sky)" />
+      <circle cx="47" cy="17" r="6" fill="#fde68a" />
+      <path d="M4 52 L24 22 L33 34 L41 26 L60 52 Z" fill="#e2e8f0" />
+      <path d="M24 22 L18 31 L22 30 L25 33 L28 29 L30 31 Z" fill="#fff" />
+      <path d="M41 26 L36 33 L40 32 L43 34 L45 31 Z" fill="#fff" />
+      <path d="M4 52 L60 52 L60 46 Q46 41 32 46 Q18 51 4 45 Z" fill="#f8fafc" />
+      <path d="M12 41 L12 30 L19 28 L19 39" fill="none" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx="10" cy="41" rx="3" ry="2.2" fill="#ef4444" />
+      <ellipse cx="17" cy="39" rx="3" ry="2.2" fill="#ef4444" />
+    </svg>
   );
 }
