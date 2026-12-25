@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { fetchPlayers, rpc, watchRoom } from './supabase.js';
+import { fetchHiddenSongIds, fetchPlayers, rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles, norm } from './songs.js';
 import { AnsweredStrip, BackBar, CountUpYear, Dock, GameMenu, Icon, LiveTable, Logo, Podium, Rules, Sheet, SongHead, TimerRing, useCountdown, usePausedStart } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
@@ -35,9 +35,10 @@ async function loadHistory() {
 }
 
 async function buildDeck() {
-  const history = await loadHistory();
-  const fresh = shuffle(songs.filter((x) => !history.has(x.id)).map((x) => x.id));
-  const old = shuffle(songs.filter((x) => history.has(x.id)).map((x) => x.id)).sort(
+  const [history, hidden] = await Promise.all([loadHistory(), fetchHiddenSongIds().catch(() => new Set())]);
+  const pool = songs.filter((x) => !hidden.has(x.id));
+  const fresh = shuffle(pool.filter((x) => !history.has(x.id)).map((x) => x.id));
+  const old = shuffle(pool.filter((x) => history.has(x.id)).map((x) => x.id)).sort(
     (a, b) => history.get(a) - history.get(b)
   );
   return [...fresh, ...old];
@@ -76,6 +77,30 @@ export default function Host({ onMenu }) {
       return next;
     });
   }, []);
+
+  // Ausgeblendete Songs zwischen den Runden aus dem restlichen Stapel nehmen
+  const [hidden, setHidden] = useState(() => new Set());
+  useEffect(() => {
+    if (!session?.roomId || !room || room.status === 'playing' || room.status === 'finished') return;
+    let off = false;
+    fetchHiddenSongIds()
+      .then((h) => {
+        if (off) return;
+        setHidden(h);
+        setSession((s) => {
+          if (!s?.deck) return s;
+          const pos = s.pos ?? 0;
+          if (!s.deck.slice(pos).some((id) => h.has(id))) return s;
+          const next = { ...s, deck: [...s.deck.slice(0, pos), ...s.deck.slice(pos).filter((id) => !h.has(id))] };
+          saveSession(next);
+          return next;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [session?.roomId, room?.status, room?.round]);
 
   // Raum beobachten
   useEffect(() => {
@@ -557,7 +582,7 @@ export default function Host({ onMenu }) {
               </ul>
             )}
             <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} />
-            <SongPlan session={session} room={room} onChange={update} />
+            <SongPlan session={session} room={room} hidden={hidden} onChange={update} />
           </div>
           <Dock>
             <button className="btn primary big" disabled={busy || players.length === 0} onClick={startRound}>
@@ -669,7 +694,7 @@ export default function Host({ onMenu }) {
           </div>
           <LiveTable players={players} showJokers={room.year_mode !== 'exact'} />
           {!isLast && <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} compact />}
-          {!isLast && <SongPlan session={session} room={room} onChange={update} />}
+          {!isLast && <SongPlan session={session} room={room} hidden={hidden} onChange={update} />}
         </div>
         <Dock>
           {isLast ? (
@@ -775,7 +800,7 @@ function NowPlaying({ playing, paused, onToggle, onRestart, spotifyUrl }) {
 
 // Songliste für den Admin: alle noch kommenden Songs dieses Spiels, einzeln austauschbar.
 // Standardmäßig zugeklappt, damit auf einem Fernseher nichts verraten wird.
-function SongPlan({ session, room, onChange }) {
+function SongPlan({ session, room, hidden, onChange }) {
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(null); // Index im Deck, der ersetzt werden soll
   const [q, setQ] = useState('');
@@ -811,7 +836,7 @@ function SongPlan({ session, room, onChange }) {
     picking === null
       ? []
       : songs
-          .filter((s) => !played.has(s.id) && s.id !== deck[picking])
+          .filter((s) => !played.has(s.id) && !hidden.has(s.id) && s.id !== deck[picking])
           .filter((s) => !query || norm(`${s.title} ${s.artist} ${s.year}`).includes(query))
           .slice(0, 8);
 

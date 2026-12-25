@@ -33,6 +33,13 @@ export async function fetchPlayers(roomId) {
   return data || [];
 }
 
+// In der Songliste ausgeblendete Songs (kommen in keinem Spiel dran)
+export async function fetchHiddenSongIds() {
+  const { data, error } = await supabase.from('songs').select('id').eq('hidden', true);
+  if (error) throw new Error(error.message);
+  return new Set((data || []).map((r) => r.id));
+}
+
 // Hält Raum + Spielerliste per Realtime (mit Polling als Absicherung) aktuell.
 export function watchRoom(roomId, { onRoom, onPlayers }) {
   let alive = true;

@@ -1764,3 +1764,98 @@ body:has(input:focus) .dock {
   color: var(--ice);
   font-weight: 800;
 }
+
+/* ---------- Startmenü: kleine Links ---------- */
+.home-links {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.home-links .btn.ghost {
+  color: var(--muted);
+  border-color: transparent;
+}
+
+/* ---------- Songliste ---------- */
+.lib-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lib-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 6px 0 0;
+  padding: 6px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ice);
+  background: rgb(14, 30, 58);
+}
+.lib-head span {
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.lib-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lib-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  transition: opacity 0.2s;
+}
+.lib-year {
+  width: 40px;
+  flex-shrink: 0;
+  color: var(--gold);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.lib-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lib-text strong,
+.lib-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-text span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.lib-list li.off .lib-year,
+.lib-list li.off .lib-text {
+  opacity: 0.45;
+}
+.lib-list li.off strong {
+  text-decoration: line-through;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+}
+.lib-toggle {
+  width: 40px !important;
+  height: 40px !important;
+}
+.lib-toggle.is-off {
+  color: var(--bad);
+  background: rgba(251, 113, 133, 0.12);
+}
