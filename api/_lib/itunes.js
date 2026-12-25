@@ -47,7 +47,7 @@ function titleScore(r, title) {
   return 0;
 }
 
-const VARIANT = /remix|rem\/x|\blive\b|hardstyle|hardcore|acoustic|bootleg|\bmix\b|versi[oó]n|\bedit\b|sped up|slowed|neuaufnahme|re-?recorded|\bdemo\b|a ?cappella|unplugged|rework|re-?boot|extended|\((?:19|20)\d\d\)/i;
+const VARIANT = /remix|rem\/x|\blive\b|hardstyle|hardcore|acoustic|bootleg|\bmix\b|versi[oó]n|\bedit\b|sped up|slowed|neuaufnahme|re-?recorded|\bdemo\b|a ?cappella|unplugged|rework|re-?boot|extended|weihnacht|christmas|xmas|\((?:19|20)\d\d\)/i;
 
 function score(r, title, artist) {
   const ts = titleScore(r, title);
@@ -56,7 +56,8 @@ function score(r, title, artist) {
   const ra = normArtist(r.artistName);
   if (!ra) {
     if (ts < 4) return -Infinity; // nicht-lateinischer Interpretname: nur bei klarem Titeltreffer
-  } else if (!a || !(ra.includes(a) || a.includes(ra))) {
+  } else if (!a || !(` ${ra} `.includes(` ${a} `) || ` ${a} `.includes(` ${ra} `))) {
+    // ganze Wörter: sonst passt z. B. "Cro" auf "Charley Crockett"
     return -Infinity; // Interpret muss passen
   }
   let s = ts + 5;
