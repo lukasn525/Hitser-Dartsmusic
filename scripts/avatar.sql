@@ -25,3 +25,15 @@ begin
   return query select v_player, v_room.id;
 end $function$;
 grant execute on function public.join_room(text, text, text) to anon, authenticated;
+
+-- Spiel jederzeit beenden, auch mitten in einer Runde
+create or replace function public.finish_game(p_room uuid, p_secret uuid)
+ returns void
+ language plpgsql security definer set search_path to 'public'
+as $function$
+begin
+  if not exists (select 1 from room_secrets s where s.room_id = p_room and s.host_secret = p_secret) then
+    raise exception 'Nicht berechtigt';
+  end if;
+  update rooms set status = 'finished' where id = p_room;
+end $function$;

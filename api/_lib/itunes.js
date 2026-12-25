@@ -27,7 +27,7 @@ async function search(term, country) {
     limit: '20',
     country,
   })}`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'darts-walkon-quiz' } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'kappl-hitster' } });
   if (!res.ok) {
     const err = new Error(`iTunes ${res.status}`);
     err.temporary = true; // z. B. Rate-Limit – nicht cachen

@@ -1,4 +1,18 @@
 {
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "dartsquiz.vercel.app" }],
+      "destination": "https://kappl-hitster.vercel.app/$1",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "darts-walkon-quiz.vercel.app" }],
+      "destination": "https://kappl-hitster.vercel.app/$1",
+      "permanent": false
+    }
+  ],
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }
