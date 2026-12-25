@@ -1,4 +1,4 @@
-# ⛷️ Pistenhits – Après-Ski Edition
+# ⛷️ Kappl Hitster – Après-Ski Edition
 
 Ein Partyspiel im Hitster-Stil für den Skiurlaub: Ein Admin-Gerät (Laptop, Box oder Handy) spielt bekannte Hits von den 50ern bis heute, dazwischen Schlager und Après-Ski-Klassiker. Alle anderen raten am eigenen Handy per Suche, welcher Song läuft, und danach, aus welchem Jahr er ist.
 

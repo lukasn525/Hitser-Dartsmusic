@@ -1,4 +1,4 @@
--- Pistenhits: Jahr-Frage statt Darts-Spieler-Frage.
+-- Kappl Hitster: Jahr-Frage statt Darts-Spieler-Frage.
 -- year_mode 'choice' = 4 Jahre zur Auswahl (+ 50:50-Joker), Punkte = Restsekunden
 -- year_mode 'exact'  = Jahr eintippen, 15 Punkte exakt, je Jahr Abstand 3 weniger (ab 5 Jahren 0)
 

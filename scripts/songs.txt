@@ -1,4 +1,4 @@
-# Pistenhits – Songliste
+# Kappl Hitster – Songliste
 # Format: Jahr | Titel | Interpret
 # Jahr = Erscheinungsjahr der Original-Single (nicht Remaster/Compilation).
 # Nach Änderungen: npm run songs  ->  scripts/seed.sql im Supabase-SQL-Editor ausführen

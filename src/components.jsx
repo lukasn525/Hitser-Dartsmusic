@@ -134,7 +134,7 @@ export function Logo({ small }) {
     <div className={`logo ${small ? 'small' : ''}`}>
       <LogoMark />
       <div>
-        <strong>Pistenhits</strong>
+        <strong>Kappl Hitster</strong>
         {!small && <span>Après-Ski Edition</span>}
       </div>
     </div>
