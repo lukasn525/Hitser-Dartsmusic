@@ -250,5 +250,5 @@ insert into public.songs (id, title, artist, year, search_term, spotify_url, act
 (1248, 'Prayer in C', 'Lilly Wood & The Prick & Robin Schulz', 2014, 'Prayer in C Lilly Wood', 'https://open.spotify.com/search/Prayer%20in%20C%20Lilly%20Wood', true),
 (1249, 'Lieblingsmensch', 'Namika', 2015, 'Lieblingsmensch Namika', 'https://open.spotify.com/search/Lieblingsmensch%20Namika', true),
 (1250, '80 Millionen', 'Max Giesinger', 2016, '80 Millionen Max Giesinger', 'https://open.spotify.com/search/80%20Millionen%20Max%20Giesinger', true),
-(1251, 'Palmen aus Plastik', 'Bonez MC & RAF Camora', 2016, 'Palmen aus Plastik Bonez MC', 'https://open.spotify.com/search/Palmen%20aus%20Plastik%20Bonez%20MC', true)
+(1251, 'Astronaut', 'Sido feat. Andreas Bourani', 2015, 'Astronaut Sido', 'https://open.spotify.com/search/Astronaut%20Sido', true)
 on conflict (id) do update set title = excluded.title, artist = excluded.artist, year = excluded.year, search_term = excluded.search_term, spotify_url = excluded.spotify_url, active = true;
