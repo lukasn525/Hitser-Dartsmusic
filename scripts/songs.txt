@@ -1,6 +1,7 @@
 # Kappl Hitster – Songliste
 # Format: Jahr | Titel | Interpret
-# Jahr = Erscheinungsjahr der Original-Single (nicht Remaster/Compilation).
+# Jahr = Erscheinungsjahr der Single in der bekannten Fassung (nicht Remaster/Compilation/Neuaufnahme).
+# Geprüft Dez. 2026 gegen Wikidata/MusicBrainz (GET /api/years), Abweichungen einzeln nachrecherchiert.
 # Nach Änderungen: npm run songs  ->  scripts/seed.sql im Supabase-SQL-Editor ausführen
 
 # 50er/60er
@@ -58,7 +59,7 @@
 1983 | Total Eclipse of the Heart | Bonnie Tyler
 1983 | Girls Just Want to Have Fun | Cyndi Lauper
 1983 | 99 Luftballons | Nena
-1983 | Major Tom (völlig losgelöst) | Peter Schilling
+1982 | Major Tom (völlig losgelöst) | Peter Schilling
 1983 | Wahnsinn | Wolfgang Petry
 1984 | Wake Me Up Before You Go-Go | Wham!
 1984 | Footloose | Kenny Loggins
@@ -225,7 +226,7 @@
 1993 | Schrei nach Liebe | Die Ärzte
 1995 | Sie ist weg | Die Fantastischen Vier
 1996 | Coco Jamboo | Mr. President
-1996 | Verlieben, verloren, vergessen, verzeih'n | Wolfgang Petry
+1992 | Verlieben, verloren, vergessen, verzeih'n | Wolfgang Petry
 1997 | Du hast | Rammstein
 1998 | Männer sind Schweine | Die Ärzte
 1999 | Anton aus Tirol | DJ Ötzi
@@ -241,7 +242,7 @@
 2008 | I Kissed a Girl | Katy Perry
 2000 | Wadde hadde dudde da? | Stefan Raab
 2001 | Du hast mich tausendmal belogen | Andrea Berg
-2001 | Superjeilezick | Brings
+2000 | Superjeilezick | Brings
 2002 | Mensch | Herbert Grönemeyer
 2004 | Perfekte Welle | Juli
 2004 | Schnappi, das kleine Krokodil | Schnappi
