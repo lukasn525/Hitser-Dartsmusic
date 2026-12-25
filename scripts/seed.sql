@@ -309,7 +309,7 @@ insert into public.songs (id, title, artist, year, search_term, spotify_url, act
 (1307, 'Disco Pogo', 'Die Atzen', 2008, 'Disco Pogo Die Atzen', 'https://open.spotify.com/search/Disco%20Pogo%20Die%20Atzen', true),
 (1308, 'Geboren um zu leben', 'Unheilig', 2010, 'Geboren um zu leben Unheilig', 'https://open.spotify.com/search/Geboren%20um%20zu%20leben%20Unheilig', true),
 (1309, 'I sing a Liad für di', 'Andreas Gabalier', 2011, 'I sing a Liad für di Andreas Gabalier', 'https://open.spotify.com/search/I%20sing%20a%20Liad%20f%C3%BCr%20di%20Andreas%20Gabalier', true),
-(1310, 'Easy', 'Cro', 2012, 'Easy Cro', 'https://open.spotify.com/search/Easy%20Cro', true),
+(1310, 'Willst du', 'Alligatoah', 2013, 'Willst du Alligatoah', 'https://open.spotify.com/search/Willst%20du%20Alligatoah', true),
 (1311, 'Au revoir', 'Mark Forster feat. Sido', 2014, 'Au revoir Mark Forster', 'https://open.spotify.com/search/Au%20revoir%20Mark%20Forster', true),
 (1312, 'Feuerwerk', 'Wincent Weiss', 2017, 'Feuerwerk Wincent Weiss', 'https://open.spotify.com/search/Feuerwerk%20Wincent%20Weiss', true),
 (1313, 'Halt dich an mir fest', 'Revolverheld feat. Marta Jandová', 2010, 'Halt dich an mir fest Revolverheld', 'https://open.spotify.com/search/Halt%20dich%20an%20mir%20fest%20Revolverheld', true),
