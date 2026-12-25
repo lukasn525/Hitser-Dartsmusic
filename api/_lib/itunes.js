@@ -65,7 +65,8 @@ function score(r, title, artist) {
     const no = normArtist(o);
     if (no && hay.includes(no)) s += 4; // z. B. "vs. JXL" -> den JXL-Remix bevorzugen
   }
-  if (/karaoke|tribute|cover|instrumental|made famous|in the style|kids\b|schlagerkids|kinderlieder/i.test(`${r.trackName} ${r.artistName} ${r.collectionName}`)) s -= 8;
+  // Karaoke, Instrumental, Cover, Kinderversionen: nie nehmen
+  if (/karaoke|tribute|cover|instrumental|made famous|in the style|kids\b|schlagerkids|kinderlieder/i.test(`${r.trackName} ${r.artistName} ${r.collectionName}`)) return -Infinity;
   if (VARIANT.test(r.trackName) && !VARIANT.test(title)) s -= 3; // Original bevorzugen
   return s;
 }

@@ -159,7 +159,7 @@ insert into public.songs (id, title, artist, year, search_term, spotify_url, act
 (1157, 'Fernando', 'ABBA', 1976, 'Fernando ABBA', 'https://open.spotify.com/search/Fernando%20ABBA', true),
 (1158, 'We Are the Champions', 'Queen', 1977, 'We Are the Champions Queen', 'https://open.spotify.com/search/We%20Are%20the%20Champions%20Queen', true),
 (1159, 'Night Fever', 'Bee Gees', 1978, 'Night Fever Bee Gees', 'https://open.spotify.com/search/Night%20Fever%20Bee%20Gees', true),
-(1160, 'Another Brick in the Wall (Part 2)', 'Pink Floyd', 1979, 'Another Brick in the Wall (Part 2) Pink Floyd', 'https://open.spotify.com/search/Another%20Brick%20in%20the%20Wall%20(Part%202)%20Pink%20Floyd', true),
+(1160, 'Another Brick in the Wall, Pt. 2', 'Pink Floyd', 1979, 'Another Brick in the Wall, Pt. 2 Pink Floyd', 'https://open.spotify.com/search/Another%20Brick%20in%20the%20Wall%2C%20Pt.%202%20Pink%20Floyd', true),
 (1161, 'I Was Made for Lovin'' You', 'Kiss', 1979, 'I Was Made for Lovin'' You Kiss', 'https://open.spotify.com/search/I%20Was%20Made%20for%20Lovin''%20You%20Kiss', true),
 (1162, 'Wunder gibt es immer wieder', 'Katja Ebstein', 1970, 'Wunder gibt es immer wieder Katja Ebstein', 'https://open.spotify.com/search/Wunder%20gibt%20es%20immer%20wieder%20Katja%20Ebstein', true),
 (1163, 'Ich hab die Liebe geseh''n', 'Vicky Leandros', 1972, 'Ich hab die Liebe geseh''n Vicky Leandros', 'https://open.spotify.com/search/Ich%20hab%20die%20Liebe%20geseh''n%20Vicky%20Leandros', true),
