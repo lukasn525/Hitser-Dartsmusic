@@ -83,10 +83,13 @@ import {
   AVATARS,
   AnsweredStrip,
   CountUpYear,
+  Dock,
+  Icon,
   LiveTable,
   Logo,
   Podium,
   SnowBurst,
+  SongHead,
   TimerRing,
   YearWheel,
   useCountdown,
@@ -560,18 +563,14 @@ function YearQuestion({ room, me, jokersLeft, onDone }) {
       {!startedAt ? (
         <p className="muted">{error || 'Lade Frage …'}</p>
       ) : exact ? (
-        <form
-          className="stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
+        <>
           <YearWheel value={wheelYear} onChange={setWheelYear} />
-          <button className="btn primary big" disabled={busy || left === 0}>
-            {wheelYear} abschicken
-          </button>
-        </form>
+          <Dock>
+            <button className="btn primary big" disabled={busy || left === 0} onClick={submit}>
+              {wheelYear} abschicken
+            </button>
+          </Dock>
+        </>
       ) : (
         <>
           <div className="options">
@@ -584,9 +583,11 @@ function YearQuestion({ room, me, jokersLeft, onDone }) {
           <button className="btn joker" disabled={busy || jokerUsed || jokers <= 0 || left === 0} onClick={joker}>
             50:50-Joker {jokerUsed ? '(eingesetzt)' : `(${jokers} übrig)`}
           </button>
-          <button className="btn primary big" disabled={!picked || busy || left === 0} onClick={submit}>
-            {picked ? `${picked} abschicken` : 'Jahr auswählen'}
-          </button>
+          <Dock>
+            <button className="btn primary big" disabled={!picked || busy || left === 0} onClick={submit}>
+              {picked ? `${picked} abschicken` : 'Jahr auswählen'}
+            </button>
+          </Dock>
         </>
       )}
       {startedAt && error && <p className="error">{error}</p>}
@@ -624,17 +625,12 @@ function SongRevealCard({ song, ok, points }) {
   return (
     <div className="card center">
       <SnowBurst show={!!ok} />
+      <p className="phase">Der Song war</p>
+      {song && <SongHead song={song} cover={cover} />}
       <div className={`verdict ${ok ? 'ok' : 'no'}`}>
         {ok ? `Richtig! +${points}` : ok === false ? 'Leider falsch' : 'Keine Antwort'}
       </div>
-      {song && (
-        <div className="reveal small">
-          {cover ? <img className="cover small" src={cover} alt="" /> : <div className="cover small placeholder">♪</div>}
-          <h1>{song.title}</h1>
-          <p className="artist">{song.artist}</p>
-        </div>
-      )}
-      <p className="muted">Gleich kommt die Frage: Aus welchem Jahr ist der Song?</p>
+      <p className="muted small">Gleich kommt die Frage: Aus welchem Jahr ist der Song?</p>
     </div>
   );
 }
@@ -647,34 +643,36 @@ function RoundResult({ room, self, rank, players, me }) {
   const pts = self?.last_round_points ?? 0;
   const cover = useCover(song);
   return (
-    <div className="card center">
-      <SnowBurst show={!!yearOk} />
-      <div className={`verdict ${pts > 0 ? 'ok' : 'no'}`}>{pts > 0 ? `+${pts} Punkte` : 'Keine Punkte'}</div>
-      <div className="checks">
-        <span className={songOk ? 'ok' : 'no'}>{songOk ? '✓' : '✗'} Song</span>
-        <span className={yearOk ? 'ok' : 'no'}>{yearOk ? '✓' : '✗'} Jahr</span>
-      </div>
-      {song && (
-        <div className="reveal small">
-          {cover && <img className="cover small" src={cover} alt="" />}
-          <h1>{song.title}</h1>
-          <p className="artist">{song.artist}</p>
-          <p className="yearline">
-            <strong>
-              <CountUpYear year={song.year} />
-            </strong>
-            {myYear && !yearOk && <span className="muted"> · dein Tipp: {myYear}</span>}
-          </p>
-          <a className="btn spotify small" href={song.spotify_url} target="_blank" rel="noreferrer">
-            In Spotify anhören
-          </a>
+    <>
+      <div className="card center">
+        <SnowBurst show={!!yearOk} />
+        {song && <SongHead song={song} cover={cover} />}
+        {song && (
+          <div className="year-hero">
+            <CountUpYear year={song.year} />
+          </div>
+        )}
+        {myYear && !yearOk && <p className="muted small">Dein Tipp: {myYear}</p>}
+        <div className="tally">
+          <span className={`pts ${pts > 0 ? 'ok' : ''}`}>{pts > 0 ? `+${pts}` : '0'} P.</span>
+          <span className={`tag ${songOk ? 'ok' : ''}`}>{songOk ? '✓' : '✗'} Song</span>
+          <span className={`tag ${yearOk ? 'ok' : ''}`}>{yearOk ? '✓' : '✗'} Jahr</span>
         </div>
-      )}
-      <p className="big-rank">
-        Platz <strong>{rank}</strong> von {players.length}
-      </p>
-      <h2 className="table-title">Tabelle nach Runde {room.round}</h2>
-      <LiveTable players={players} highlightId={me.playerId} showJokers={room.year_mode !== 'exact'} />
-    </div>
+        {song && (
+          <a className="textlink" href={song.spotify_url} target="_blank" rel="noreferrer">
+            In Spotify anhören <Icon name="external" size={15} />
+          </a>
+        )}
+      </div>
+      <div className="card">
+        <div className="table-head">
+          <h2>Platz {rank}</h2>
+          <span className="muted small">
+            von {players.length} · nach Runde {room.round}
+          </span>
+        </div>
+        <LiveTable players={players} highlightId={me.playerId} showJokers={room.year_mode !== 'exact'} />
+      </div>
+    </>
   );
 }

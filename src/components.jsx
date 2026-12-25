@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export const AVATARS = ['⛷️', '🏂', '🎿', '🍺', '🥨', '🧀', '🏔️', '❄️', '🦌', '🔥', '🎧', '🕺'];
 
@@ -38,18 +39,20 @@ export function usePausedStart(startedAtMs, paused) {
 }
 
 export function TimerRing({ left, total, size = 120, paused = false }) {
-  const r = size / 2 - 8;
+  const stroke = size >= 120 ? 7 : 6;
+  const r = size / 2 - stroke;
   const c = 2 * Math.PI * r;
   const frac = total ? left / total : 0;
   return (
     <div className={`timer ${paused ? 'paused' : ''}`} style={{ width: size, height: size }}>
       <svg width={size} height={size}>
-        <circle cx={size / 2} cy={size / 2} r={r} className="timer-bg" />
+        <circle cx={size / 2} cy={size / 2} r={r} className="timer-bg" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           className={`timer-fg ${left <= 5 ? 'urgent' : ''}`}
+          strokeWidth={stroke}
           strokeDasharray={c}
           strokeDashoffset={c * (1 - frac)}
         />
@@ -332,4 +335,67 @@ export function useCover(song) {
     };
   }, [song]);
   return url;
+}
+
+// Schlichte Linien-Icons (statt Emoji-Symbolen, die auf jedem Handy anders aussehen)
+export function Icon({ name, size = 20 }) {
+  const p = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2.2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  };
+  if (name === 'play')
+    return (
+      <svg {...p}>
+        <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  if (name === 'pause')
+    return (
+      <svg {...p}>
+        <rect x="6.5" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" stroke="none" />
+        <rect x="13.7" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  if (name === 'restart')
+    return (
+      <svg {...p}>
+        <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+        <path d="M4 4v4.5h4.5" />
+      </svg>
+    );
+  if (name === 'external')
+    return (
+      <svg {...p}>
+        <path d="M14 5h5v5" />
+        <path d="M19 5l-8 8" />
+        <path d="M17 14v4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V8.5A1.5 1.5 0 0 1 6.5 7H10" />
+      </svg>
+    );
+  return null;
+}
+
+// Kopfzeile eines aufgelösten Songs: kleines Cover + Titel/Interpret
+export function SongHead({ song, cover }) {
+  return (
+    <div className="songhead">
+      {cover ? <img className="tile" src={cover} alt="" /> : <div className="tile placeholder">♪</div>}
+      <div className="songhead-text">
+        <strong>{song.title}</strong>
+        <span>{song.artist}</span>
+      </div>
+    </div>
+  );
+}
+
+// Haupt-Aktion unten am Bildschirmrand. Hängt direkt am <body>, weil Karten mit Glas-Effekt
+// (backdrop-filter) sonst den Bezugsrahmen für position: fixed bilden.
+export function Dock({ children }) {
+  return createPortal(<div className="dock">{children}</div>, document.body);
 }

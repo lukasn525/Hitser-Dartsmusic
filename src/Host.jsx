@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { fetchPlayers, rpc, watchRoom } from './supabase.js';
 import { songs, songById, shuffle, matchLocalFiles, norm } from './songs.js';
-import { AnsweredStrip, CountUpYear, LiveTable, Logo, Podium, TimerRing, useCountdown, usePausedStart } from './components.jsx';
+import { AnsweredStrip, CountUpYear, Dock, Icon, LiveTable, Logo, Podium, SongHead, TimerRing, useCountdown, usePausedStart } from './components.jsx';
 import { UpdateBanner, useUpdateCheck } from './useUpdateCheck.jsx';
 
 const STORE = 'wq-host';
@@ -429,7 +429,7 @@ export default function Host() {
           </div>
           <div className="field">
             Jahr-Frage
-            <div className="chips">
+            <div className="chips fill">
               <button className={yearMode === 'choice' ? 'chip on' : 'chip'} onClick={() => setYearMode('choice')}>
                 4 Jahre zur Auswahl
               </button>
@@ -470,6 +470,7 @@ export default function Host() {
   }
 
   const song = currentSongId ? songById.get(currentSongId) : null;
+  const artwork = prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork;
   const joinUrl = `${window.location.origin}/?code=${room.code}`;
   const isLast = room.round >= room.total_rounds;
 
@@ -478,11 +479,13 @@ export default function Host() {
       {audio}
       <header className="topbar">
         <Logo small />
-        <div className="roomcode">
-          Code <strong>{room.code}</strong>
-        </div>
-        <div className="muted">
-          Runde {room.round}/{room.total_rounds} · {room.year_mode === 'exact' ? 'Jahr eintippen' : 'Jahr-Auswahl'}
+        <div className="roomcode" title={room.year_mode === 'exact' ? 'Jahr eintippen' : 'Jahr-Auswahl'}>
+          <strong>{room.code}</strong>
+          {(room.status === 'playing' || room.status === 'reveal') && (
+            <span>
+              {room.round}/{room.total_rounds}
+            </span>
+          )}
         </div>
       </header>
 
@@ -512,19 +515,22 @@ export default function Host() {
             )}
             <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} />
             <SongPlan session={session} room={room} onChange={update} />
-            <button className="btn primary big" disabled={busy || players.length === 0} onClick={startRound}>
-              Spiel starten
-            </button>
           </div>
+          <Dock>
+            <button className="btn primary big" disabled={busy || players.length === 0} onClick={startRound}>
+              {players.length === 0 ? 'Warte auf Mitspieler …' : `Spiel starten (${players.length})`}
+            </button>
+          </Dock>
         </div>
       )}
 
       {room.status === 'playing' && (
-        <div className="card center stage">
+        <>
+        <div className="card center stage" key={`${room.round}-${room.phase}`}>
           {inSongReveal && song ? (
             <>
-              <p className="phase">Der Song war …</p>
-              <SongReveal song={song} artwork={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} showYear={false} />
+              <p className="phase">Der Song war</p>
+              <SongHead song={song} cover={artwork} />
               <ul className="songresults">
                 {players.map((p) => (
                   <li key={p.id} className={p.last_round_correct ? 'ok' : 'no'}>
@@ -533,14 +539,11 @@ export default function Host() {
                   </li>
                 ))}
               </ul>
-              <button className="btn big primary" onClick={startPlayerPhase}>
-                Jahr-Frage starten ▶
-              </button>
             </>
           ) : (
             <>
               <p className="phase">{inPlayerPhase ? 'Aus welchem Jahr ist der Song?' : 'Welcher Song läuft?'}</p>
-              <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={170} paused={paused} />
+              <TimerRing left={phaseLeft} total={inPlayerPhase ? PLAYER_SECONDS : duration_} size={150} paused={paused} />
               <p className="answered">
                 {inPlayerPhase
                   ? `${finished} / ${players.length} haben das Jahr getippt`
@@ -555,14 +558,8 @@ export default function Host() {
                 players={players}
                 isDone={(p) => (inPlayerPhase ? p.last_player_round === room.round : p.last_answered_round === room.round)}
               />
-              {inSongPhase && (
-                <button className={`btn big ${songPhaseDone ? 'primary' : ''}`} onClick={revealSong}>
-                  Song auflösen ▶
-                </button>
-              )}
             </>
           )}
-          <Equalizer on={playing} />
           {prepared?.songId === currentSongId && prepared?.status === 'none' && !localFiles.get(currentSongId) && (
             <div className="notice">
               Keine Vorschau gefunden. Spiel den Song über Spotify ab:
@@ -575,84 +572,89 @@ export default function Host() {
           )}
           {needsTap && (
             <button className="btn primary" onClick={playAudio}>
-              ▶ Abspielen
+              <Icon name="play" /> Abspielen
             </button>
           )}
-          <div className="row">
-            <button className={`btn ${paused ? 'primary' : ''}`} onClick={togglePlay}>
-              {playing && !paused ? '⏸ Pause' : '▶ Weiter'}
-            </button>
-            <button className="btn" onClick={restart}>
-              ⟲ Von vorn
-            </button>
-            {song && (
-              <a className="btn ghost" href={song.spotify_url} target="_blank" rel="noreferrer" title="Zeigt den Titel an!">
-                Spotify ↗
-              </a>
-            )}
-            {inPlayerPhase && (
-              <button className="btn" onClick={reveal}>
-                Auflösen
-              </button>
-            )}
-          </div>
+          <NowPlaying
+            playing={playing}
+            paused={paused}
+            onToggle={togglePlay}
+            onRestart={restart}
+            spotifyUrl={song?.spotify_url}
+          />
         </div>
+        <Dock>
+          {inSongReveal ? (
+            <button className="btn big primary" onClick={startPlayerPhase}>
+              Jahr-Frage starten
+            </button>
+          ) : inPlayerPhase ? (
+            <button className="btn big" onClick={reveal}>
+              Jetzt auflösen
+            </button>
+          ) : (
+            <button className={`btn big ${songPhaseDone ? 'primary' : ''}`} onClick={revealSong}>
+              Song auflösen
+            </button>
+          )}
+        </Dock>
+        </>
       )}
 
       {room.status === 'reveal' && song && (
-        <div className="card">
-          <div className="songline">
-            {(prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork) ? (
-              <img className="thumb" src={prepared?.songId === currentSongId ? prepared.artwork : cacheRef.current.get(currentSongId)?.artwork} alt="" />
-            ) : (
-              <div className="thumb placeholder">♪</div>
-            )}
-            <div className="songline-text">
-              <strong>{song.title}</strong>
-              <span className="muted"> – {song.artist}</span>
-              <div className="yearline">
-                📅{' '}
-                <strong>
-                  <CountUpYear year={song.year} />
-                </strong>
-              </div>
-            </div>
-            <div className="row">
-              <a className="btn spotify small" href={song.spotify_url} target="_blank" rel="noreferrer">
-                Spotify
-              </a>
-              <button className="btn small" onClick={() => (playing ? audioRef.current.pause() : playAudio())}>
-                {playing ? '⏸' : '▶'}
-              </button>
-            </div>
+        <>
+        <div className="card center" key={`reveal-${room.round}`}>
+          <SongHead song={song} cover={artwork} />
+          <div className="year-hero">
+            <CountUpYear year={song.year} />
           </div>
-          <h2 className="table-title">
-            Tabelle nach Runde {room.round} von {room.total_rounds}
-          </h2>
+          <div className="np-mini">
+            <button className="iconbtn round" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Abspielen'}>
+              <Icon name={playing ? 'pause' : 'play'} />
+            </button>
+            <a className="textlink" href={song.spotify_url} target="_blank" rel="noreferrer">
+              In Spotify öffnen <Icon name="external" size={15} />
+            </a>
+          </div>
+        </div>
+        <div className="card">
+          <div className="table-head">
+            <h2>Tabelle</h2>
+            <span className="muted small">
+              nach Runde {room.round} von {room.total_rounds}
+            </span>
+          </div>
           <LiveTable players={players} showJokers={room.year_mode !== 'exact'} />
           {!isLast && <AudioSetup prepared={prepared} localFiles={localFiles} onFiles={onFiles} onSkip={skipNext} compact />}
           {!isLast && <SongPlan session={session} room={room} onChange={update} />}
+        </div>
+        <Dock>
           {isLast ? (
             <button className="btn primary big" onClick={finish}>
               Endergebnis zeigen
             </button>
           ) : (
             <button className="btn primary big" disabled={busy} onClick={startRound}>
-              Nächster Song ▶
+              Nächster Song
             </button>
           )}
-        </div>
+        </Dock>
+        </>
       )}
 
       {room.status === 'finished' && (
+        <>
         <div className="card center">
           <h2>Endergebnis</h2>
           <Podium players={players} />
           <LiveTable players={players} showRound={false} showJokers={room.year_mode !== 'exact'} />
+        </div>
+        <Dock>
           <button className="btn primary big" onClick={newGame}>
             Neues Spiel
           </button>
-        </div>
+        </Dock>
+        </>
       )}
 
       {room.status !== 'finished' && (
@@ -706,27 +708,31 @@ function AudioSetup({ prepared, localFiles, onFiles, onSkip, compact }) {
   );
 }
 
-function SongReveal({ song, artwork, showYear = true }) {
+// Musikleiste: zeigt, ob die Box gerade spielt, plus Von vorn / Pause / Spotify
+function NowPlaying({ playing, paused, onToggle, onRestart, spotifyUrl }) {
+  const on = playing && !paused;
   return (
-    <div className="reveal">
-      {artwork ? <img className="cover" src={artwork} alt="" /> : <div className="cover placeholder">♪</div>}
-      <h1>{song.title}</h1>
-      <p className="artist">{song.artist}</p>
-      {showYear && (
-        <p className="yearline">
-          📅 <strong>{song.year}</strong>
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Equalizer({ on }) {
-  return (
-    <div className={`eq ${on ? 'on' : ''}`} aria-hidden="true">
-      {Array.from({ length: 9 }).map((_, i) => (
-        <span key={i} style={{ animationDelay: `${i * 0.11}s` }} />
-      ))}
+    <div className="nowplaying">
+      <span className={`bars ${on ? 'on' : ''}`} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className="np-label">{paused ? 'Pausiert' : on ? 'Läuft' : 'Gestoppt'}</span>
+      <div className="np-actions">
+        <button className="iconbtn round" onClick={onRestart} aria-label="Von vorn" title="Von vorn">
+          <Icon name="restart" />
+        </button>
+        <button className={`iconbtn round main ${on ? '' : 'idle'}`} onClick={onToggle} aria-label={on ? 'Pause' : 'Weiter'}>
+          <Icon name={on ? 'pause' : 'play'} size={22} />
+        </button>
+        {spotifyUrl && (
+          <a className="iconbtn round" href={spotifyUrl} target="_blank" rel="noreferrer" aria-label="In Spotify öffnen" title="Spotify (zeigt den Titel!)">
+            <Icon name="external" />
+          </a>
+        )}
+      </div>
     </div>
   );
 }
