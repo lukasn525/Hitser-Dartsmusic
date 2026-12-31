@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
-import { songs, norm } from './hymnen.js';
+import songs from './titel.json';
+import { norm } from './norm.js';
 import './styles.css';
 
-// Öffentliche (publishable) Werte – dürfen im Frontend stehen. Alle Datenbank-Objekte beginnen mit th_.
+// Öffentliche (publishable) Werte – dürfen im Frontend stehen. Alle Datenbank-Objekte beginnen mit ft_.
 const URL_ = 'https://tdbsxbdzebjkaynyfagp.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_sKvIbfSqsvMQnGPDxngkSw_2BesKpAc';
 async function rpc(name, args) {
@@ -28,7 +29,7 @@ function useRoom(code, player) {
     if (!code) return;
     const n = ++seq.current;
     try {
-      const r = await rpc('th_state', { p_code: code, p_player: player || null });
+      const r = await rpc('ft_state', { p_code: code, p_player: player || null });
       if (n === seq.current) setRoom(r && { ...r, endsAt: Date.now() + (r.left ?? 0) * 1000 });
     } catch { /* nächster Versuch */ }
   }, [code, player]);
@@ -48,12 +49,12 @@ function App() {
   const home = () => { history.replaceState(null, '', '/'); setView('home'); };
   if (view === 'host') return <Host onHome={home} />;
   if (view === 'player') return <Player urlCode={code} onHome={home} />;
-  const h = load('th-host'), p = load('th-player');
+  const h = load('ft-host'), p = load('ft-player');
   return (
     <main className="home">
-      <div className="ball">⚽</div>
-      <h1>Torhymnen-Quiz</h1>
-      <p>Welcher Verein jubelt zu diesem Lied?<br />1. und 2. Bundesliga</p>
+      <div className="ball">🎬</div>
+      <h1>Filmmusik-Quiz</h1>
+      <p>Zu welchem Film oder welcher Serie gehört die Musik?</p>
       <button className="btn main" onClick={() => setView('player')}>{p ? `Weiterspielen · ${p.code}` : 'Mitspielen'}</button>
       <button className="btn" onClick={() => setView('host')}>{h ? `Als Admin weiter · ${h.code}` : 'Spiel erstellen'}</button>
     </main>
@@ -75,10 +76,10 @@ function Table({ room }) {
 }
 
 function Solution({ room }) {
-  const others = room.song.clubs.filter((c) => c !== room.solution);
+  const others = room.song.titles.filter((c) => c !== room.solution);
   return (
     <div className="solution">
-      <small>Das war die Torhymne von</small>
+      <small>Das war die Musik aus</small>
       <h2>{room.solution}</h2>
       <p>„{room.song.title}“ · {room.song.artist}</p>
       {others.length > 0 && <p className="dim">Läuft auch bei: {others.join(', ')}</p>}
@@ -91,25 +92,25 @@ const Timer = ({ left, total }) => (
 );
 
 function Player({ urlCode, onHome }) {
-  const [me, setMe] = useState(() => { const s = load('th-player'); return s && (!urlCode || s.code === urlCode) ? s : null; });
+  const [me, setMe] = useState(() => { const s = load('ft-player'); return s && (!urlCode || s.code === urlCode) ? s : null; });
   const [code, setCode] = useState(urlCode);
-  const [name, setName] = useState(load('th-name') || '');
+  const [name, setName] = useState(load('ft-name') || '');
   const [picked, setPicked] = useState(null);
   const [error, setError] = useState('');
   const { room, left, refresh } = useRoom(me?.code, me?.player);
-  const leave = () => { save('th-player', null); setMe(null); onHome(); };
+  const leave = () => { save('ft-player', null); setMe(null); onHome(); };
   useEffect(() => { setPicked(null); setError(''); }, [room?.round]);
 
   async function join(e) {
     e.preventDefault();
     try {
-      const m = await rpc('th_join', { p_code: code, p_name: name });
-      save('th-player', m); save('th-name', m.name); setError(''); setMe(m);
+      const m = await rpc('ft_join', { p_code: code, p_name: name });
+      save('ft-player', m); save('ft-name', m.name); setError(''); setMe(m);
     } catch (x) { setError(x.message); }
   }
   async function answer(club) {
     setPicked(club);
-    try { await rpc('th_answer', { p_player: me.player, p_club: club }); setError(''); }
+    try { await rpc('ft_answer', { p_player: me.player, p_title: club }); setError(''); }
     catch (x) { setError(x.message); setPicked(null); }
     refresh();
   }
@@ -137,15 +138,15 @@ function Player({ urlCode, onHome }) {
       {room.status === 'playing' && (
         <div className="card">
           <Timer left={left} total={room.duration} />
-          <h2>Zu welchem Verein gehört die Hymne?</h2>
+          <h2>Woher kennst du die Musik?</h2>
           <div className="options">
             {room.options.map((c) => <button key={c} className={mine === c ? 'on' : ''} disabled={!!mine || left === 0} onClick={() => answer(c)}>{c}</button>)}
           </div>
           <p className="dim">{mine ? 'Getippt! Warte auf die anderen …' : left === 0 ? 'Zeit ist um' : 'Je schneller richtig, desto mehr Punkte'}</p>
         </div>
       )}
-      {room.status === 'reveal' && <div className="card"><p className={`verdict ${self.points ? 'ok' : 'no'}`}>{self.points ? `Tor! +${self.points}` : self.answer ? `Daneben: ${self.answer}` : 'Keine Antwort'}</p><Solution room={room} /><Table room={room} /></div>}
-      {room.status === 'finished' && <div className="card"><h2>Abpfiff!</h2><p>Platz {room.players.indexOf(self) + 1} mit {self.score} Punkten</p><Table room={room} /><button className="btn main" onClick={leave}>Zum Start</button></div>}
+      {room.status === 'reveal' && <div className="card"><p className={`verdict ${self.points ? 'ok' : 'no'}`}>{self.points ? `Richtig! +${self.points}` : self.answer ? `Daneben: ${self.answer}` : 'Keine Antwort'}</p><Solution room={room} /><Table room={room} /></div>}
+      {room.status === 'finished' && <div className="card"><h2>Abspann!</h2><p>Platz {room.players.indexOf(self) + 1} mit {self.score} Punkten</p><Table room={room} /><button className="btn main" onClick={leave}>Zum Start</button></div>}
       {error && <p className="error">{error}</p>}
       {room.status !== 'finished' && <button className="link" onClick={leave}>Spiel verlassen</button>}
     </main>
@@ -153,7 +154,7 @@ function Player({ urlCode, onHome }) {
 }
 
 function Host({ onHome }) {
-  const [game, setGame] = useState(() => load('th-host'));
+  const [game, setGame] = useState(() => load('ft-host'));
   const [rounds, setRounds] = useState(10);
   const [duration, setDuration] = useState(20);
   const [files, setFiles] = useState({});
@@ -164,11 +165,11 @@ function Host({ onHome }) {
   const [error, setError] = useState('');
   const audio = useRef(null);
   const { room, left, refresh } = useRoom(game?.code);
-  const store = (g) => { save('th-host', g); setGame(g); };
+  const store = (g) => { save('ft-host', g); setGame(g); };
   const link = game && `${location.origin}/?code=${game.code}`;
   useEffect(() => { if (link) QRCode.toDataURL(link, { width: 480, margin: 1 }).then(setQr); }, [link]);
 
-  // Nächste Hymne mit Ton suchen; Hymnen ohne Ton werden übersprungen.
+  // Nächsten Titel mit Ton suchen; Titel ohne Ton werden übersprungen.
   const deckKey = game?.deck?.join();
   useEffect(() => {
     if (!game) return;
@@ -186,7 +187,7 @@ function Host({ onHome }) {
         }
         if (url) { if (!off) setNext({ id, url }); return; }
       }
-      if (!off) setError('Keine weitere Hymne mit Ton gefunden.');
+      if (!off) setError('Kein weiterer Titel mit Ton gefunden.');
     })();
     return () => { off = true; };
   }, [game?.code, deckKey, files]);
@@ -194,9 +195,9 @@ function Host({ onHome }) {
   async function create() {
     setBusy(true); setError('');
     try {
-      const r = await rpc('th_create', { p_rounds: rounds, p_duration: duration });
-      // zuletzt gespielte Hymnen nach hinten
-      const old = load('th-played') || [];
+      const r = await rpc('ft_create', { p_rounds: rounds, p_duration: duration });
+      // zuletzt gespielte Titel nach hinten
+      const old = load('ft-played') || [];
       const ids = songs.map((s) => s.id);
       store({ ...r, deck: [...shuffle(ids.filter((i) => !old.includes(i))), ...old.filter((i) => ids.includes(i))] });
     } catch (e) { setError(e.message); }
@@ -210,8 +211,8 @@ function Host({ onHome }) {
     a.src = next.url;
     play(); // direkt im Klick, sonst blockiert der Browser den Ton
     try {
-      await rpc('th_start', { p_code: game.code, p_secret: game.secret, p_song: next.id });
-      save('th-played', [...(load('th-played') || []).filter((i) => i !== next.id), next.id]);
+      await rpc('ft_start', { p_code: game.code, p_secret: game.secret, p_song: next.id });
+      save('ft-played', [...(load('ft-played') || []).filter((i) => i !== next.id), next.id]);
       await refresh();
       store({ ...game, deck: [...game.deck.filter((i) => i !== next.id), next.id] });
     } catch (e) { a.pause(); setError(e.message); }
@@ -226,7 +227,7 @@ function Host({ onHome }) {
   const over = room?.status === 'playing' && (left === 0 || (done > 0 && done === room.players.length));
   useEffect(() => {
     if (!over) return;
-    const t = setTimeout(() => act('th_reveal'), left === 0 ? 1500 : 300);
+    const t = setTimeout(() => act('ft_reveal'), left === 0 ? 1500 : 300);
     return () => clearTimeout(t);
   }, [over, room?.round]);
 
@@ -234,10 +235,10 @@ function Host({ onHome }) {
     const m = {};
     for (const f of e.target.files) {
       const n = norm(f.name);
-      const s = songs.find((x) => x.files.some((k) => n.includes(k)));
+      const s = songs.find((x) => n.includes(norm(x.name)));
       if (s) m[s.id] = URL.createObjectURL(f);
     }
-    setError(Object.keys(m).length ? '' : 'Kein Vereinsname in den Dateinamen erkannt.');
+    setError(Object.keys(m).length ? '' : 'Kein Film und keine Serie in den Dateinamen erkannt.');
     setFiles((o) => ({ ...o, ...m }));
   }
   const quit = () => { audio.current?.pause(); store(null); onHome(); };
@@ -248,9 +249,9 @@ function Host({ onHome }) {
       <button className="link" onClick={onHome}>‹ Zurück</button>
       <div className="card">
         <h2>Neues Spiel</h2>
-        <p>Dieses Gerät spielt die Hymnen ab, am besten über eine Box.</p>
+        <p>Dieses Gerät spielt die Musik ab, am besten über eine Box.</p>
         <label>Runden</label><div className="chips">{[5, 10, 15, 20].map((n) => <button key={n} className={n === rounds ? 'on' : ''} onClick={() => setRounds(n)}>{n}</button>)}</div>
-        <label>Zeit pro Hymne</label><div className="chips">{[10, 20, 30].map((n) => <button key={n} className={n === duration ? 'on' : ''} onClick={() => setDuration(n)}>{n} s</button>)}</div>
+        <label>Zeit pro Titel</label><div className="chips">{[10, 20, 30].map((n) => <button key={n} className={n === duration ? 'on' : ''} onClick={() => setDuration(n)}>{n} s</button>)}</div>
         <button className="btn main" disabled={busy} onClick={create}>Raum erstellen</button>
         {error && <p className="error">{error}</p>}
       </div>
@@ -267,27 +268,27 @@ function Host({ onHome }) {
           {qr && <img className="qr" src={qr} alt="QR-Code zum Beitreten" />}
           <p>{location.host} · Code <b>{room.code}</b></p>
           <p className="names">{room.players.length ? room.players.map((p) => p.name).join(' · ') : 'Noch niemand da …'}</p>
-          <label className="file">Eigene MP3s laden (Vereinsname im Dateinamen)<input type="file" accept="audio/*" multiple onChange={addFiles} /></label>
-          {Object.keys(files).length > 0 && <p className="dim">{Object.keys(files).length} eigene Hymnen geladen</p>}
+          <label className="file">Eigene MP3s laden (Film oder Serie im Dateinamen)<input type="file" accept="audio/*" multiple onChange={addFiles} /></label>
+          {Object.keys(files).length > 0 && <p className="dim">{Object.keys(files).length} eigene Titel geladen</p>}
         </div>
       )}
       {room.status === 'playing' && (
         <div className="card">
           <Timer left={left} total={room.duration} />
-          <h2>Welcher Verein?</h2>
+          <h2>Welcher Film, welche Serie?</h2>
           <div className="options show">{room.options.map((c) => <div key={c}>{c}</div>)}</div>
           <p>{done} von {room.players.length} haben getippt</p>
         </div>
       )}
       {room.status === 'reveal' && <div className="card"><Solution room={room} /><Table room={room} /></div>}
-      {room.status === 'finished' && <div className="card"><h2>Abpfiff!</h2><Table room={room} /></div>}
+      {room.status === 'finished' && <div className="card"><h2>Abspann!</h2><Table room={room} /></div>}
       {error && <p className="error">{error}</p>}
       {(room.status === 'playing' || room.status === 'reveal') && <button className="btn" onClick={() => (playing ? audio.current.pause() : play())}>{playing ? 'Ton anhalten' : 'Ton abspielen'}</button>}
-      {room.status === 'playing' && <button className="btn main" onClick={() => act('th_reveal')}>Jetzt auflösen</button>}
-      {(room.status === 'lobby' || (room.status === 'reveal' && !last)) && <button className="btn main" disabled={busy || !next || !room.players.length} onClick={start}>{!room.players.length ? 'Warte auf Mitspieler …' : !next ? 'Lade Hymne …' : room.round ? 'Nächste Hymne' : 'Anpfiff!'}</button>}
-      {room.status === 'reveal' && last && <button className="btn main" onClick={() => { audio.current.pause(); act('th_finish'); }}>Endstand zeigen</button>}
+      {room.status === 'playing' && <button className="btn main" onClick={() => act('ft_reveal')}>Jetzt auflösen</button>}
+      {(room.status === 'lobby' || (room.status === 'reveal' && !last)) && <button className="btn main" disabled={busy || !next || !room.players.length} onClick={start}>{!room.players.length ? 'Warte auf Mitspieler …' : !next ? 'Lade Musik …' : room.round ? 'Nächster Titel' : 'Film ab!'}</button>}
+      {room.status === 'reveal' && last && <button className="btn main" onClick={() => { audio.current.pause(); act('ft_finish'); }}>Endstand zeigen</button>}
       {room.status === 'finished' ? <button className="btn main" onClick={quit}>Zum Start</button>
-        : <button className="link" onClick={() => confirm('Spiel für alle beenden?') && act('th_finish')}>Spiel beenden</button>}
+        : <button className="link" onClick={() => confirm('Spiel für alle beenden?') && act('ft_finish')}>Spiel beenden</button>}
     </main>
   );
 }

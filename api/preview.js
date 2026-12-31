@@ -1,5 +1,8 @@
-// GET /api/preview?id=7 -> 30-Sekunden-Vorschau von iTunes. ?id=all prüft die ganze Liste.
-import { songs, norm } from '../src/hymnen.js';
+// GET /api/preview?id=7 -> 30-Sekunden-Vorschau von iTunes. ?von=1&bis=20 prüft einen Teil der Liste.
+import { createRequire } from 'node:module';
+import { norm } from '../src/norm.js';
+
+const songs = createRequire(import.meta.url)('../src/titel.json');
 
 const JUNK = /karaoke|tribute|instrumental|cover|made famous|in the style|remix|\blive\b|sped up|slowed|acoustic|8 bit|ringtone/;
 const hit = (text, pattern) => !pattern || pattern.split('|').some((p) => ` ${text} `.includes(` ${p}`));
@@ -18,11 +21,11 @@ async function find(s) {
 }
 
 export default async function handler(req, res) {
-  const { id } = req.query;
+  const { id, von, bis } = req.query;
   try {
-    if (id === 'all') {
+    if (von) {
       const out = [];
-      for (const s of songs) out.push(await find(s).catch((e) => ({ id: s.id, error: String(e) })));
+      for (const s of songs.filter((x) => x.id >= +von && x.id <= +bis)) out.push(await find(s).catch((e) => ({ id: s.id, error: String(e) })));
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json(out);
     }

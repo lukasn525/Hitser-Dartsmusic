@@ -1,9 +1,9 @@
-# ⚽ Torhymnen-Quiz
+# 🎬 Filmmusik-Quiz
 
-Eine Torhymne läuft, alle wählen am Handy aus 4 Vereinen (1. und 2. Bundesliga). Online: https://torhymnen-quiz.vercel.app
+Eine Titelmusik läuft, alle wählen am Handy aus 4 Filmen oder 4 Serien.
 
-Eigenständiger Branch ohne gemeinsame Historie mit `main` (Kappl Hitster): bitte nicht zusammenführen.
+Eigenständiger Branch, abgeleitet von `torhymnen-quiz`: bitte nicht mit `main` (Kappl Hitster) zusammenführen.
 
-- `src/hymnen.js`: Suchbegriffe für die Vorschau-Clips (IDs wie in der Tabelle `th_songs`)
-- `scripts/setup.sql`: Tabellen und Funktionen in Supabase, alle mit `th_` am Anfang
+- `src/titel.json`: Filme und Serien mit Suchbegriffen für die Vorschau-Clips (IDs wie in der Tabelle `ft_songs`)
+- `scripts/setup.sql`: Tabellen und Funktionen in Supabase, alle mit `ft_` am Anfang
 - `scripts/rollback.sql`: entfernt sie wieder
