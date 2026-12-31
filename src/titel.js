@@ -1,4 +1,4 @@
-[
+export default [
   {"id": 1, "name": "Star Wars", "kind": "film", "title": "Main Title", "artist": "John Williams", "q": "Star Wars Main Title John Williams", "t": "main title|star wars", "a": "williams|london symphony"},
   {"id": 2, "name": "Indiana Jones", "kind": "film", "title": "Raiders March", "artist": "John Williams", "q": "Raiders March John Williams", "t": "raiders march", "a": "williams"},
   {"id": 3, "name": "Der weiße Hai", "kind": "film", "title": "Main Title (Theme from Jaws)", "artist": "John Williams", "q": "Jaws Main Title John Williams", "t": "main title|jaws|theme from jaws", "a": "williams"},
@@ -89,4 +89,4 @@
   {"id": 88, "name": "Dallas", "kind": "serie", "title": "Dallas Theme", "artist": "Jerrold Immel", "q": "Dallas Theme Jerrold Immel", "t": "dallas|theme from dallas", "a": ""},
   {"id": 89, "name": "Bonanza", "kind": "serie", "title": "Bonanza", "artist": "Titelmelodie", "q": "Bonanza Theme", "t": "bonanza", "a": ""},
   {"id": 90, "name": "Pokémon", "kind": "serie", "title": "Pokémon Theme", "artist": "Jason Paige", "q": "Pokemon Theme Jason Paige", "t": "pokemon", "a": ""}
-]
+];

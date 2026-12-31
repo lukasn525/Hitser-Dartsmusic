@@ -1,8 +1,6 @@
 // GET /api/preview?id=7 -> 30-Sekunden-Vorschau von iTunes. ?von=1&bis=20 prüft einen Teil der Liste.
-import { createRequire } from 'node:module';
+import songs from '../src/titel.js';
 import { norm } from '../src/norm.js';
-
-const songs = createRequire(import.meta.url)('../src/titel.json');
 
 const JUNK = /karaoke|tribute|instrumental|cover|made famous|in the style|remix|\blive\b|sped up|slowed|acoustic|8 bit|ringtone/;
 const hit = (text, pattern) => !pattern || pattern.split('|').some((p) => ` ${text} `.includes(` ${p}`));

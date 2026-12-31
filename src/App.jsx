@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
-import songs from './titel.json';
+import songs from './titel.js';
 import { norm } from './norm.js';
 import './styles.css';
 
