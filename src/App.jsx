@@ -179,13 +179,9 @@ function Teams({ room }) {
 }
 
 // Zeigt live, wer schon getippt hat
-const Live = ({ room }) => (
-  <ul className="live" aria-label={`${room.players.filter((p) => p.done).length} von ${room.players.length} haben getippt`}>
-    {room.players.map((p) => <li key={p.name} className={p.done ? 'fertig' : ''}><span className="figur">{p.avatar}</span>{p.name}<i>{p.done ? 'hat getippt' : 'grübelt'}</i></li>)}
-  </ul>
-);
+// Nur die Anzahl, keine Namen
+const Live = ({ room }) => <p className="live">{room.players.filter((p) => p.done).length} von {room.players.length} haben getippt</p>;
 
-// Nach der Auflösung: wer auf welcher Karte lag
 const Countdown = ({ room, n }) => (
   <div className="countdown" role="timer"><Ansage room={room} /><Sign on text={String(n)} key={n} /><p>Ohren auf, gleich läuft die Musik</p></div>
 );

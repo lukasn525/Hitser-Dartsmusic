@@ -96,9 +96,7 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 .ergebnis{font:400 38px/1.1 'League Gothic',sans-serif;letter-spacing:.03em;text-align:center;color:var(--licht)}
 
 /* Wer tippt, wer lag wo */
-.live{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.live li{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;border:2px solid #456c75;font-size:15px}
-.live i{font-style:normal;font-size:13px;color:#bdd0d3}.live .fertig{background:var(--tafel);border-color:var(--tafel);color:var(--lack);font-weight:600}.live .fertig i{color:#5b5646;font-weight:400}
+.live{text-align:center;color:#bdd0d3}
 .ticket.zu{text-decoration:line-through;opacity:.45}
 .tickets.jahre{grid-template-columns:1fr 1fr}.jahre .ticket{font:400 36px/1 'League Gothic',sans-serif;letter-spacing:.04em}
 .feld{position:relative}
