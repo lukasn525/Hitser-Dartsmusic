@@ -219,7 +219,7 @@ function Popcorn({ von }) {
 function Joker({ room, self, use }) {
   const [ziel, setZiel] = useState(null);
   const frei = (k) => room.opts[k] && !self.used.includes(k);
-  const andere = room.players.filter((p) => !p.me && (ziel !== 'popcorn' || !p.done));
+  const andere = room.players.filter((p) => !p.me);
   const go = (k, name) => { setZiel(null); use(k, name); };
   const live = room.status === 'playing', pause = room.status === 'reveal' || room.status === 'lobby';
   const knoepfe = [
@@ -231,7 +231,6 @@ function Joker({ room, self, use }) {
   if (ziel && (ziel === 'popcorn' ? live : room.status === 'reveal')) return (
     <div className="box">
       <p><b>{ziel === 'popcorn' ? 'Wen soll das Popcorn treffen?' : 'Wer soll trinken?'}</b></p>
-      {!andere.length && <p className="dim">Alle haben schon getippt.</p>}
       <div className="jokerleiste">{andere.map((p) => <button key={p.name} onClick={() => go(ziel, p.name)}>{p.avatar} {p.name}</button>)}<button onClick={() => setZiel(null)}>Abbrechen</button></div>
     </div>
   );
