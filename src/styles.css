@@ -127,3 +127,5 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 @media (prefers-reduced-motion:reduce){.table li{transition:none}}
 @media (prefers-reduced-motion:no-preference){.sign.an .bulbs i{animation:an .5s backwards}.sign.an .bulbs i:nth-child(3n){animation-delay:.25s}.sign.an .bulbs i:nth-child(3n+1){animation-delay:.5s}@keyframes an{from{background:#8d1f17;box-shadow:none}}}
 .meinbonus{text-align:center;color:var(--licht);margin-top:-12px}
+.vorschau{text-align:center;font-weight:700;color:var(--licht)}
+.tipps:empty{display:none}

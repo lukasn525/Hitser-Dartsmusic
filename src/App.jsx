@@ -189,10 +189,11 @@ const Live = ({ room }) => (
 );
 
 // Nach der Auflösung: wer auf welcher Karte lag
-const Tipps = ({ room }) => (
+const Tipps = ({ room, kurz }) => (
   <div className="tickets tipps">
     {room.options.map((c) => {
       const wer = room.players.filter((p) => p.answer === c);
+      if (kurz && !wer.length) return null;
       return <div key={c} className={`ticket ${c === room.solution ? '' : 'weg'}`}><span>{c}</span>{wer.length > 0 && <small>{wer.map((p) => `${p.avatar} ${p.name}`).join('  ')}</small>}</div>;
     })}
   </div>
@@ -204,7 +205,7 @@ const Ansage = ({ room }) => {
 };
 const Vorschau = ({ room }) => {
   const t = room.round >= room.total ? '' : room.nextFinale ? 'Als Nächstes: Finale, zählt doppelt' : room.nextBlitz ? 'Als Nächstes: Blitzrunde' : '';
-  return t ? <p className="ansage">{t}</p> : null;
+  return t ? <p className="vorschau">{t}</p> : null;
 };
 
 function Ergebnis({ room }) {
@@ -402,12 +403,12 @@ function Player({ urlCode, onHome }) {
           <Prost room={room} />
           <Ergebnis key={room.round} room={room} />
           <Sign on text={room.solution} />
+          <Tipps room={room} kurz />
           <Vorschau room={room} />
           <Joker room={room} self={self} use={joker} />
           {self.bet === room.round + 1 && <p className="ansage">Gesetzt: Die nächste Runde zählt für dich doppelt oder nichts.</p>}
           <Teams room={room} />
           <div className="box"><Table key={room.round} room={room} /><Song room={room} /></div>
-          <Tipps room={room} />
         </>
       )}
       {room.status === 'finished' && <><Sign on text={room.opts.teams ? sieger(room) : `Platz ${room.players.indexOf(self) + 1}`} />{room.round > 0 && <Credits room={room} />}<Teams room={room} /><div className="box"><Table room={room} /></div><button className="btn main" onClick={leave}>Zum Start</button></>}
