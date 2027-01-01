@@ -99,7 +99,6 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 .live{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .live li{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;border:2px solid #456c75;font-size:15px}
 .live i{font-style:normal;font-size:13px;color:#bdd0d3}.live .fertig{background:var(--tafel);border-color:var(--tafel);color:var(--lack);font-weight:600}.live .fertig i{color:#5b5646;font-weight:400}
-.tipps{gap:8px}.tipps .ticket{min-height:52px;padding:8px 26px;font-size:17px}.ticket small{display:block;font-size:15px;font-weight:600;white-space:pre-wrap}
 .ticket.zu{text-decoration:line-through;opacity:.45}
 .tickets.jahre{grid-template-columns:1fr 1fr}.jahre .ticket{font:400 36px/1 'League Gothic',sans-serif;letter-spacing:.04em}
 .feld{position:relative}
@@ -128,7 +127,6 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 @media (prefers-reduced-motion:no-preference){.sign.an .bulbs i{animation:an .5s backwards}.sign.an .bulbs i:nth-child(3n){animation-delay:.25s}.sign.an .bulbs i:nth-child(3n+1){animation-delay:.5s}@keyframes an{from{background:#8d1f17;box-shadow:none}}}
 .meinbonus{text-align:center;color:var(--licht);margin-top:-12px}
 .vorschau{text-align:center;font-weight:700;color:var(--licht)}
-.tipps:empty{display:none}
 .countdown{display:grid;gap:18px;text-align:center}
 .countdown .panel{--gross:60vw}.countdown .panel,.wide .countdown .panel{--z:clamp(150px,45vw,260px)}
 @media (prefers-reduced-motion:no-preference){.countdown h1{animation:zahl .45s cubic-bezier(.2,1.5,.4,1)}@keyframes zahl{from{transform:scale(1.5);opacity:0}}}
