@@ -61,10 +61,10 @@ button.ticket:active:not(:disabled){transform:scale(.98)}
 .song{display:flex;align-items:center;gap:14px}.song img{width:84px;height:84px;border-radius:4px;flex:none}
 .song b{display:block}
 .table{list-style:none;padding:0;font-variant-numeric:tabular-nums}
-.table li{display:flex;gap:10px;align-items:center;height:48px;background:var(--tief);transition:transform .8s cubic-bezier(.3,1.2,.4,1);position:relative;border-top:1px solid #2b525b}.table li:first-child{border:0}
+.table li{display:flex;gap:10px;align-items:center;height:56px;background:var(--tief);transition:transform .8s cubic-bezier(.3,1.2,.4,1);position:relative;border-top:1px solid #2b525b}.table li:first-child{border:0}
 .table .platz{width:1.4em;text-align:right}.table .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.table .hoch{z-index:1}
 .figur{font-size:23px;line-height:1}.flamme{white-space:nowrap;color:var(--licht);font-weight:700}
-.table em{font-style:normal;color:#a5ecc0}.table strong{min-width:2.4em;text-align:right}
+.table em{font-style:normal;color:#a5ecc0}.table em.minus{color:#ffc0b5}.table small{display:block;font-size:13px;line-height:1.3;font-weight:400;color:#bdd0d3;overflow:hidden;text-overflow:ellipsis}.table strong{min-width:2.4em;text-align:right}
 .table .me{font-weight:700;color:var(--licht)}
 .dim{color:#bdd0d3;font-size:15px}
 .lobby{display:grid;gap:18px;justify-items:center;text-align:center}
@@ -77,6 +77,38 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 .figuren{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
 .figuren button{font-size:25px;line-height:1;aspect-ratio:1;padding:0;border-radius:8px;border:2px solid #5f8790;background:none}
 .figuren .on{background:var(--tafel);border-color:var(--tafel)}
+
+/* Regeln, Teams, Joker */
+.schalter{display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-weight:400;cursor:pointer}
+.schalter input{appearance:none;flex:none;width:46px;height:27px;margin:1px 0 0;padding:0;border:2px solid #5f8790;border-radius:14px;background:radial-gradient(circle at 12px 50%,#8fb0b7 8px,transparent 8.5px)}
+.schalter input:checked{background:var(--licht) radial-gradient(circle at 30px 50%,var(--lack) 8px,transparent 8.5px);border-color:var(--licht)}
+.schalter span{color:#bdd0d3;font-size:15px;line-height:1.4}.schalter b{display:block;font-size:17px;color:var(--tafel)}
+.teams,.teamwahl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teams p{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;font-weight:600}.teams b{font:400 34px/1 'League Gothic',sans-serif}
+.teams .rot,.names li.rot{background:var(--k2);color:var(--lack)}.teams .blau,.names li.blau{background:var(--k3);color:var(--lack)}
+.teamwahl button{padding:14px;border-radius:8px;border:2px solid currentColor;background:none;font-weight:700}.teamwahl .rot{color:var(--k2)}.teamwahl .blau{color:var(--k3)}
+.teamwahl .rot.on{background:var(--k2);color:var(--lack)}.teamwahl .blau.on{background:var(--k3);color:var(--lack)}
+.name.rot,.name.blau{border-left:5px solid var(--k2);padding-left:8px}.name.blau{border-color:var(--k3)}
+.jokerleiste{display:flex;flex-wrap:wrap;gap:8px}
+.jokerleiste button{flex:1 1 auto;padding:11px 14px;border-radius:8px;border:2px dashed var(--licht);background:none;color:var(--licht);font-weight:600}
+.ansage{background:var(--licht);color:var(--lack);font-weight:700;text-align:center;padding:9px 14px;border-radius:8px}
+.prost{background:var(--k1);color:var(--lack);font-weight:700;padding:11px 14px;border-radius:8px}
+.ergebnis{font:400 38px/1.1 'League Gothic',sans-serif;letter-spacing:.03em;text-align:center;color:var(--licht)}
+
+/* Wer tippt, wer lag wo */
+.live{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.live li{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;border:2px solid #456c75;font-size:15px}
+.live i{font-style:normal;font-size:13px;color:#bdd0d3}.live .fertig{background:var(--tafel);border-color:var(--tafel);color:var(--lack);font-weight:600}.live .fertig i{color:#5b5646;font-weight:400}
+.tipps{gap:8px}.tipps .ticket{min-height:52px;padding:8px 26px;font-size:17px}.ticket small{display:block;font-size:15px;font-weight:600;white-space:pre-wrap}
+.ticket.zu{text-decoration:line-through;opacity:.45}
+.tickets.jahre{grid-template-columns:1fr 1fr}.jahre .ticket{font:400 36px/1 'League Gothic',sans-serif;letter-spacing:.04em}
+.feld{position:relative}
+.popcorn{position:absolute;inset:-8px;z-index:3;overflow:hidden;border-radius:8px;display:grid;place-items:center;background:rgba(10,42,50,.55)}
+.popcorn i{position:absolute;font-style:normal;font-size:58px;line-height:1}
+.popcorn p{position:relative;background:var(--rot);color:#fff;font-weight:700;padding:10px 16px;border-radius:8px}
+.konfetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.konfetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 2.4s ease-in both}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 
 /* Abspann */
 .credits{background:#000;border-radius:3px;height:330px;overflow:hidden;text-align:center;position:relative}
@@ -94,3 +126,4 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 @media (min-width:700px){.wide .lobby{grid-template-columns:auto 1fr;text-align:left;justify-items:start;align-items:center}.wide .names{justify-content:flex-start}}
 @media (prefers-reduced-motion:reduce){.table li{transition:none}}
 @media (prefers-reduced-motion:no-preference){.sign.an .bulbs i{animation:an .5s backwards}.sign.an .bulbs i:nth-child(3n){animation-delay:.25s}.sign.an .bulbs i:nth-child(3n+1){animation-delay:.5s}@keyframes an{from{background:#8d1f17;box-shadow:none}}}
+.meinbonus{text-align:center;color:var(--licht);margin-top:-12px}
