@@ -109,11 +109,6 @@ const REGELN = [
     ['popcorn', 'Popcorn werfen', 'Nimmt jemandem 3 Sekunden lang die Sicht.'],
     ['trinken', 'Prost', 'Nach einer Auflösung muss jemand einen Schluck nehmen, egal wovon.'],
   ]],
-  ['Besondere Runden', [
-    ['blitz', 'Blitzrunde', 'Jede 4. Runde dauert nur 5 Sekunden.'],
-    ['jahr', 'Jahresfrage', 'Nach jeder 3. Runde: Aus welchem Jahr? Richtig gibt +5.'],
-    ['teams', 'Teams', 'Rot gegen Blau, es zählt der Schnitt pro Kopf.'],
-  ]],
 ];
 const TEAMS = { rot: 'Team Rot', blau: 'Team Blau' };
 
@@ -430,7 +425,7 @@ function Host({ onHome }) {
   const [rounds, setRounds] = useState(10);
   const [duration, setDuration] = useState(20);
   const [kind, setKind] = useState('alle');
-  const [opts, setOpts] = useState(() => load('ft-opts') || {});
+  const [opts, setOpts] = useState(() => { const o = load('ft-opts') || {}; return Object.fromEntries(REGELN.flatMap(([, l]) => l.map(([k]) => [k, !!o[k]]))); });
   const [cover, setCover] = useState(null);
   const [files, setFiles] = useState({});
   const [next, setNext] = useState(null); // { id, url, cover }
