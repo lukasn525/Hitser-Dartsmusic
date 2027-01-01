@@ -13,7 +13,7 @@ async function find(s) {
       (r) => r.previewUrl && hit(norm(r.trackName), s.t) && hit(norm(r.artistName), s.a)
     );
     const best = list.find((r) => !JUNK.test(norm(`${r.trackName} ${r.artistName} ${r.collectionName}`))) || (s.a && list[0]);
-    if (best) return { id: s.id, url: best.previewUrl, track: best.trackName, artist: best.artistName };
+    if (best) return { id: s.id, url: best.previewUrl, track: best.trackName, artist: best.artistName, cover: best.artworkUrl100?.replace('100x100', '400x400') };
   }
   return { id: s.id, url: null };
 }
