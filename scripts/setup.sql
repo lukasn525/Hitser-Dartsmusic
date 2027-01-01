@@ -20,6 +20,9 @@ alter table public.ft_titles add column kind text not null check (kind in ('film
 alter table public.ft_players add column avatar text not null default '🎬', add column secs numeric, add column streak int not null default 0,
   add column best_streak int not null default 0, add column hits int not null default 0, add column fastest numeric;
 
+alter table public.ft_titles add column shown_at timestamptz not null default '-infinity';
+alter table public.ft_rooms add column played text[] not null default '{}';
+
 CREATE OR REPLACE FUNCTION public.ft_answer(p_player uuid, p_title text)
  RETURNS void
  LANGUAGE plpgsql
@@ -121,19 +124,24 @@ CREATE OR REPLACE FUNCTION public.ft_start(p_code text, p_secret uuid, p_song in
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare r ft_rooms; v_titles text[]; v_opts text[];
+declare r ft_rooms; v_right text; v_kind text; v_wrong text[]; v_opts text[];
 begin
   select * into r from ft_rooms where code = p_code and secret = p_secret for update;
   if not found then raise exception 'Nicht berechtigt'; end if;
   if r.status not in ('lobby','reveal') then raise exception 'Runde läuft bereits'; end if;
   if r.round >= r.total_rounds then raise exception 'Alle Runden gespielt'; end if;
-  select titles into v_titles from ft_songs where id = p_song;
+  select titles[1] into v_right from ft_songs where id = p_song;
   if not found then raise exception 'Titel unbekannt'; end if;
-  select array_agg(n order by random()) into v_opts from (
-    select v_titles[1] as n union all
-    (select name from ft_titles where name <> all(v_titles) and kind = (select kind from ft_titles where name = v_titles[1]) order by random() limit 3)) x;
+  select kind into v_kind from ft_titles where name = v_right;
+  select array_agg(name) into v_wrong from (
+    select name from (
+      select name, row_number() over (order by shown_at, random()) as platz, count(*) over () as anzahl
+      from ft_titles where kind = v_kind and name <> v_right and name <> all(r.played)) k
+    where platz <= greatest(3, anzahl / 2) order by random() limit 3) x;
+  select array_agg(n order by random()) into v_opts from unnest(v_wrong || v_right) n;
+  update ft_titles set shown_at = clock_timestamp() where name = any(v_opts);
   update ft_players set answer = null, points = 0 where room_id = r.id;
-  update ft_rooms set status = 'playing', round = round + 1, started_at = now(), song_id = p_song, options = v_opts, solution = v_titles[1] where id = r.id;
+  update ft_rooms set status = 'playing', round = round + 1, started_at = now(), song_id = p_song, options = v_opts, solution = v_right, played = played || v_right where id = r.id;
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.ft_state(p_code text, p_player uuid DEFAULT NULL::uuid)
