@@ -1,8 +1,8 @@
-// GET /api/preview?id=7 -> 30-Sekunden-Vorschau von iTunes. ?von=1&bis=20 prüft einen Teil der Liste.
+// GET /api/preview?id=7 -> 30-Sekunden-Vorschau von iTunes. ?ids=1,2,3 prüft mehrere.
 import songs from '../src/titel.js';
 import { norm } from '../src/norm.js';
 
-const JUNK = /karaoke|tribute|instrumental|cover|made famous|in the style|remix|\blive\b|sped up|slowed|acoustic|8 bit|ringtone/;
+const JUNK = /karaoke|jazz version|piano version|lullaby version|tribute|instrumental|cover|made famous|in the style|remix|\blive\b|sped up|slowed|acoustic|8 bit|ringtone/;
 const hit = (text, pattern) => !pattern || pattern.split('|').some((p) => ` ${text} `.includes(` ${p}`));
 
 async function find(s) {
@@ -19,11 +19,11 @@ async function find(s) {
 }
 
 export default async function handler(req, res) {
-  const { id, von, bis } = req.query;
+  const { id, ids } = req.query;
   try {
-    if (von) {
+    if (ids) {
       const out = [];
-      for (const s of songs.filter((x) => x.id >= +von && x.id <= +bis)) out.push(await find(s).catch((e) => ({ id: s.id, error: String(e) })));
+      for (const s of songs.filter((x) => ids.split(',').includes(String(x.id)))) out.push(await find(s).catch((e) => ({ id: s.id, error: String(e) })));
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json(out);
     }
