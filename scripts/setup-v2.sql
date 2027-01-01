@@ -67,6 +67,8 @@ begin
   v_secs := ft2_secs(r);
   v_left := v_secs - extract(epoch from now() - r.started_at);
   if r.status <> 'playing' or v_left < -1.5 then raise exception 'Zeit ist abgelaufen'; end if;
+  if v_left > v_secs + 0.7 then raise exception 'Gleich geht es los'; end if;
+  v_left := least(v_left, v_secs);
   if not (p_title = any(r.options)) then raise exception 'Ungültige Auswahl'; end if;
   update ft2_players set answer = p_title, secs = round((v_secs - v_left)::numeric, 1),
       base = case when p_title = r.solution then greatest(1, ceil(v_left))::int * case when ft2_blitz(r, r.round) then 4 else 1 end else 0 end
@@ -238,7 +240,7 @@ begin
   end if;
   update ft_titles set shown_at = clock_timestamp() where name = any(v_opts);
   update ft2_players set answer = null, secs = null, points = 0, base = 0, bonus = '{}', year_answer = null, hidden = null, popcorn = null, prost = '{}' where room_id = r.id;
-  update ft2_rooms set status = 'playing', round = round + 1, started_at = now(), song_id = p_song, options = v_opts, solution = v_right, years = v_years, played = played || v_right where id = r.id;
+  update ft2_rooms set status = 'playing', round = round + 1, started_at = now() + interval '3.5 seconds', song_id = p_song, options = v_opts, solution = v_right, years = v_years, played = played || v_right where id = r.id;
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.ft2_state(p_code text, p_player uuid DEFAULT NULL::uuid)
@@ -256,7 +258,8 @@ begin
   v_secs := ft2_secs(r);
   select * into t from ft_titles where name = r.solution;
   return json_build_object('code', r.code, 'status', r.status, 'round', r.round, 'total', r.total_rounds, 'duration', v_secs, 'opts', r.opts,
-    'left', case when r.status in ('playing','jahr') then greatest(0, v_secs - extract(epoch from now() - r.started_at)) end,
+    'left', case when r.status in ('playing','jahr') then least(v_secs, greatest(0, v_secs - extract(epoch from now() - r.started_at))) end,
+    'start', case when r.status = 'playing' then greatest(0, extract(epoch from r.started_at - now())) end,
     'blitz', ft2_blitz(r, r.round), 'finale', ft2_finale(r, r.round), 'nextBlitz', ft2_blitz(r, r.round + 1), 'nextFinale', ft2_finale(r, r.round + 1),
     'options', r.options, 'years', case when v_open then r.years end, 'kind', t.kind,
     'solution', case when v_open then r.solution end, 'year', case when v_end then t.year end,

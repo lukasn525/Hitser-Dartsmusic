@@ -42,7 +42,7 @@ function useRoom(code, player) {
     const n = ++seq.current;
     try {
       const r = await rpc('ft2_state', { p_code: code, p_player: player || null });
-      if (n === seq.current) setRoom(r && { ...r, endsAt: Date.now() + (r.left ?? 0) * 1000 });
+      if (n === seq.current) setRoom(r && { ...r, startsAt: Date.now() + (r.start ?? 0) * 1000, endsAt: Date.now() + ((r.start ?? 0) + (r.left ?? 0)) * 1000 });
     } catch { /* nächster Versuch */ }
   }, [code, player]);
   useEffect(() => {
@@ -52,7 +52,9 @@ function useRoom(code, player) {
     return () => { seq.current++; clearInterval(a); clearInterval(b); };
   }, [refresh]);
   const left = ['playing', 'jahr'].includes(room?.status) ? Math.max(0, Math.ceil((room.endsAt - Date.now()) / 1000)) : 0;
-  return { room, left, refresh };
+  // 3, 2, 1 vor jedem Titel, danach 0
+  const count = room?.status === 'playing' ? Math.min(3, Math.max(0, Math.ceil((room.startsAt - Date.now()) / 1000))) : 0;
+  return { room, left, count, refresh };
 }
 
 function App() {
@@ -199,6 +201,10 @@ const Tipps = ({ room, kurz }) => (
   </div>
 );
 
+const Countdown = ({ room, n }) => (
+  <div className="countdown" role="timer"><Ansage room={room} /><Sign on text={String(n)} key={n} /><p>Ohren auf, gleich läuft die Musik</p></div>
+);
+
 const Ansage = ({ room }) => {
   const t = [room.finale && 'Finalrunde: Alle Punkte zählen doppelt', room.blitz && 'Blitzrunde: nur 5 Sekunden'].filter(Boolean).join('. ');
   return t ? <p className="ansage">{t}</p> : null;
@@ -322,7 +328,7 @@ function Player({ urlCode, onHome }) {
   const [figur, setFigur] = useState(() => load('ft-figur') || shuffle(Object.keys(FIGUREN))[0]);
   const [picked, setPicked] = useState(null);
   const [error, setError] = useState('');
-  const { room, left, refresh } = useRoom(me?.code, me?.player);
+  const { room, left, count, refresh } = useRoom(me?.code, me?.player);
   const leave = () => { save('ft-player', null); setMe(null); onHome(); };
   useEffect(() => { setPicked(null); setError(''); }, [room?.round, room?.status]);
 
@@ -372,7 +378,8 @@ function Player({ urlCode, onHome }) {
           <div className="box"><Table room={room} /></div>
         </>
       )}
-      {room.status === 'playing' && (
+      {room.status === 'playing' && count > 0 && <Countdown room={room} n={count} />}
+      {room.status === 'playing' && count === 0 && (
         <>
           <Ansage room={room} />
           <Sign text="Woher ist die Musik?" left={left} total={room.duration} />
@@ -432,7 +439,8 @@ function Host({ onHome }) {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState('');
   const audio = useRef(null);
-  const { room, left, refresh } = useRoom(game?.code);
+  const startTimer = useRef(0);
+  const { room, left, count, refresh } = useRoom(game?.code);
   const store = (g) => { save('ft-host', g); setGame(g); };
   const link = game && `${location.origin}/?code=${game.code}`;
   useEffect(() => { if (link) QRCode.toDataURL(link, { width: 480, margin: 1 }).then(setQr); }, [link]);
@@ -479,10 +487,13 @@ function Host({ onHome }) {
     setBusy(true); setError('');
     const a = audio.current;
     a.src = next.url;
+    a.muted = true; // läuft während des Countdowns stumm mit und springt dann auf Anfang
+    clearTimeout(startTimer.current);
     setCover(null); // erst nach dem Start setzen, sonst verrät das Cover den Titel
     play(); // direkt im Klick, sonst blockiert der Browser den Ton
     try {
       await rpc('ft2_start', { p_code: game.code, p_secret: game.secret, p_song: next.id });
+      startTimer.current = setTimeout(() => { a.currentTime = 0; a.muted = false; if (a.paused) play(); }, 3400);
       save('ft-played', [...(load('ft-played') || []).filter((i) => i !== next.id), next.id]);
       await refresh();
       setCover(next.cover);
@@ -514,7 +525,7 @@ function Host({ onHome }) {
     setError(Object.keys(m).length ? '' : 'Kein Film und keine Serie in den Dateinamen erkannt.');
     setFiles((o) => ({ ...o, ...m }));
   }
-  const quit = () => { audio.current?.pause(); store(null); onHome(); };
+  const quit = () => { clearTimeout(startTimer.current); audio.current?.pause(); store(null); onHome(); };
   const player = <audio ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />;
 
   const Chips = ({ title, value, set, items }) => (
@@ -565,7 +576,8 @@ function Host({ onHome }) {
           </details>
         </>
       )}
-      {room.status === 'playing' && (
+      {room.status === 'playing' && count > 0 && <Countdown room={room} n={count} />}
+      {room.status === 'playing' && count === 0 && (
         <>
           <Ansage room={room} />
           <Sign text="Woher ist die Musik?" left={left} total={room.duration} />
@@ -596,12 +608,12 @@ function Host({ onHome }) {
       {error && <p className="error">{error}</p>}
       <div className="actions">
         {(room.status === 'lobby' || (room.status === 'reveal' && !last)) && <button className="btn main" disabled={busy || !next || !room.players.length} onClick={start}>{!room.players.length ? 'Warte auf Mitspieler …' : !next ? 'Lade Musik …' : room.round ? 'Nächster Titel' : 'Film ab'}</button>}
-        {laeuft && <button className="btn main" onClick={() => act('ft2_reveal', { p_from: room.status })}>Jetzt auflösen</button>}
+        {laeuft && count === 0 && <button className="btn main" onClick={() => act('ft2_reveal', { p_from: room.status })}>Jetzt auflösen</button>}
         {room.status === 'reveal' && last && <button className="btn main" onClick={() => { audio.current.pause(); act('ft2_finish'); }}>Endstand zeigen</button>}
-        {(laeuft || room.status === 'reveal') && <button className="btn" onClick={() => (playing ? audio.current.pause() : play())}>{playing ? 'Ton anhalten' : 'Ton abspielen'}</button>}
+        {((laeuft && count === 0) || room.status === 'reveal') && <button className="btn" onClick={() => (playing ? audio.current.pause() : play())}>{playing ? 'Ton anhalten' : 'Ton abspielen'}</button>}
         {room.status === 'finished' && <button className="btn main" onClick={quit}>Zum Start</button>}
       </div>
-      {room.status !== 'finished' && <button className="link" onClick={() => confirm('Spiel für alle beenden?') && act('ft2_finish')}>Spiel beenden</button>}
+      {room.status !== 'finished' && <button className="link" onClick={() => confirm('Spiel für alle beenden?') && (clearTimeout(startTimer.current), audio.current.pause(), act('ft2_finish'))}>Spiel beenden</button>}
     </main>
   );
 }

@@ -129,3 +129,6 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 .meinbonus{text-align:center;color:var(--licht);margin-top:-12px}
 .vorschau{text-align:center;font-weight:700;color:var(--licht)}
 .tipps:empty{display:none}
+.countdown{display:grid;gap:18px;text-align:center}
+.countdown .panel{--gross:60vw}.countdown .panel,.wide .countdown .panel{--z:clamp(150px,45vw,260px)}
+@media (prefers-reduced-motion:no-preference){.countdown h1{animation:zahl .45s cubic-bezier(.2,1.5,.4,1)}@keyframes zahl{from{transform:scale(1.5);opacity:0}}}
