@@ -18,6 +18,7 @@ async function rpc(name, args) {
 
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const save = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { /* privater Modus */ } };
+const FIGUREN = { '🍿': 'Popcorn', '🎬': 'Filmklappe', '👽': 'Alien', '🦖': 'Dino', '🧙': 'Zauberer', '🕵️': 'Detektiv', '🦸': 'Superheld', '🧛': 'Vampir', '🤖': 'Roboter', '🦈': 'Hai', '🚀': 'Rakete', '👑': 'Krone' };
 const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 
 // Prüft, ob ein Clip noch abspielbar ist, und lädt ihn dabei schon vor
@@ -82,7 +83,7 @@ function Sign({ children, text, as: Tag = 'h1', left, total, on }) {
   const longest = text ? Math.max(...text.split(/\s+/).map((w) => w.length), text.length / 3) : 0;
   const size = text ? `${Math.min(15, 150 / longest)}vw` : '24vw';
   return (
-    <div className={`sign ${on ? 'an' : ''}`}>
+    <div className={`sign ${on ? 'an' : ''} ${left > 0 && left <= 5 ? 'endspurt' : ''}`}>
       <div className="bulbs top" aria-hidden="true">{Array.from({ length: top }, (_, i) => bulb(i))}</div>
       <div className="panel" style={{ '--gross': size }}><Tag>{text || children}</Tag></div>
       <div className="bulbs bottom" aria-hidden="true">{Array.from({ length: n - top }, (_, i) => bulb(top + i))}</div>
@@ -90,18 +91,89 @@ function Sign({ children, text, as: Tag = 'h1', left, total, on }) {
   );
 }
 
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Zählt von a nach b, sobald go wahr wird
+function Count({ from, to, go }) {
+  const [v, setV] = useState(go ? to : from);
+  useEffect(() => {
+    if (!go) return;
+    if (calm() || from === to) { setV(to); return; }
+    const t0 = performance.now();
+    let f;
+    const step = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / 800));
+      setV(Math.round(from + (to - from) * k));
+      if (k < 1) f = requestAnimationFrame(step);
+    };
+    f = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(f);
+  }, [go, from, to]);
+  return v;
+}
+
+// Zeigt bei der Auflösung erst den alten Stand, dann zählen die Punkte hoch und die Plätze tauschen
 function Table({ room }) {
+  const reveal = room.status === 'reveal';
+  const [go, setGo] = useState(!reveal || calm());
+  useEffect(() => {
+    if (go) return;
+    const t = setTimeout(() => setGo(true), 1100);
+    return () => clearTimeout(t);
+  }, []);
+  const before = (p) => p.score - (reveal ? p.points || 0 : 0);
+  const old = [...room.players].sort((x, y) => before(y) - before(x));
   return (
     <ol className="table">
-      {room.players.map((p, i) => (
-        <li key={p.name} className={p.me ? 'me' : ''}>
-          <span className="platz">{i + 1}.</span>
-          <span className="name">{p.name}</span>
-          {room.status === 'reveal' && p.points > 0 && <em>+{p.points}</em>}
-          <strong>{p.score}</strong>
-        </li>
-      ))}
+      {room.players.map((p, i) => {
+        const was = old.indexOf(p);
+        return (
+          <li key={p.name} className={`${p.me ? 'me' : ''} ${go && was > i ? 'hoch' : ''}`} style={{ transform: go ? 'none' : `translateY(${(was - i) * 100}%)` }}>
+            <span className="platz">{(go ? i : was) + 1}.</span>
+            <span className="figur" aria-hidden="true">{p.avatar}</span>
+            <span className="name">{p.name}</span>
+            {reveal && go && p.streak >= 3 && <span className="flamme" title={`${p.streak} richtige in Folge`}>🔥 {p.streak}</span>}
+            {reveal && p.points > 0 && <em>+{p.points}</em>}
+            <strong><Count from={before(p)} to={p.score} go={go} /></strong>
+          </li>
+        );
+      })}
     </ol>
+  );
+}
+
+// Abspann: Auszeichnungen rollen einmal durch und bleiben danach stehen
+function Credits({ room }) {
+  const [still, setStill] = useState(calm);
+  const ps = room.players;
+  const top = (val, pick, text) => {
+    const list = ps.filter((p) => val(p) != null);
+    if (!list.length) return null;
+    const best = pick(...list.map(val));
+    return { who: list.filter((p) => val(p) === best), text: text(best) };
+  };
+  const num = (n) => String(n).replace('.', ',');
+  const rows = [
+    ['Hauptrolle', top((p) => p.score || null, Math.max, (n) => `${n} Punkte`)],
+    ['Schnellster Finger', top((p) => p.fastest, Math.min, (n) => `richtig nach ${num(n)} Sekunden`)],
+    ['Absolutes Gehör', top((p) => p.hits || null, Math.max, (n) => `${n} von ${room.round} erkannt`)],
+    ['Serienheld', top((p) => (p.best >= 2 ? p.best : null), Math.max, (n) => `${n} richtige in Folge`)],
+    ['Statistenrolle', ps.length > 2 && ps.at(-1).score < ps.at(-2).score ? { who: [ps.at(-1)], text: 'Ohne dich wäre die Bühne leer' } : null],
+  ].filter(([, a]) => a);
+  return (
+    <section className={`credits ${still ? 'steht' : ''}`} aria-label="Abspann" tabIndex={still ? 0 : -1}>
+      <div className="rolle" onAnimationEnd={() => setStill(true)}>
+        {rows.map(([role, a]) => (
+          <div key={role}>
+            <p>{role}</p>
+            {a.who.map((p) => <h3 key={p.name}>{p.avatar} {p.name}</h3>)}
+            <p className="dim">{a.text}</p>
+          </div>
+        ))}
+        <div><p>Außerdem dabei</p>{ps.map((p) => <h3 key={p.name}>{p.avatar} {p.name}</h3>)}</div>
+        <h3 className="ende">Ende</h3>
+      </div>
+    </section>
   );
 }
 
@@ -116,6 +188,7 @@ function Player({ urlCode, onHome }) {
   const [me, setMe] = useState(() => { const s = load('ft-player'); return s && (!urlCode || s.code === urlCode) ? s : null; });
   const [code, setCode] = useState(urlCode);
   const [name, setName] = useState(load('ft-name') || '');
+  const [figur, setFigur] = useState(() => load('ft-figur') || shuffle(Object.keys(FIGUREN))[0]);
   const [picked, setPicked] = useState(null);
   const [error, setError] = useState('');
   const { room, left, refresh } = useRoom(me?.code, me?.player);
@@ -126,7 +199,8 @@ function Player({ urlCode, onHome }) {
     e.preventDefault();
     try {
       const m = await rpc('ft_join', { p_code: code, p_name: name });
-      save('ft-player', m); save('ft-name', m.name); setError(''); setMe(m);
+      await rpc('ft_avatar', { p_player: m.player, p_avatar: figur }).catch(() => {});
+      save('ft-player', m); save('ft-name', m.name); save('ft-figur', figur); setError(''); setMe(m);
     } catch (x) { setError(x.message); }
   }
   async function answer(title) {
@@ -143,6 +217,7 @@ function Player({ urlCode, onHome }) {
         <h2>Mitspielen</h2>
         <label>Raum-Code<input className="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 4))} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" /></label>
         <label>Dein Name<input value={name} onChange={(e) => setName(e.target.value.slice(0, 20))} autoComplete="nickname" /></label>
+        <fieldset><legend>Deine Figur</legend><div className="figuren">{Object.entries(FIGUREN).map(([f, l]) => <button key={f} type="button" aria-label={l} aria-pressed={f === figur} className={f === figur ? 'on' : ''} onClick={() => setFigur(f)}>{f}</button>)}</div></fieldset>
         <button className="btn main" disabled={code.length !== 4 || !name.trim()}>Beitreten</button>
         {error && <p className="error">{error}</p>}
       </form>
@@ -154,7 +229,7 @@ function Player({ urlCode, onHome }) {
   const mine = self.answer || picked;
   return (
     <main>
-      <header><span>Raum {room.code}</span><span>{room.round > 0 && `Runde ${room.round} von ${room.total}`}</span><b>{self.score} Punkte</b></header>
+      <header><span>{self.avatar} {self.name}</span><span>{room.round > 0 && `Runde ${room.round} von ${room.total}`}</span><b>{self.score} Punkte</b></header>
       {room.status === 'lobby' && <><Sign on text="Gleich geht’s los" /><div className="box"><h2>Du bist dabei, {self.name}</h2><Table room={room} /></div></>}
       {room.status === 'playing' && (
         <>
@@ -169,10 +244,10 @@ function Player({ urlCode, onHome }) {
         <>
           <p className={`verdict ${self.points ? 'ok' : 'no'}`}>{self.points ? `Richtig, ${self.points} Punkte` : self.answer ? `Daneben, du hattest ${self.answer}` : 'Du hast nicht getippt'}</p>
           <Sign on text={room.solution} />
-          <div className="box"><Song room={room} /><Table room={room} /></div>
+          <div className="box"><Song room={room} /><Table key={room.round} room={room} /></div>
         </>
       )}
-      {room.status === 'finished' && <><Sign on text={`Platz ${room.players.indexOf(self) + 1}`} /><div className="box"><Table room={room} /></div><button className="btn main" onClick={leave}>Zum Start</button></>}
+      {room.status === 'finished' && <><Sign on text={`Platz ${room.players.indexOf(self) + 1}`} /><Credits room={room} /><div className="box"><Table room={room} /></div><button className="btn main" onClick={leave}>Zum Start</button></>}
       {error && <p className="error">{error}</p>}
       {room.status !== 'finished' && <button className="link" onClick={leave}>Spiel verlassen</button>}
     </main>
@@ -305,7 +380,7 @@ function Host({ onHome }) {
             <div className="actions">
               <p>Scannen oder {location.host} öffnen und diesen Code eingeben:</p>
               <p className="raum">{room.code}</p>
-              {room.players.length ? <ul className="names">{room.players.map((p) => <li key={p.name}>{p.name}</li>)}</ul> : <p className="dim">Noch ist niemand da.</p>}
+              {room.players.length ? <ul className="names">{room.players.map((p) => <li key={p.name}>{p.avatar} {p.name}</li>)}</ul> : <p className="dim">Noch ist niemand da.</p>}
             </div>
           </div>
           <details className="box">
@@ -322,8 +397,8 @@ function Host({ onHome }) {
           <p>Noch {left} Sekunden, {done} von {room.players.length} haben getippt.</p>
         </>
       )}
-      {room.status === 'reveal' && <><Sign on text={room.solution} /><div className="box"><Song room={room} cover={cover} /><Table room={room} /></div></>}
-      {room.status === 'finished' && <><Sign on text={!room.players.length ? 'Abspann' : room.players[1]?.score === room.players[0].score ? 'Gleichstand' : `${room.players[0].name} gewinnt`} /><div className="box"><Table room={room} /></div></>}
+      {room.status === 'reveal' && <><Sign on text={room.solution} /><div className="box"><Song room={room} cover={cover} /><Table key={room.round} room={room} /></div></>}
+      {room.status === 'finished' && <><Sign on text={!room.players.length ? 'Abspann' : room.players[1]?.score === room.players[0].score ? 'Gleichstand' : `${room.players[0].name} gewinnt`} />{room.round > 0 && room.players.length > 0 && <Credits room={room} />}<div className="box"><Table room={room} /></div></>}
       {error && <p className="error">{error}</p>}
       <div className="actions">
         {(room.status === 'lobby' || (room.status === 'reveal' && !last)) && <button className="btn main" disabled={busy || !next || !room.players.length} onClick={start}>{!room.players.length ? 'Warte auf Mitspieler …' : !next ? 'Lade Musik …' : room.round ? 'Nächster Titel' : 'Film ab'}</button>}

@@ -17,6 +17,9 @@ alter table public.ft_players enable row level security;
 revoke all on public.ft_titles, public.ft_songs, public.ft_rooms, public.ft_players from anon, authenticated;
 alter table public.ft_titles add column kind text not null check (kind in ('film','serie'));
 
+alter table public.ft_players add column avatar text not null default '🎬', add column secs numeric, add column streak int not null default 0,
+  add column best_streak int not null default 0, add column hits int not null default 0, add column fastest numeric;
+
 CREATE OR REPLACE FUNCTION public.ft_answer(p_player uuid, p_title text)
  RETURNS void
  LANGUAGE plpgsql
@@ -30,9 +33,21 @@ begin
   v_left := r.duration - extract(epoch from now() - r.started_at);
   if r.status <> 'playing' or v_left < -1.5 then raise exception 'Zeit ist abgelaufen'; end if;
   if not (p_title = any(r.options)) then raise exception 'Ungültige Auswahl'; end if;
-  update ft_players set answer = p_title, points = case when p_title = r.solution then greatest(1, ceil(v_left))::int else 0 end
+  update ft_players set answer = p_title, secs = round((r.duration - v_left)::numeric, 1),
+      points = case when p_title = r.solution then greatest(1, ceil(v_left))::int else 0 end
     where id = p_player and answer is null;
   if not found then raise exception 'Du hast schon geantwortet'; end if;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.ft_avatar(p_player uuid, p_avatar text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  if p_avatar <> all(array['🍿','🎬','👽','🦖','🧙','🕵️','🦸','🧛','🤖','🦈','🚀','👑']) then raise exception 'Unbekannte Figur'; end if;
+  update ft_players set avatar = p_avatar where id = p_player;
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.ft_create(p_rounds integer, p_duration integer)
@@ -91,7 +106,12 @@ begin
   select * into r from ft_rooms where code = p_code and secret = p_secret for update;
   if not found then raise exception 'Nicht berechtigt'; end if;
   if r.status <> 'playing' then return; end if;
-  update ft_players set score = score + points where room_id = r.id;
+  update ft_players set score = score + points,
+      hits = hits + case when points > 0 then 1 else 0 end,
+      streak = case when points > 0 then streak + 1 else 0 end,
+      best_streak = greatest(best_streak, case when points > 0 then streak + 1 else 0 end),
+      fastest = case when points > 0 then least(fastest, secs) else fastest end
+    where room_id = r.id;
   update ft_rooms set status = 'reveal' where id = r.id;
 end $function$;
 
@@ -132,9 +152,11 @@ begin
     'options', r.options,
     'solution', case when v_open then r.solution end,
     'song', case when v_open then (select json_build_object('title', s.title, 'artist', s.artist, 'titles', s.titles) from ft_songs s where s.id = r.song_id) end,
-    'players', coalesce((select json_agg(json_build_object('name', p.name, 'score', p.score, 'done', p.answer is not null,
+    'players', coalesce((select json_agg(json_build_object('name', p.name, 'avatar', p.avatar, 'score', p.score, 'streak', p.streak, 'done', p.answer is not null,
         'answer', case when v_open or p.id = p_player then p.answer end,
-        'points', case when v_open then p.points end, 'me', p.id is not distinct from p_player) order by p.score desc, p.created_at)
+        'points', case when v_open then p.points end,
+        'hits', p.hits, 'best', p.best_streak, 'fastest', p.fastest,
+        'me', p.id is not distinct from p_player) order by p.score desc, p.created_at)
       from ft_players p where p.room_id = r.id), '[]'::json));
 end $function$;
 
