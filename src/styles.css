@@ -92,7 +92,6 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 .jokerleiste{display:flex;flex-wrap:wrap;gap:8px}
 .jokerleiste button{flex:1 1 auto;padding:11px 14px;border-radius:8px;border:2px dashed var(--licht);background:none;color:var(--licht);font-weight:600}
 .ansage{background:var(--licht);color:var(--lack);font-weight:700;text-align:center;padding:9px 14px;border-radius:8px}
-.prost{background:var(--k1);color:var(--lack);font-weight:700;padding:11px 14px;border-radius:8px}
 .ergebnis{font:400 38px/1.1 'League Gothic',sans-serif;letter-spacing:.03em;text-align:center;color:var(--licht)}
 
 /* Wer tippt, wer lag wo */
@@ -100,9 +99,6 @@ summary{cursor:pointer;font-weight:600}details label{margin-top:10px;font-weight
 .ticket.zu{text-decoration:line-through;opacity:.45}
 .tickets.jahre{grid-template-columns:1fr 1fr}.jahre .ticket{font:400 36px/1 'League Gothic',sans-serif;letter-spacing:.04em}
 .feld{position:relative}
-.popcorn{position:absolute;inset:-8px;z-index:3;overflow:hidden;border-radius:8px;display:grid;place-items:center;background:rgba(10,42,50,.55)}
-.popcorn i{position:absolute;font-style:normal;font-size:58px;line-height:1}
-.popcorn p{position:relative;background:var(--rot);color:#fff;font-weight:700;padding:10px 16px;border-radius:8px}
 .konfetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 .konfetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 2.4s ease-in both}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}

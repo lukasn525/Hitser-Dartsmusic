@@ -106,8 +106,6 @@ const REGELN = [
   ['Joker, je einmal pro Spiel', [
     ['halb', '50/50', 'Zwei falsche Karten verschwinden.'],
     ['doppelt', 'Doppelt oder nichts', 'Vor der Runde setzen: richtig zählt doppelt, falsch kostet 10.'],
-    ['popcorn', 'Popcorn werfen', 'Nimmt jemandem 3 Sekunden lang die Sicht.'],
-    ['trinken', 'Prost', 'Nach einer Auflösung muss jemand einen Schluck nehmen, egal wovon.'],
   ]],
 ];
 const TEAMS = { rot: 'Team Rot', blau: 'Team Blau' };
@@ -204,37 +202,14 @@ function Konfetti() {
   const [teile] = useState(() => Array.from({ length: 60 }, (_, i) => ({ left: `${Math.random() * 100}%`, animationDelay: `${Math.random() * 0.8}s`, animationDuration: `${1.8 + Math.random() * 1.6}s`, background: `var(--k${i % 4})` })));
   return calm() ? null : <div className="konfetti" aria-hidden="true">{teile.map((t, i) => <i key={i} style={t} />)}</div>;
 }
-const Prost = ({ room }) => room.players.filter((p) => p.prost?.length).map((p) => (
-  <p key={p.name} className="prost">🍻 {p.prost.join(' und ')} {p.prost.length > 1 ? 'prosten' : 'prostet'} {p.me ? 'dir' : p.name} zu: {p.prost.length > 1 ? `${p.prost.length} Schlucke` : 'ein Schluck'}!</p>
-));
-
-function Popcorn({ von }) {
-  const [da, setDa] = useState(true);
-  const [teile] = useState(() => Array.from({ length: 70 }, () => ({ left: `${Math.random() * 100 - 6}%`, top: `${Math.random() * 100 - 6}%`, rotate: `${Math.random() * 360}deg` })));
-  useEffect(() => { const t = setTimeout(() => setDa(false), 3000); return () => clearTimeout(t); }, []);
-  return da ? <div className="popcorn"><span aria-hidden="true">{teile.map((t, i) => <i key={i} style={t}>🍿</i>)}</span><p role="alert">{von} wirft Popcorn!</p></div> : null;
-}
-
-// Joker, die auf Mitspieler zielen, fragen erst nach dem Ziel
 function Joker({ room, self, use }) {
-  const [ziel, setZiel] = useState(null);
   const frei = (k) => room.opts[k] && !self.used.includes(k);
-  const andere = room.players.filter((p) => !p.me);
-  const go = (k, name) => { setZiel(null); use(k, name); };
-  const live = room.status === 'playing', pause = room.status === 'reveal' || room.status === 'lobby';
+  const pause = room.status === 'reveal' || room.status === 'lobby';
   const knoepfe = [
-    live && frei('halb') && !self.answer && ['halb', '50/50', () => go('halb')],
-    live && frei('popcorn') && !room.blitz && room.players.length > 1 && ['popcorn', '🍿 Popcorn werfen', () => setZiel('popcorn')],
-    pause && frei('doppelt') && room.round < room.total && ['doppelt', 'Nächste Runde: doppelt oder nichts', () => go('doppelt')],
-    room.status === 'reveal' && frei('trinken') && room.players.length > 1 && ['trinken', '🍻 Jemanden trinken lassen', () => setZiel('trinken')],
+    room.status === 'playing' && frei('halb') && !self.answer && ['halb', '50/50'],
+    pause && frei('doppelt') && room.round < room.total && ['doppelt', 'Nächste Runde: doppelt oder nichts'],
   ].filter(Boolean);
-  if (ziel && (ziel === 'popcorn' ? live : room.status === 'reveal')) return (
-    <div className="box">
-      <p><b>{ziel === 'popcorn' ? 'Wen soll das Popcorn treffen?' : 'Wer soll trinken?'}</b></p>
-      <div className="jokerleiste">{andere.map((p) => <button key={p.name} onClick={() => go(ziel, p.name)}>{p.avatar} {p.name}</button>)}<button onClick={() => setZiel(null)}>Abbrechen</button></div>
-    </div>
-  );
-  return knoepfe.length ? <div className="jokerleiste">{knoepfe.map(([k, l, f]) => <button key={k} onClick={f}>{l}</button>)}</div> : null;
+  return knoepfe.length ? <div className="jokerleiste">{knoepfe.map(([k, l]) => <button key={k} onClick={() => use(k)}>{l}</button>)}</div> : null;
 }
 
 function Halle({ onHome }) {
@@ -326,7 +301,7 @@ function Player({ urlCode, onHome }) {
   }
   const answer = (title) => { setPicked(title); send('ft2_answer', { p_title: title }); };
   const jahr = (y) => { setPicked(y); send('ft2_year', { p_year: y }); };
-  const joker = (art, ziel) => send('ft2_joker', { p_art: art, p_ziel: ziel || null });
+  const joker = (art) => send('ft2_joker', { p_art: art });
 
   if (!me) return (
     <main>
@@ -367,7 +342,6 @@ function Player({ urlCode, onHome }) {
             <div className="tickets">
               {room.options.map((c) => <button key={c} className={`ticket ${mine === c ? 'on' : mine || left === 0 || zu(c) ? 'weg' : ''} ${zu(c) ? 'zu' : ''}`} disabled={!!mine || left === 0 || zu(c)} onClick={() => answer(c)}>{c}</button>)}
             </div>
-            {self.popcorn && !mine && <Popcorn key={room.round} von={self.popcorn} />}
           </div>
           {self.bet === room.round && <p className="ansage">Du hast gesetzt: doppelt oder nichts.</p>}
           <p role="status">{mine ? 'Getippt. Die anderen überlegen noch.' : left === 0 ? 'Die Zeit ist um.' : `Noch ${left} Sekunden`}</p>
@@ -387,7 +361,6 @@ function Player({ urlCode, onHome }) {
         <>
           <p className={`verdict ${self.right ? 'ok' : 'no'}`}>{self.right ? `Richtig, ${self.points} Punkte` : self.answer ? `Daneben, du hattest ${self.answer}` : 'Du hast nicht getippt'}{!self.right && self.points !== 0 && ` (${self.points > 0 ? '+' : '−'}${Math.abs(self.points)})`}</p>
           {self.bonus?.length > 0 && <p className="meinbonus">{self.bonus.join(', ')}</p>}
-          <Prost room={room} />
           <Ergebnis key={room.round} room={room} />
           <Sign on text={room.solution} />
           <Vorschau room={room} />
@@ -574,7 +547,6 @@ function Host({ onHome }) {
       )}
       {room.status === 'reveal' && (
         <>
-          <Prost room={room} />
           <Ergebnis key={room.round} room={room} />
           <Sign on text={room.solution} />
           <Teams room={room} />
