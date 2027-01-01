@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
-import songs from './titel.js';
+import alle from './titel.js';
 import { norm } from './norm.js';
 import './styles.css';
+
+// Nur Titel, die schon in der Tabelle ft_songs stehen. Nach dem Import der neuen Titel auf 206 setzen.
+const BIS_ID = 90;
+const songs = alle.filter((s) => s.id <= BIS_ID);
 
 // Öffentliche (publishable) Werte – dürfen im Frontend stehen. Alle Datenbank-Objekte beginnen mit ft_.
 const URL_ = 'https://tdbsxbdzebjkaynyfagp.supabase.co/rest/v1/rpc/';
