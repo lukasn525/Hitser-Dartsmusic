@@ -242,12 +242,13 @@ function Host({ onHome }) {
     setBusy(true); setError('');
     const a = audio.current;
     a.src = next.url;
-    setCover(next.cover);
+    setCover(null); // erst nach dem Start setzen, sonst verrät das Cover den Titel
     play(); // direkt im Klick, sonst blockiert der Browser den Ton
     try {
       await rpc('ft_start', { p_code: game.code, p_secret: game.secret, p_song: next.id });
       save('ft-played', [...(load('ft-played') || []).filter((i) => i !== next.id), next.id]);
       await refresh();
+      setCover(next.cover);
       store({ ...game, deck: [...game.deck.filter((i) => i !== next.id), next.id] });
     } catch (e) { a.pause(); setError(e.message); }
     setBusy(false);
